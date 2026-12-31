@@ -3,7 +3,7 @@ declare global {
   var astralFiles: Record<string, string> | undefined
 }
 export function asset(name: string) {
-  return globalThis.astralFiles?.[name] ?? './assets/' + name
+  return globalThis.astralFiles?.[name] ?? './assets/' + name + (name.endsWith('.ogg') ? '?v=120' : '')
 }
 export const picture = (id: string) => asset(id + '.webp')
 export const background = (id: string) => 'url("' + picture(id) + '")'

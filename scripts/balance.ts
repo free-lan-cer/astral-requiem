@@ -4,7 +4,8 @@ import { World } from '../src/game/core/world'
 import { controls } from '../src/game/core/input'
 import { levels } from '../src/data/patterns'
 import { stages } from '../src/data/stages'
-import { clamp } from '../src/game/core/pool'
+import { Barrage } from '../src/game/combat/barrage'
+import { Random, clamp } from '../src/game/core/pool'
 import { rayDistance } from '../src/game/systems/collision'
 import assert from 'node:assert/strict'
 
@@ -19,6 +20,10 @@ const dirs = [
   [1, -1],
   [-1, -1],
 ]
+// Use the same motion rules for existing bullets, including curves and splits.
+// The forecast never sees future spawns and never mutates the actual world.
+const forecast = new Barrage('hard', new Random(1))
+const samples = [1, 3, 5, 8, 11, 14, 17, 20, 24]
 function pilot(w: World) {
   const input = controls(),
     p = w.player
@@ -30,17 +35,25 @@ function pilot(w: World) {
     }
     target = nearest.x
   }
-  const threats = w.barrage.pool.live
-    .filter(b => Math.abs(p.x - b.x) < 164 && Math.abs(p.y - b.y) < 164)
-    .map(b => ({ ...b, vx: (Math.cos(b.angle) * b.speed) / 60, vy: (Math.sin(b.angle) * b.speed) / 60 }))
-  const ships = w.enemies.filter(e => Math.abs(e.x - p.x) < 120 && Math.abs(e.y - p.y) < 120)
+  forecast.clear()
+  for (const b of w.barrage.pool.live) {
+    if (Math.abs(p.x - b.x) < 186 && Math.abs(p.y - b.y) < 186) Object.assign(forecast.pool.get(), b)
+  }
+  let tick = 0
+  const threats = samples.map(t => {
+    while (tick < t) {
+      forecast.advance(p)
+      tick++
+    }
+    return forecast.pool.live.map(({ x, y, r }) => ({ x, y, r }))
+  })
   let best = 1e8
-  const charge = p.mana > 65 && !p.beam && (p.charge < 78 || Math.abs(p.x - target) > 30)
+  const charge = p.mana >= 45 && !p.beam && (p.charge < 42 || Math.abs(p.x - target) > 30)
   for (const focus of [true, false])
     for (const [x, y] of dirs) {
-      const speed = ((focus ? 2 : 4.45) * (charge ? 0.68 : 1)) / (Math.hypot(x, y) || 1)
+      const speed = ((focus ? 2 : 4.45) * (charge ? 0.84 : 1)) / (Math.hypot(x, y) || 1)
       let risk = focus ? 0 : 0.7
-      for (const t of [4, 8, 12, 17, 23]) {
+      for (const [i, t] of samples.entries()) {
         const px = clamp(p.x + speed * x * t, 11, 469),
           py = clamp(p.y + speed * y * t, 18, 622)
         risk +=
@@ -49,12 +62,12 @@ function pilot(w: World) {
           0.03 * Math.max(0, Math.abs(px - 240) - 183)
         if (p.invulnerable > t) continue
         let room = 50
-        for (const b of threats) {
-          const dx = b.x + b.vx * t - px,
-            dy = b.y + b.vy * t - py
+        for (const b of threats[i]) {
+          const dx = b.x - px,
+            dy = b.y - py
           room = Math.min(room, Math.sqrt(dx * dx + dy * dy) - b.r)
         }
-        for (const e of ships) room = Math.min(room, Math.hypot(e.x - px, e.y + 1.8 * t - py) - e.r)
+        if (w.state === 'boss') room = Math.min(room, Math.hypot(w.boss.x - px, w.boss.y - py) - 30)
         for (const l of w.barrage.lasers) {
           if (l.age + t >= l.warning - 4 && l.age + t < l.warning + l.active)
             room = Math.min(room, rayDistance({ x: px, y: py }, l, l.angle) - 6)
@@ -73,6 +86,33 @@ function pilot(w: World) {
   input.special = best > 100 && p.invulnerable < 6
   return input
 }
+if (process.argv.includes('--power')) {
+  const times: number[] = []
+  for (const [stage, s] of stages.entries()) {
+    const row = []
+    for (const phase of s.phases.keys()) {
+      const w = new World({ level: 'normal', stage, phase, practice: true })
+      const p = w.player
+      p.invulnerable = 10000
+      let ticks = 0
+      while (!w.finished) {
+        const dx = w.boss.x - p.x
+        if (w.state === 'boss') ticks++
+        w.step({ ...controls(), shoot: true, focus: true, left: dx < -1, right: dx > 1 })
+      }
+      row.push(+(ticks / 60).toFixed(1))
+      times.push(ticks / 60)
+    }
+    console.log(stage + 1, row)
+  }
+  console.log(
+    'Focused shot minimum, mean, maximum',
+    Math.min(...times),
+    times.reduce((a, b) => a + b, 0) / times.length,
+    Math.max(...times),
+  )
+  process.exit()
+}
 for (const level of levels) {
   let total = 0,
     misses = 0
@@ -83,7 +123,7 @@ for (const level of levels) {
       life = w.player.lives
     const hits = [0, 0, 0, 0, 0]
     while (!w.finished && w.time < 60000) {
-      if (w.time % 7 === 0) cmd = pilot(w)
+      if (w.time % (level === 'hard' ? 3 : 5) === 0) cmd = pilot(w)
       w.step(cmd)
       peak = Math.max(peak, w.barrage.pool.live.length)
       if (life !== w.player.lives) {

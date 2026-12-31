@@ -11,30 +11,6 @@ from neural_audio import write_audio
 EXPORT=SCORE/'exports'
 EXPORT.mkdir(exist_ok=True)
 MANIFEST=ROOT/'assets-manifest.json'
-# Only shorten rests inside a single performance. Cut whole beats, with both
-# ends of the 40 ms crossfade entirely inside the measured quiet section.
-RESTS={
-    'road3-0':[(14.1,15.0,2),(329.6,332.8,8)],
-    'witch4-2':[(164.3,167.2,8)],
-    'road6-0':[(224.1,225.0,2)],
-}
-
-def shorten_rests(x,rate,stem,bpm):
-    edits=RESTS.get(stem,[])
-    if not edits:return x
-    width=round(.04*rate)
-    fade=np.linspace(0,1,width,dtype='float32')[:,None]
-    quiet=quiet_regions(energy(x,rate))
-    for left,right,beats in reversed(edits):
-        skip=round(rate*60*beats/bpm)
-        if (left,right) not in quiet or skip+width>(right-left)*rate:
-            raise ValueError('Recheck musical rest for '+stem)
-        a=round(((left+right)*rate-skip-width)/2)
-        b=a+skip
-        x[a:a+width]=x[a:a+width]*(1-fade)+x[b:b+width]*fade
-        x=np.concatenate((x[:a+width],x[b+width:]))
-    return x
-
 def clean_window(rms,seconds):
     # Ignore brief rests. Skip gaps from the generator and long lead-outs.
     breaks=quiet_regions(rms,.009)
@@ -58,17 +34,16 @@ def export(name,variation=0):
         if saved['take']==stem and saved['metrics']['seconds']==target:return saved
     x,rate=sf.read(source,dtype='float32',always_2d=True)
     if rate%60 or x.shape[1]!=2:raise ValueError('Unexpected input format')
-    x=shorten_rests(x,rate,stem,spec['bpm'])
     active=energy(x,rate)
     time=clean_window(active,target)
     if time is None:
-        print(name,'needs a different take',quiet_regions(active,.009))
+        print(name,'needs a different take',json.dumps(quiet_regions(active,.009)[:4]))
         return None
     offset=round(time*rate)
     samples=TICKS[name]*(rate//60)
     data=x[offset:offset+samples]
     assert len(data)==samples
-    data*=min(.86/np.max(abs(data)),.113/np.sqrt(np.mean(data*data)))
+    data*=min(.87/np.max(abs(data)),.134/np.sqrt(np.mean(data*data)))
     fade=round(rate*.7)
     data[:rate//100]*=np.linspace(0,1,rate//100,dtype='float32')[:,None]
     data[-fade:]*=np.linspace(1,0,fade,dtype='float32')[:,None]
@@ -88,7 +63,6 @@ def export(name,variation=0):
         fallback='silence',loop=False,metrics=dict(seconds=target,gameTicks=TICKS[name],
         sampleRate=s,frames=len(out),renderSeconds=spec['music_seconds'],startSeconds=float(time),
         peak=round(peak,4),rms=round(rms,4),fadeOutMs=700))
-    if stem in RESTS:row['metrics']['trimmedRests']=[dict(fromSec=a,toSec=b,beats=n) for a,b,n in RESTS[stem]]
     temp.replace(dest)
     note.write_text(json.dumps(row,ensure_ascii=False,indent=2),encoding='utf8')
     print('ready',name,stem,time,target,round(peak,3),round(rms,3))

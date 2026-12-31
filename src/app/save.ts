@@ -1,3 +1,4 @@
+import { stages } from '../data/stages'
 import { levels, type Level } from '../data/patterns'
 import { clamp } from '../game/core/pool'
 
@@ -24,7 +25,7 @@ export function restore(storage?: Pick<Storage, 'getItem'>): Profile {
     if (data?.version !== 1) return p
     for (const level of levels) {
       if (Number.isSafeInteger(data.best?.[level])) p.best[level] = Math.max(0, data.best[level])
-      if (Number.isInteger(data.cleared?.[level])) p.cleared[level] = clamp(data.cleared[level], 0, 6)
+      if (Number.isInteger(data.cleared?.[level])) p.cleared[level] = clamp(data.cleared[level], 0, stages.length)
     }
     for (const k of ['bgm', 'sfx'] as const)
       if (Number.isFinite(data.options?.[k])) p.options[k] = clamp(data.options[k], 0, 100)

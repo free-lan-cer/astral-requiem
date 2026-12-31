@@ -9,26 +9,32 @@ import soundfile as sf
 import numpy as np
 
 # Values refer to generated originals, never to another project's library.
-alternates={'bgm/title':'titleb'}
-# Lead-in and end trim for takes containing an extended ambient coda.
-bounds={'title':(1.2,64),'ending':(0,78)}
-rejected={'celeste','lyra','nocturne','luna','wisp','mirror','hora','comet','eclipsecore','seal','sigil','titleb','guardian0','seraph'}
+rejected={'celeste','lyra','nocturne','luna','wisp','mirror','hora','comet','eclipsecore','seal','sigil','guardian0','seraph'}
 catalog=[]
 
 def master(path,take,meta):
-    original=RAW/(take+'.ogg')
+    original=RAW/'audio8'/(take+'.ogg')
     x,s=sf.read(original,dtype='float32',always_2d=True)
     loop=meta['task']['type']=='bgm'
     overlap=meta['details'].get('quality',{}).get('crossfade_ms',0)
-    if path.stem in bounds or path.stem=='stream':
-        start,end=bounds.get(path.stem,(.10,1.17))
+    if loop or path.stem=='stream':
+        start,end=(0,len(x)/s) if loop else (.10,1.17)
         spec=meta['task']['spec']
         tempo=spec.get('bpm',300)
         beat=60/tempo
+        # These two local takes contain near-silence before the loop point.
+        # The title also goes silent between phrases. Join on the beat.
+        if take=='title' and spec.get('seed')==570415:
+            left,skip,fade=[round(n*beat*s) for n in (55,16,2)]
+            mix=np.linspace(0,np.pi/2,fade,dtype=x.dtype)[:,None]
+            seam=x[left:left+fade]*np.cos(mix)+x[left+skip:left+skip+fade]*np.sin(mix)
+            x=np.concatenate((x[:left],seam,x[left+skip+fade:]))
+            end=min(len(x)/s,62-skip/s)
+        elif take=='ending':
+            end=min(end,68.25)
         seconds=np.floor((end-start)/beat-2)*beat
         x,join=export_section(x[round(s*start):round(s*end)],s,seconds,dict(loop=True,bpm=tempo))
         overlap=join['crossfade_ms']
-    if loop or path.stem=='stream':
         rms=float(np.sqrt(np.mean(x*x)))
         gain=min(.86/np.max(abs(x)),.113/rms)
         write_audio(path,(x*gain).astype('float32'),s,'ogg')
@@ -53,8 +59,9 @@ if __name__=='__main__':
                 drafts.mkdir(exist_ok=True)
                 path.replace(drafts/path.name)
             continue
-        take=alternates.get(id,path.stem)
-        meta=json.loads((RAW/(take+'.json')).read_text(encoding='utf8'))
+        take=path.stem
+        base=RAW if task['type']=='image' else RAW/'audio8'
+        meta=json.loads((base/(take+'.json')).read_text(encoding='utf8'))
         task=meta['task']
         info=meta['details']
         sound=task['type']!='image'

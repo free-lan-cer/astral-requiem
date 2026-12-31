@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { collide, graze, rayDistance } from '../game/systems/collision'
-import { controls } from '../game/core/input'
+import { controls, Keys } from '../game/core/input'
 import { Clock } from '../game/core/loop'
 import { Random } from '../game/core/pool'
 import { Player } from '../game/entities/player'
@@ -18,6 +18,7 @@ import {
   levels,
   type Pattern,
 } from '../data/patterns'
+import { Enemy } from '../game/entities/enemy'
 import { timeline } from '../game/stages/waves'
 import { restore, initial } from '../app/save'
 
@@ -50,7 +51,79 @@ test('movement normalized and focus slows movement', () => {
   for (let i = 0; i < 120; i++) p.move({ ...empty, right: true })
   assert.equal(p.x, 469)
 })
-test('X has a minimum cost, release scales with charge, C alone cancels bullets', () => {
+test('Ctrl charges, X bombs, power persists and life is replenished', () => {
+  const keys = new Keys()
+  for (const code of ['ControlLeft', 'ControlRight']) {
+    keys.handle({ code, type: 'keydown', preventDefault() {} } as KeyboardEvent)
+    assert.ok(keys.input.charge)
+    keys.clear()
+  }
+  keys.handle({ code: 'KeyC', type: 'keydown', preventDefault() {} } as KeyboardEvent)
+  assert.ok(!keys.input.special)
+  keys.handle({ code: 'KeyX', type: 'keydown', preventDefault() {} } as KeyboardEvent)
+  assert.ok(keys.input.special && !keys.input.charge)
+  const w = new World(start)
+  w.player.mana = 0
+  for (let i = 0; i < 200; i++) w.step(empty)
+  assert.ok(w.player.mana >= 25)
+  w.player.strengthen(100)
+  w.player.lives = 1
+  const next = new World(w.next())
+  assert.equal(next.player.lives, 3)
+  assert.equal(next.player.tier, 4)
+  next.step({ ...empty, shoot: true })
+  assert.equal(next.shots.live.length, 7)
+})
+test('0 to MAX increases basic shot damage at every tier', () => {
+  let previous = 0
+  for (const [tier, count] of [1, 3, 5, 5, 7].entries()) {
+    const w = new World({ ...start, power: tier * 25 })
+    w.step({ ...empty, shoot: true })
+    assert.equal(w.shots.live.length, count)
+    const damage = w.shots.live.reduce((a, b) => a + b.damage, 0)
+    assert.ok(damage > previous)
+    previous = damage
+  }
+})
+test('All enemy types in all difficulties stay in their lanes until they exit', () => {
+  assert.equal(new Set(stages.flatMap(s => s.phases.map(p => p.motif))).size, 25)
+  for (const [i, scene] of stages.entries()) {
+    let previous = 0
+    for (const level of levels) {
+      const events = timeline(scene, i, level)
+      assert.ok(events.length > previous)
+      previous = events.length
+      assert.ok(events.some(e => e.rank === 2 && e.pattern === scene.guard))
+      assert.ok(events.some(e => e.rank === 4 && e.pattern === scene.escort))
+      for (const spawn of events) {
+        const e = new Enemy(spawn, i, 1)
+        assert.ok(e.y <= 212 && e.y > 0)
+        while (!e.move()) {
+          assert.equal(e.y, spawn.y)
+          assert.ok(e.age < 850)
+        }
+      }
+    }
+  }
+})
+test('Bullet count and fire frequency scale up independently of boss HP', () => {
+  let previous = 0
+  for (const level of levels) {
+    const w = new World({ ...start, level, phase: 0 })
+    let count = 0
+    const original = w.barrage.add.bind(w.barrage)
+    w.barrage.add = (...args) => {
+      count++
+      return original(...args)
+    }
+    w.player.invulnerable = 5000
+    while (w.time < 765) w.step(empty)
+    console.log(level, 'first spell, 10 seconds:', count)
+    assert.ok(count > previous)
+    previous = count
+  }
+})
+test('Ctrl has a minimum cost, release scales with charge, X alone cancels bullets', () => {
   const w = new World(start),
     p = w.player
   p.mana = 24
@@ -147,14 +220,14 @@ test('seeded random streams and random meteor positions repeat', () => {
   assert.deepEqual(sample(100), sample(100))
   assert.notDeepEqual(sample(1), sample(2))
 })
-test('difficulty changes capped density, speed, HP and lives', () => {
+test('difficulty scales patterns and HP with three lives throughout', () => {
   assert.deepEqual(
     levels.map(l => tuning(patterns.halo, l).count),
-    [12, 20, 30],
+    [30, 38, 49],
   )
   assert.deepEqual(
     levels.map(l => new World({ ...start, level: l }).player.lives),
-    [5, 3, 2],
+    [3, 3, 3],
   )
   for (const level of levels) {
     const w = new World({ ...start, level, phase: 1 })
@@ -210,7 +283,7 @@ test('every practice entry ends after the selected phase', () => {
       assert.equal(w.state, 'clear')
     }
 })
-test('six connected stages and 19 phases with natural timeout, road and clear timing', () => {
+test('eight connected stages and 25 phases with natural timeout, road and clear timing', () => {
   const cues: Record<string, number> = {}
   let w = new World(start),
     frames = 0,
@@ -218,7 +291,7 @@ test('six connected stages and 19 phases with natural timeout, road and clear ti
   for (const [stage, scene] of stages.entries()) {
     assert.equal(w.start.stage, stage)
     assert.ok(timeline(scene, stage).length > 35)
-    if (!stage) assert.equal(w.roadLength, 5400)
+    if (!stage) assert.equal(w.roadLength, 2880)
     w.player.invulnerable = 1e7
     const phases = new Set<number>()
     while (!w.finished && w.time < 60000) {
@@ -234,16 +307,16 @@ test('six connected stages and 19 phases with natural timeout, road and clear ti
     frames += w.time
     assert.equal(w.misses, 0)
     assert.ok(w.bonus > 0)
-    if (stage < 5) {
+    if (stage < stages.length - 1) {
       const next = new World(w.next())
       assert.equal(next.score, w.score)
       w = next
     }
   }
   assert.equal(seen, totalPhases)
-  assert.equal(seen, 19)
+  assert.equal(seen, 25)
   assert.deepEqual(cues, JSON.parse(readFileSync('scripts/score.json', 'utf8')))
-  assert.ok(frames >= 45 * 3600 && frames <= 60 * 3600)
+  assert.equal(frames, 96864)
   console.log('Timeout route incl. transitions (minutes)', frames / 3600)
 })
 test('versioned data, corruption recovery, bounds and disabled storage', () => {
@@ -266,5 +339,5 @@ test('versioned data, corruption recovery, bounds and disabled storage', () => {
   assert.equal(p.options.shake, true)
   assert.equal(p.best.hard, 4500)
   assert.equal(p.best.normal, 0)
-  assert.equal(p.cleared.hard, 6)
+  assert.equal(p.cleared.hard, 8)
 })

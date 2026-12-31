@@ -84,6 +84,10 @@ em {
 }
 .sky {
   background: linear-gradient(180deg, #04091e, #121e4b 60%, #090a23);
+  pointer-events: none;
+}
+.sky:has(+ .battle) .dust i {
+  animation-play-state: paused;
 }
 .mountains {
   background: url('/assets/stage/city.webp') left 50%/61% auto no-repeat;
@@ -128,7 +132,7 @@ em {
 }
 .sky.guide .hero {
   background: url('/assets/title/guardian1.webp') center/contain no-repeat;
-  mask-image: linear-gradient(90deg,transparent,#000 12%,#000 86%,transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 86%, transparent);
   left: 76%;
   top: -1vh;
   width: 75vh;
@@ -770,7 +774,7 @@ h2 {
 }
 .music-list {
   display: grid;
-  grid-template-rows: repeat(7, 1fr);
+  grid-template-rows: repeat(9, 1fr);
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   gap: 0.42em;
@@ -779,7 +783,7 @@ h2 {
 .music-list button {
   font-size: 0.84em;
   gap: 0.75em;
-  padding: 1.1em 0.75em;
+  padding: 0.78em 0.75em;
   letter-spacing: -0.04em;
 }
 .music-list em {
@@ -857,6 +861,7 @@ h2 {
 /* 480 × 640 arcade field */
 .battle {
   --u: min(1vh, 0.78vw);
+  background: #050914;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -865,6 +870,7 @@ h2 {
   font-size: calc(var(--u) * 2.05);
 }
 .battle-art {
+  transition: opacity 0.12s linear;
   z-index: -2;
   background-size: cover;
   background-position: center;
@@ -1043,6 +1049,16 @@ h2 {
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #090828 25%);
+}
+.power {
+  color: #ffdb83;
+}
+.resources .power i {
+  background: linear-gradient(90deg, #ec8654, #ffe983);
+}
+.hotkeys kbd {
+  font-size: 0.8em;
+  padding-inline: 0.35em;
 }
 .life {
   color: #ff799c;
@@ -1295,4 +1311,86 @@ h2 {
     transition: none !important;
     animation: none !important;
   }
+}
+.stage-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65em;
+}
+.stage-cards button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35em;
+  min-height: 6.25em;
+  background-size: cover;
+  background-position: center;
+  text-align: left;
+  border: 1px solid #adc4ed59;
+  padding: 0.7em;
+  letter-spacing: -0.02em;
+  font-size: 0.9em;
+}
+.stage-cards button:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(95deg, #05091cf7, #061336aa 58%, #08133244);
+}
+.stage-cards img {
+  position: absolute;
+  right: -5%;
+  width: 50%;
+  height: 94%;
+  top: 6%;
+  object-fit: contain;
+  z-index: -1;
+}
+.stage-cards button b {
+  text-shadow: 0 1px 4px black;
+  font-size: 1.02em;
+}
+.stage-cards button small,
+.route-label {
+  color: var(--gold);
+  letter-spacing: 0.05em;
+}
+.stage-cards button.selected,
+.stage-cards button:hover {
+  border-color: #ffe7af;
+  box-shadow:
+    inset 0 0 1em #ffcf6744,
+    0 0 0.6em #ffcf6755;
+}
+.route-label {
+  font-size: 0.91em;
+  margin: 0.4em 0 1.4em;
+}
+.spell-art {
+  height: 1.94em;
+  width: 1.94em;
+  border: 1px solid #eec581cf;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.banner .spell-art {
+  height: 3.2em;
+  width: 3.2em;
+  display: block;
+  margin: 0 auto 0.42em;
+  box-shadow: 0 0 1.2em #eed9af80;
+}
+.phase-grid button {
+  padding: 0.55em;
+  font-size: 0.89em;
+}
+.phase-grid button:first-child {
+  min-height: 3.3em;
+}
+.title .menu {
+  animation: none;
 }

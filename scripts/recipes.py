@@ -53,29 +53,37 @@ for i,(name,subject) in enumerate([
     image('sprite/'+name,436782+i,'one small cute '+subject+', symmetrical, front view, fantasy RPG flying enemy'+white,(896,896),'key',256,'shadow, background details, ground, multiple, sheet')
 
 image('vfx/sigil',621655,'bright electric blue glowing magic circle with a five pointed star in the center, concentric rings of runes, luminous intricate arcane sigil on completely black background, blue neon, front view, game effect, high contrast, symmetrical, thin lines, floating, isolated',(896,896),'light',768,'white background, people, landscape, cropped, objects, frame',False,28)
+import journey
+journey.register(image,white)
+import spells
+spells.register(image,white)
 tracks=[
- ('title',108,'F# minor','Haunting music box opening, elegant expressive grand piano arpeggios and soaring solo violin over a nocturnal string orchestra, delicate chimes, mysterious and hopeful main theme'),
- ('road1',152,'A minor','Racing piano runs over a sparkling synth bass and rock drums. Bright violin harmonies and heroic trumpet take the theme over a nocturnal city. Exciting soaring flight'),
- ('witch1',164,'D minor','Baroque harpsichord against high staccato strings, vicious symphonic metal drums, a haunting dancing violin hook over low organ chords, dangerous and agile'),
- ('road2',156,'E minor','Glassy celesta and crystal bells, soaring flute melody, intricate synth arpeggios, liquid drum and bass, underwater mirror palace, magical and elegant'),
- ('witch2',168,'B minor','Icy neoclassical trance, twin dueling synth leads alternating rapidly over electric violin ostinato, punchy four on the floor kick and dark pulsing sub bass'),
- ('road3',155,'G minor','Brisk mechanical clockwork theme with ticking rim clicks, plucked strings and syncopated piano, expressive clarinet and a driving breakbeat, steampunk orchestra'),
- ('witch3',162,'C# minor','Progressive symphonic rock with an intricate electric guitar riff, cathedral organ, tight syncopated drums, epic strings and bell strikes, duel against time'),
- ('road4',150,'C minor','Twisted carnival dance with staccato accordion, harpsichord and pizzicato strings, rattling snare rolls, ominous theater, fast dynamic changes'),
- ('witch4',172,'F minor','Dramatic theatrical gothic metal, virtuoso solo violin, haunting music box interlude, relentless double kick and orchestral stabs, manic marionette ballet'),
- ('road5',158,'D major','Celestial uplifting melodic trance with bright layered piano chords, pump bass, glittering harp runs and an emotional high violin crescendo, soaring through clouds'),
- ('witch5',170,'F# minor','Melodic power metal with angelic sweeping orchestral backing, piercing trumpet theme, double bass drums, blazing electric guitar solo and crashing cymbals, falling stars'),
- ('road6',165,'G# minor','Apocalyptic electronic orchestral march, dark brass, rolling taiko rhythms, furious bass synth, arcing emotional piano melody, gathering storm'),
- ('witch6',174,'D minor','Apocalyptic gothic symphonic metal finale, towering pipe organ theme, ominous orchestral swells, rapid piano runs, escalating percussion, heroic solo trumpet counter melody, explosive climax'),
- ('ending',92,'A major','Gentle bittersweet chamber music, reflective grand piano and warm string quartet, delicate music box and a tender oboe countermelody, peaceful sunrise after a long battle')]
+ ('title',156,'F# minor','Rousing dramatic symphonic rock overture, expressive grand piano and soaring solo violin over a powerful string orchestra, energetic drums, chimes and heroic brass, passionate main theme'),
+ ('road1',172,'A minor','Racing piano runs over a sparkling synth bass and rock drums. Bright violin harmonies and heroic trumpet take the theme over a nocturnal city. Exciting soaring flight'),
+ ('witch1',180,'D minor','Baroque harpsichord against high staccato strings, vicious symphonic metal drums, a haunting dancing violin hook over low organ chords, dangerous and agile'),
+ ('road2',174,'E minor','Glassy celesta and crystal bells, soaring flute melody, intricate synth arpeggios, liquid drum and bass, underwater mirror palace, magical and elegant'),
+ ('witch2',182,'B minor','Icy neoclassical trance, twin dueling synth leads alternating rapidly over electric violin ostinato, punchy four on the floor kick and dark pulsing sub bass'),
+ ('road3',176,'G minor','Brisk mechanical clockwork theme with ticking rim clicks, plucked strings and syncopated piano, expressive clarinet and a driving breakbeat, steampunk orchestra'),
+ ('witch3',184,'C# minor','Progressive symphonic rock with an intricate electric guitar riff, cathedral organ, tight syncopated drums, epic strings and bell strikes, duel against time'),
+ ('road4',178,'C minor','Twisted carnival dance with staccato accordion, harpsichord and pizzicato strings, rattling snare rolls, ominous theater, fast dynamic changes'),
+ ('witch4',186,'F minor','Dramatic theatrical gothic metal, virtuoso solo violin, haunting music box interlude, relentless double kick and orchestral stabs, manic marionette ballet'),
+ ('road5',180,'D major','Celestial uplifting melodic trance with bright layered piano chords, pump bass, glittering harp runs and an emotional high violin crescendo, soaring through clouds'),
+ ('witch5',188,'F# minor','Melodic power metal with angelic sweeping orchestral backing, piercing trumpet theme, double bass drums, blazing electric guitar solo and crashing cymbals, falling stars'),
+ ('road6',182,'C minor','Oceanic progressive drum and bass, sweeping string section and bright electric piano cascading like surf, liquid bass, sharp syncopated snare'),
+ ('witch6',190,'G minor','Tempestuous virtuoso cello and electric guitar in dramatic dialogue, rushing arpeggios and breakneck melodic metal drums, tidal waves of brass'),
+ ('road7',186,'E minor','Fast Japanese festival rock, racing plucked strings answered by bright trumpets, thundering taiko drums and electric bass in a sea of flames'),
+ ('witch7',194,'B minor','Fiery symphonic speed metal, scorching lead guitar, grand piano runs and a heart rending violin anthem, double kick thunder and a blazing brass climax'),
+ ('road8',190,'G# minor','Apocalyptic electronic orchestral march, dark brass, rolling taiko rhythms, furious bass synth, arcing emotional piano melody, gathering storm'),
+ ('witch8',198,'D minor','Apocalyptic gothic symphonic metal finale, towering pipe organ theme, ominous orchestral swells, rapid piano runs, escalating percussion, heroic solo trumpet counter melody, explosive climax'),
+ ('ending',144,'A major','Triumphant bittersweet symphonic rock ending, sweeping strings and ringing electric guitar over grand piano runs, live rock drums and an emotional victorious key change at sunrise')]
 for i,(key,bpm,scale,brief) in enumerate(tracks):
     if key not in ('title','ending'):continue  # Combat cues use battle_music.py.
     prompt='Original instrumental Japanese fantasy video game soundtrack. '+brief+'. Clean studio sound, expressive melodic development, seamless loop, instrumental only, no vocals.'
-    jobs['bgm/'+key]=dict(type='bgm',spec=dict(kind='music',prompt=prompt,ai=False,seed=38492+i*659,music_model='ace_step_15',music_seconds=round(240*32/bpm,2),music_planner=False,bpm=bpm,keyscale=scale,meter='4',loop_mode='on',music_master=True,sound='ogg'))
+    jobs['bgm/'+key]=dict(type='bgm',spec=dict(kind='music',prompt=prompt,ai=False,seed=570415+i*659,music_model='ace_step_15',music_seconds=round(240*44/bpm,2),music_planner=False,bpm=bpm,keyscale=scale,meter='4',loop_mode='on',music_master=True,sound='ogg'))
 
 for i,(key,kind,duration,brief) in enumerate([
     ('shots','attack',.25,'a single gentle soft short high sci fi laser zap pew, crisp quick attack'),
-    ('charge','magic',1.4,'An ascending luminous crystalline electric energy cannon power up charge building energy'),
+    ('charge','magic',.7,'An ascending luminous crystalline electric energy cannon power up charge building energy'),
     ('fire','explosion',.72,'powerful magic beam firing whoosh with bass impact and sparkling crystalline burst'),
     ('stream','magic',1.23,'continuous plasma beam deep electric bright shimmering hum, steady resonating force field'),
     ('fade','magic',.52,'soft airy whoosh of dissipating magical energy with a short sparkling tail'),
@@ -87,7 +95,7 @@ for i,(key,kind,duration,brief) in enumerate([
     ('decide','magic',.55,'sweet clear confirmation sparkle chime, rising, magical selection menu'),
     ('nova','explosion',1.85,'colossal explosion of arcane energy followed by warbling waves of plasma'),
     ('alert','magic',1.24,'ominous bell rings with descending pitched resonant tail, warning signal')]):
-    jobs['sfx/'+key]=dict(type='sfx',spec=dict(kind=kind,prompt=brief+', isolated video game sound effect, no music',ai=False,duration=duration,sound='ogg',seed=76292+311*i))
+    jobs['sfx/'+key]=dict(type='sfx',spec=dict(kind=kind,prompt=brief+', isolated video game sound effect, no music',ai=False,duration=duration,sound='ogg',seed=673412+311*i))
 
 image('vfx/orbit',621655,jobs['vfx/sigil']['prompt'].split(', masterpiece')[0],(896,896),'key',768,'white background, people, landscape, cropped, objects, frame',False,28)
 image('stage/ruin',871752,'no humans, scenery, from above, ruined city, abandoned gothic cityscape at night, broken towers, shattered gothic cathedral, empty street, glowing blue magic and fireflies, distant lights, dark silhouettes, moon in the night sky, purple clouds, blue fog, magical realism, deep indigo, highly detailed beautiful fantasy anime illustration',(896,1216),negative='girl, people, figure')
@@ -97,9 +105,6 @@ image('sprite/frost',42773,'1girl, solo, adult, original, blue ice witch, long f
 image('sprite/dial',466391,'1girl, solo, adult, original, clockwork queen, golden mechanical wings shaped like gears, roman clock halo, red hair, black gown with gold accents, crown, wielding an ornate staff, symmetrical, front view, fantasy RPG boss'+white,(1088,960),'key',680,'shadows, landscape, scenery, cropped')
 image('sprite/phoenix',360734,'one cute purple phoenix bird, wings spread, flying, bright golden eyes, flaming feather crest, gold and purple, front view, symmetrical, fantasy game enemy'+white,(896,896),'key',256,'shadow, ground, multiple, character sheet')
 
-take=jobs['bgm/title']['spec'].copy()
-take.update(seed=132169,music_planner=True,prompt=take['prompt']+' Continuous full arrangement with a clear melody from the very first bar, steady rhythm and consistent volume.')
-jobs['bgm/titleb']=dict(type='bgm',spec=take)
 
 for i in range(2):
     image('title/guardian'+str(i),735726+i,'1girl, solo, original, adult, (full body:1.4), (wide shot:1.2), long silver hair flowing in the wind, bangs, blue eyes, golden star hairclip, navy hair bow, elegant long midnight blue and gold gothic military coat dress, high collar, long sleeves, gold trim, white frills, black tights, high boots, wielding a long ornate golden wand with glowing blue crystal, flying, looking at viewer, dynamic pose'+white,(896,1216),'key',1120,'cropped, out of frame, shadow, scenery, close up, portrait, upper body',True,30)

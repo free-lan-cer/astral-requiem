@@ -10,14 +10,18 @@ import numpy as np
 import soundfile as sf
 
 TICKS=json.loads((Path(__file__).parent/'score.json').read_text())
-SCORE=ROOT/'.local'/'score'
+SCORE=ROOT/'.local'/'ost8'
 SCORE.mkdir(parents=True,exist_ok=True)
 BRIEFS={name:(i,bpm,key,brief) for i,(name,bpm,key,brief) in enumerate(tracks)}
-PICKS={'witch2':2,'road4':2,'witch4':2,'road5':1,'witch5':2,'witch6':2}
+# Selected performances for the distributed audio. Unlisted tracks use variation zero.
+SELECTED={'witch4':3,'witch6':1,'road8':1,'witch8':3}
+def picks():
+    path=SCORE/'takes.json'
+    return json.loads(path.read_text()) if path.exists() else {}
 
 def selection(arg):
     name,_,var=arg.partition('-')
-    return name,int(var) if var else PICKS.get(name,0)
+    return name,int(var) if var else picks().get(name,SELECTED.get(name,0))
 
 def energy(x,rate):
     blocks=rate//10
@@ -31,26 +35,23 @@ def quiet_regions(rms,threshold=.009):
 def compose(id,variation=0,seconds=None,planner=False):
     path=SCORE/f'{id}-{variation}.wav'
     duration=TICKS[id]/60
-    render=seconds or (math.ceil(duration*1.045)+7 if not variation else math.ceil(duration*1.085)+12)
+    render=seconds or math.ceil(duration*1.16)+13
     if path.is_file() and path.with_suffix('.json').is_file():
         if json.loads(path.with_suffix('.json').read_text(encoding='utf8'))['spec']['music_seconds']==render:return
     i,bpm,key,brief=BRIEFS[id]
-    prompt='Original instrumental Japanese fantasy arcade bullet hell battle score. '+brief+'. '
-    prompt+=('Multi-phase boss battle. Each successive theme increases the tension, layered counterpoint and a dramatic full ensemble finale. ' if id.startswith('witch') else
-             'Soaring aerial battle. A clear lead theme, melodic variations, key changes, contrasting solos and a brilliant final reprise. ')
-    prompt+='Continuous high energy instrumental music. Driving percussion and bass from the first measure through the last, strong melodic hook, wide clean stereo mix, no vocals.'
-    if variation>=2:
-        prompt=('Uptempo melodic instrumental, nonstop symphonic rock, drum and bass. '
-                'Steady driving beat with a powerful bassline, energetic drum fills and bright sustained lead. '
-                +brief.replace('music box interlude','harpsichord').replace('fast dynamic changes','dark rock band')+
-                '. Original Japanese arcade game score, evolving melodic variations, rich layers, '
-                'continuous flowing arrangement with live drums and bass throughout, full stereo mix.')
-    spec=assets.Spec(kind='music',prompt=prompt,ai=False,seed=7602168+i*5371+variation*617,
+    prompt=(f'{bpm} BPM, full throttle instrumental Japanese arcade soundtrack, '
+            'virtuosic melodic speed rock and driving drum and bass. '+brief+
+            '. Heartfelt soaring lead melody, aching minor-key harmonies, powerful syncopated bass, '
+            'crisp fast live drums from the first bar, brilliant stereo mix. '
+            +('Intense boss battle, rising counterpoint and dazzling solo climax. ' if id.startswith('witch') else
+              'Exhilarating flight, dramatic key changes and sweeping instrumental hooks. ')+
+            'Nonstop rhythmic energy and full arrangement throughout, original composition, instrumental only.')
+    spec=assets.Spec(kind='music',prompt=prompt,ai=False,seed=9612549+i*5371+variation*617,
         music_model='ace_step_15',music_seconds=render,music_planner=planner,
         music_variation=variation+1,bpm=bpm,keyscale=key,meter='4',loop_mode='off',music_master=True,sound='wav').model_dump()
     while True:
-        state=engine.call('http://127.0.0.1:8765/api/resources')
-        if not (state['queued'] or state['running']):break
+        state=engine.call(engine.COMFY+'/queue')
+        if not (state['queue_running'] or state['queue_pending']):break
         time.sleep(5)
     print(time.strftime('%H:%M:%S'),id,variation,'target',duration,'render',render,flush=True)
     details=sound(spec,path,lambda s:print(s,flush=True))

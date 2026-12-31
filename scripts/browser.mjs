@@ -46,6 +46,40 @@ try {
   if (portable) await page.context().setOffline(true)
   await page.addInitScript(() => {
     window.played = []
+    const graph = AudioNode.prototype.connect
+    const links = new WeakMap()
+    AudioNode.prototype.connect = function (dest, ...args) {
+      links.set(this, dest)
+      return graph.call(this, dest, ...args)
+    }
+    const proto = AudioBufferSourceNode.prototype
+    const start = proto.start,
+      stop = proto.stop
+    proto.start = function (when, offset = 0, ...args) {
+      if (this.buffer?.duration > 15) {
+        const gain = links.get(this)
+        const analyser = this.context.createAnalyser()
+        graph.call(gain, analyser)
+        const info = (window.cue = {
+          source: this,
+          offset,
+          analyser,
+          since: this.context.currentTime,
+          duration: this.buffer.duration,
+        })
+        info.at = () => info.stop ?? info.offset + this.context.currentTime - info.since
+        info.audible = () => {
+          const a = new Float32Array(1024)
+          analyser.getFloatTimeDomainData(a)
+          return this.context.state === 'running' && a.some(v => Math.abs(v) > 0.0005)
+        }
+      }
+      return start.call(this, when, offset, ...args)
+    }
+    proto.stop = function (...args) {
+      if (window.cue?.source === this) window.cue.stop = window.cue.at()
+      return stop.apply(this, args)
+    }
     const play = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () {
       if (!window.played.includes(this)) window.played.push(this)
@@ -60,12 +94,12 @@ try {
     await text('계속하기').waitFor()
     const read = () =>
       page.evaluate(() => {
-        const a = window.played.at(-1)
+        const a = window.cue
         return {
-          paused: window.played.every(m => m.paused),
-          time: a.currentTime,
+          paused: window.played.every(m => m.paused) && a.stop !== undefined,
+          time: a.at(),
           duration: a.duration,
-          loop: a.loop,
+          loop: a.source.loop,
           count: window.played.length,
           tick: window.world?.time,
         }
@@ -88,10 +122,10 @@ try {
   async function verifyResume(start, method) {
     await method()
     await page.waitForFunction(t => {
-      const m = window.played.at(-1)
-      return !m.paused && m.currentTime > t + 0.035
+      const m = window.cue
+      return m.stop === undefined && m.at() > t + 0.035 && m.audible()
     }, start.time)
-    const after = await page.evaluate(() => [window.played.length, window.played.at(-1).currentTime])
+    const after = await page.evaluate(() => [window.played.length, window.cue.at()])
     assert.equal(after[0], start.count)
     assert.ok(after[1] - start.time < 0.9, 'Music position skipped on resume')
   }
@@ -122,8 +156,8 @@ try {
   await click('음악실')
   await page.waitForFunction(() => window.played.at(-1)?.currentTime > 0.08)
   const tracks = page.locator('.music-list button')
-  assert.equal(await tracks.count(), 14)
-  for (let i = 1; i < 14; i++) {
+  assert.equal(await tracks.count(), 18)
+  for (let i = 1; i < 18; i++) {
     await tracks.nth(i).click()
     await page.waitForFunction(
       n => window.played.length >= n && window.played.at(-1)?.currentTime > 0,
@@ -174,17 +208,31 @@ try {
   await page.waitForTimeout(280)
   await page.keyboard.up('ArrowLeft')
   await page.keyboard.down('Shift')
-  await page.keyboard.down('x')
+  await page.keyboard.down('Control')
   await page.waitForTimeout(610)
-  await page.keyboard.up('x')
+  await page.keyboard.up('Control')
   await shot('cannon')
   if (mode === 'dev')
     assert.ok(await page.evaluate(() => window.world.player.x < 240 && window.world.player.mana < 25))
   await page.keyboard.up('Shift')
   await page.keyboard.up('z')
-  await page.keyboard.down('c')
+  await page.waitForFunction(() => window.cue?.audible())
+  await page.evaluate(() => {
+    window.firstCue = window.cue.source
+    const begin = performance.now()
+    while (performance.now() - begin < 530) {
+      /* simulate a stalled renderer */
+    }
+  })
+  await page.waitForTimeout(150)
+  assert.ok(
+    await page.evaluate(() => window.firstCue === window.cue.source && window.cue.audible()),
+    'Audio restarted after frame stall',
+  )
+  await page.keyboard.down('x')
   await page.waitForTimeout(75)
-  await page.keyboard.up('c')
+  await page.keyboard.up('x')
+  await page.waitForFunction(() => document.querySelector('.bomb')?.getAttribute('aria-label') === '2개')
   await shot('special')
   await key('Escape')
   const paused = await verifyPaused('road1', true)
@@ -195,7 +243,7 @@ try {
   await verifyPaused('road1')
   await click('다시 시작')
   await page.waitForSelector('canvas')
-  await page.waitForTimeout(350)
+  await page.waitForTimeout(450)
   if (mode === 'dev') {
     await page.evaluate(() => {
       const w = window.world
@@ -210,68 +258,62 @@ try {
     await page.waitForFunction(() => window.world.time > 2 && !window.world.finished)
     assert.equal(await page.evaluate(() => window.world.player.lives), 3)
     await page.evaluate(() => {
-      const w = window.world
-      w.time = w.roadLength - 90
-      w.index = w.spawns.length
+      window.first = document.querySelector('canvas')
     })
-    await page.waitForFunction(() => {
-      const a = window.played.at(-1)
-      return a.currentTime > 88 && !a.paused && !a.seeking && !a.loop
-    })
-    await page.waitForFunction(() => window.world.state === 'arrival')
-    await page.waitForFunction(duration => {
-      const a = window.played.at(-1)
-      return (
-        Math.abs(a.duration - duration) < 0.01 &&
-        !a.paused &&
-        !a.loop &&
-        a.currentTime > 0.12 &&
-        a.currentTime < 2 &&
-        window.played.at(-2).paused
+    for (let stage = 0; stage < 8; stage++) {
+      await page.waitForFunction(
+        stage => window.world.start.stage === stage && window.world.time > 3,
+        stage,
       )
-    }, score.witch1 / 60)
-    const bossCount = await page.evaluate(() => window.played.length)
-    for (let i = 0; i < 3; i++) {
+      assert.ok(
+        await page.evaluate(
+          () => window.first === document.querySelector('canvas') && window.world.player.lives === 3,
+        ),
+      )
+      await page.waitForFunction(
+        n =>
+          window.cue?.stop === undefined &&
+          Math.abs(window.cue?.duration - n) < 0.01 &&
+          window.cue.audible(),
+        score['road' + (stage + 1)] / 60,
+      )
       await page.evaluate(() => {
         const w = window.world
-        w.timer = 190
-        w.boss.hp = 0
+        w.time = w.roadLength - 45
+        w.index = w.spawns.length
+        w.player.lives = 1
+        w.player.invulnerable = 20000
       })
       await page.waitForFunction(
-        i => (i < 2 ? window.world.phase === i + 1 : window.world.state === 'collapse'),
-        i,
+        d =>
+          window.world.state !== 'road' &&
+          window.cue.stop === undefined &&
+          Math.abs(window.cue.duration - d) < 0.01 &&
+          window.cue.audible(),
+        score['witch' + (stage + 1)] / 60,
       )
-    }
-    assert.equal(await page.evaluate(() => window.played.length), bossCount, 'Phase restarted BGM')
-    await page.evaluate(() => (window.world.timer = 123))
-    await text('다음 스테이지').waitFor()
-    assert.ok(await page.evaluate(() => window.played.every(m => m.paused)))
-    await shot('clear')
-    await click('다음 스테이지')
-    await page.waitForFunction(() => window.world.start.stage === 1)
-    assert.ok(
-      await page.evaluate(
-        () => window.world.score > 0 && window.world.player.lives === 4 && window.world.player.bombs === 4,
-      ),
-    )
-    // Skip to the last phase of each remaining stage and exercise the real
-    // results, stage transitions and ending without waiting an hour in CI.
-    for (let i = 1; i <= 5; i++) {
-      await page.waitForFunction(i => window.world.start.stage === i, i)
+      console.log('Playing boss', stage + 1, 'verified Web Audio output')
+      if (!stage) await shot('arrival')
       await page.evaluate(() => {
-        const w = window.world
-        w.begin(w.scene.phases.length - 1)
-        w.timer = 190
-        w.boss.hp = 0
+        window.current = window.cue.source
       })
-      await page.waitForFunction(() => window.world.state === 'collapse')
+      for (let phase = 0; phase < (stage === 7 ? 4 : 3); phase++) {
+        await page.evaluate(() => {
+          const w = window.world
+          w.timer = 190
+          w.boss.hp = 0
+        })
+        await page.waitForFunction(p => window.world.phase > p || window.world.state === 'collapse', phase)
+      }
+      assert.ok(await page.evaluate(() => window.cue.source === window.current))
+      if (!stage) await shot('clear')
       await page.evaluate(() => (window.world.timer = 123))
-      await click(i === 5 ? '엔딩 보기' : '다음 스테이지')
     }
+    await page.locator('.fin').waitFor()
     await shot('ending')
     await click('타이틀로')
     await key('Enter')
-    await text('6/6 클리어').waitFor()
+    await text('8/8 클리어').waitFor()
     await key('Escape')
   } else {
     await key('Escape')
@@ -279,15 +321,28 @@ try {
   }
   await click('스테이지 연습')
   await shot('practice')
+  assert.equal(await page.locator('.stage-cards button').count(), 8)
   await page.getByTitle('종말의 밤').click()
+  await text('난이도 선택').waitFor()
+  await page.locator('.difficulties button').last().click()
+  await text('연습 구간 선택').waitFor()
+  await key('Escape')
+  await text('난이도 선택').waitFor()
+  await key('Enter')
+  await text('연습 구간 선택').waitFor()
+  await shot('spells')
   await page.locator('.phase-grid button').last().click()
   await page.waitForSelector('canvas')
+  await text('생명력').waitFor()
+  assert.equal(await page.locator('.life span').count(), 3)
+  if (mode === 'dev')
+    await page.waitForFunction(() => window.world.start.level === 'hard' && window.world.start.stage === 7)
   await page.waitForTimeout(4300)
   await shot('finale')
   await page.getByRole('button', { name: '일시정지', exact: true }).click()
-  const bossPause = await verifyPaused('witch6')
+  const bossPause = await verifyPaused('witch8')
   await verifyResume(bossPause, () => key('Escape'))
-  console.log('12 battle durations, pause menu, settings, blur and boss resume checked')
+  console.log('16 battle durations, pause menu, settings, blur and boss resume checked')
   if (mode === 'dev') {
     assert.equal(await page.evaluate(() => window.world.phase), 3)
     await page.evaluate(() => {
@@ -298,64 +353,74 @@ try {
     await page.evaluate(() => (window.world.timer = 123))
     await text('연습 선택').waitFor()
     await click('타이틀로')
-    const results = await page.evaluate(async () => {
-      const { World } = await import('/src/game/core/world.ts')
-      const { controls } = await import('/src/game/core/input.ts')
-      const { createView } = await import('/src/game/render/battle.ts')
-      const w = new World({ stage: 0, level: 'hard', practice: true, phase: 0 })
-      const view = await createView(w),
-        input = controls(),
-        opts = { shake: false, dim: true }
-      const canvas = view.screen.canvas
-      canvas.style.cssText = 'position:fixed;top:0;left:20%;height:95vh;aspect-ratio:3/4;z-index:5'
-      document.body.appendChild(canvas)
-      const out = {
-        renderer: view.screen.type,
-        viewport: [innerWidth, innerHeight],
-        dpr: devicePixelRatio,
-        backing: [canvas.width, canvas.height],
-        frames: 120,
-      }
-      let gl = view.screen.canvas.getContext('webgl2') || view.screen.canvas.getContext('webgl')
-      const dbg = gl?.getExtension('WEBGL_debug_renderer_info')
-      if (dbg) out.device = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)
-      for (const n of [1000, 2000, 4000]) {
-        w.barrage.clear()
-        w.time = 0
-        w.timer = 0
-        w.player.invulnerable = 10000
-        for (let i = 0; i < n; i++)
-          w.barrage.add(10 + ((i * 53) % 460), 40 + ((i * 19) % 520), i * 0.7, 8, i % 4)
-        const dt = [],
-          cost = []
-        let then = 0
-        for (let i = 0; i <= 150; i++) {
-          await new Promise(r => requestAnimationFrame(r))
-          const start = performance.now()
+    if (process.argv.includes('--stress')) {
+      const results = await page.evaluate(async () => {
+        const { World } = await import('/src/game/core/world.ts')
+        const { controls } = await import('/src/game/core/input.ts')
+        const { createView } = await import('/src/game/render/battle.ts')
+        const w = new World({ stage: 0, level: 'hard', practice: true, phase: 0 })
+        const view = await createView(w),
+          input = controls(),
+          opts = { shake: false, dim: true }
+        const canvas = view.screen.canvas
+        canvas.style.cssText = 'position:fixed;top:0;left:20%;height:95vh;aspect-ratio:3/4;z-index:5'
+        document.body.appendChild(canvas)
+        const out = {
+          renderer: view.screen.type,
+          viewport: [innerWidth, innerHeight],
+          dpr: devicePixelRatio,
+          backing: [canvas.width, canvas.height],
+          frames: 120,
+        }
+        let gl = view.screen.canvas.getContext('webgl2') || view.screen.canvas.getContext('webgl')
+        const dbg = gl?.getExtension('WEBGL_debug_renderer_info')
+        if (dbg) out.device = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)
+        for (const n of [1000, 2000, 4000]) {
+          w.barrage.clear()
+          w.time = 0
           w.timer = 0
-          w.step(input)
-          view.draw(opts)
-          const end = performance.now()
-          if (i > 30) {
-            dt.push(start - then)
-            cost.push(end - start)
+          w.player.invulnerable = 10000
+          for (let i = 0; i < n; i++)
+            w.barrage.add(10 + ((i * 53) % 460), 40 + ((i * 19) % 520), i * 0.7, 8, i % 4)
+          const dt = [],
+            cost = []
+          let then = 0
+          for (let i = 0; i <= 150; i++) {
+            await new Promise(r => requestAnimationFrame(r))
+            const start = performance.now()
+            w.timer = 0
+            w.step(input)
+            view.draw(opts)
+            const end = performance.now()
+            if (i > 30) {
+              dt.push(start - then)
+              cost.push(end - start)
+            }
+            then = start
           }
-          then = start
+          const mean = a => Number((a.reduce((s, v) => s + v, 0) / a.length).toFixed(3))
+          out[n] = {
+            count: w.barrage.pool.live.length,
+            avg: mean(dt),
+            p95: Number(dt.sort((a, b) => a - b)[113].toFixed(3)),
+            cpuMs: mean(cost),
+          }
         }
-        const mean = a => Number((a.reduce((s, v) => s + v, 0) / a.length).toFixed(3))
-        out[n] = {
-          count: w.barrage.pool.live.length,
-          avg: mean(dt),
-          p95: Number(dt.sort((a, b) => a - b)[113].toFixed(3)),
-          cpuMs: mean(cost),
-        }
-      }
-      view.destroy()
-      return out
-    })
-    console.log(results)
-    writeFileSync('.local/performance.json', JSON.stringify(results, null, 2))
+        view.destroy()
+        return out
+      })
+      console.log(results)
+      writeFileSync('.local/performance.json', JSON.stringify(results, null, 2))
+    }
   }
+  if (portable || mode === 'build') {
+    await key('Escape')
+    await click('타이틀로')
+  }
+  await text('게임 시작').waitFor()
+  await page.locator('.sky .hero').waitFor()
+  assert.equal(await page.locator('canvas').count(), 0)
+  await shot('returned')
   assert.deepEqual(errors, [])
   console.log(mode, 'passed')
 } finally {

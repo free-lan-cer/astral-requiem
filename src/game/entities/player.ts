@@ -7,6 +7,13 @@ export class Player {
   vx = 0
   focus = false
   mana = 35
+  power = 0
+  get tier() {
+    return Math.floor(this.power / 25)
+  }
+  strengthen(n: number) {
+    this.power = Math.min(100, this.power + n)
+  }
   charge = 0
   cool = 0
   invulnerable = 90
@@ -17,10 +24,12 @@ export class Player {
   ) {}
   move(keys: Controls) {
     if (this.invulnerable > 0) this.invulnerable--
+    this.gain(8 / 60)
     this.focus = keys.focus
     const x = +keys.right - +keys.left,
       y = +keys.down - +keys.up
-    const speed = ((keys.focus ? 2 : 4.45) * (keys.charge ? 0.68 : 1)) / (Math.hypot(x, y) || 1)
+    const speed =
+      ((keys.focus ? 2 : 4.45) * (keys.charge && !this.beam ? 0.84 : 1)) / (Math.hypot(x, y) || 1)
     this.vx += 0.2 * (x - this.vx)
     this.x = clamp(this.x + x * speed, 11, 469)
     this.y = clamp(this.y + y * speed, 18, 622)
@@ -45,10 +54,10 @@ export class Player {
       this.invulnerable = 165
     } else {
       if (this.mana < 25 || this.beam || !this.charge) return false
-      const cost = Math.min(this.mana, 25 + (this.charge / 90) * 75)
+      const cost = Math.min(this.mana, 25 + Math.min(1, this.charge / 42) * 25)
       this.mana -= cost
-      const t = Math.round(31 + cost * 0.74)
-      this.beam = { time: t, max: t, width: 26 + cost * 0.72, damage: 5.4 + cost * 0.115, special: false }
+      const t = Math.round(22 + cost * 0.72)
+      this.beam = { time: t, max: t, width: 23 + cost * 1.15, damage: 4.8 + cost * 0.12, special: false }
     }
     this.charge = 0
     this.y = Math.min(622, this.y + 6)

@@ -191,14 +191,18 @@ function materials() {
   }
   return assets
 }
-export async function textures(scene: Scene) {
+export async function textures(scene: Scene, number: number) {
   const a = materials()
   const paths: Record<string, string> = {
     sky: 'stage/' + scene.art,
+    route: 'stage/route' + number,
+    arena: 'stage/arena' + number,
     player: 'sprite/seren',
     boss: 'sprite/' + scene.body,
     small: 'sprite/' + scene.familiar,
-    mid: 'sprite/sentinel',
+    mid: 'sprite/' + scene.champion,
+    scout: 'sprite/scout' + number,
+    warden: 'sprite/warden' + number,
     sigil: 'vfx/orbit',
   }
   await Promise.all(
@@ -209,7 +213,13 @@ export async function textures(scene: Scene) {
         await img.decode()
         a[key] = img
       } catch {
-        a[key] = key === 'sky' ? a.shade : key === 'sigil' ? a.magic : key === 'player' ? a.base : a.orb0
+        a[key] = ['sky', 'route', 'arena'].includes(key)
+          ? a.shade
+          : key === 'sigil'
+            ? a.magic
+            : key === 'player'
+              ? a.base
+              : a.orb0
       }
     }),
   )

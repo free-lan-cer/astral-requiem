@@ -43,7 +43,7 @@ for (const row of catalog) {
     }
   }
 }
-assert.equal(checked.size, 12)
+assert.equal(checked.size, 16)
 assert.equal(checked.size, Object.keys(score).length)
 console.log(
   'Verified maximum combat duration in seconds',
@@ -53,15 +53,22 @@ for (const name of readdirSync('public/assets', { recursive: true })) {
   if (/\.(webp|ogg)$/.test(name)) assert.ok(paths.has('assets/' + name.replaceAll('\\', '/')), name)
 }
 const stages = readFileSync('src/data/stages.ts', 'utf8')
-for (const [, kind, name] of stages.matchAll(/(art|body|familiar):\s*['"]([a-z]+)['"]/g))
+for (const [, kind, name] of stages.matchAll(/(art|body|familiar|champion):\s*['"]([a-z]+)['"]/g))
   assert.ok(ids.has((kind === 'art' ? 'stage/' : 'sprite/') + name), name)
+for (let i = 1; i <= 8; i++)
+  for (const scene of ['arena', 'route']) assert.ok(ids.has('stage/' + scene + i))
 for (const key of [
   'title',
   'ending',
-  ...Array.from({ length: 6 }, (_, i) => ['road' + (i + 1), 'witch' + (i + 1)]).flat(),
+  ...Array.from({ length: 8 }, (_, i) => ['road' + (i + 1), 'witch' + (i + 1)]).flat(),
 ])
   assert.ok(ids.has('bgm/' + key), key)
-for (const key of ['volley', 'cannon', 'requiem']) assert.ok(ids.has('skill/' + key))
+for (let i = 1; i <= 8; i++) {
+  for (const kind of ['scout', 'warden']) assert.ok(ids.has('sprite/' + kind + i))
+  for (let j = 1; j <= (i === 8 ? 4 : 3); j++) assert.ok(ids.has('skill/spell' + i + j))
+}
+for (const key of ['salvo', 'lumen', 'novaheart', 'volley', 'cannon', 'requiem'])
+  assert.ok(ids.has('skill/' + key))
 for (const key of [
   'sprite/seren',
   'sprite/sentinel',

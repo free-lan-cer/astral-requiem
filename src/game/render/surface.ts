@@ -15,6 +15,7 @@ export interface Screen {
   reset: () => void
   draw: Draw
   finish: () => void
+  replace: (sources: Record<string, Source>) => void
   destroy: () => void
   type: string
 }
@@ -69,9 +70,29 @@ export async function surface(sources: Record<string, Source>): Promise<Screen> 
         for (let i = n; i < sprites.length && sprites[i].visible; i++) sprites[i].visible = false
         app.render()
       },
+      replace(next) {
+        const stale = new Set(Object.values(textures))
+        for (const [id, src] of Object.entries(next)) {
+          const tex = (textures[id] = Texture.from(src))
+          tex.source.scaleMode = 'linear'
+          if (tex.width > 128 && tex.height > 128) tex.source.autoGenerateMipmaps = true
+          stale.delete(tex)
+        }
+        for (const s of sprites) {
+          s.visible = false
+          s.texture = textures.sky
+        }
+        for (const old of stale) old.destroy(true)
+      },
       destroy() {
-        app.destroy({ removeView: true }, { children: true })
-        for (const tex of new Set(Object.values(textures))) tex.destroy(true)
+        // Release the view even when the driver has already lost its WebGL context.
+        app.canvas?.remove()
+        try {
+          app.destroy({ removeView: false }, { children: true })
+          for (const tex of new Set(Object.values(textures))) if (!tex.destroyed) tex.destroy(true)
+        } catch (error) {
+          console.warn('Renderer cleanup', error)
+        }
       },
     }
   } catch (error) {
@@ -100,6 +121,9 @@ function canvasSurface(sources: Record<string, Source>): Screen {
       c.drawImage(sources[id], -w / 2, -h / 2, w, h)
     },
     finish() {},
+    replace(next) {
+      sources = next
+    },
     destroy() {
       canvas.remove()
     },

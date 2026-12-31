@@ -14,8 +14,8 @@ export interface Start {
   practice: boolean
   phase?: number
   score?: number
-  lives?: number
   bombs?: number
+  power?: number
   seed?: number
 }
 export type State = 'road' | 'arrival' | 'boss' | 'collapse' | 'clear' | 'lost'
@@ -34,7 +34,7 @@ export type Sfx =
   | 'nova'
   | 'alert'
 export type Effect = Point & { kind: 'spark' | 'break' | 'graze' | 'hit' | 'cast' | 'burst'; power: number }
-type Shot = Point & { dx: number; dy: number; damage: number }
+type Shot = Point & { guide: boolean; dx: number; dy: number; damage: number }
 export class World {
   readonly scene
   readonly d
@@ -42,7 +42,7 @@ export class World {
   readonly barrage
   readonly spawns
   readonly player
-  readonly shots = new Pool<Shot>(() => ({ x: 0, y: 0, dx: 0, dy: 0, damage: 0 }))
+  readonly shots = new Pool<Shot>(() => ({ guide: false, x: 0, y: 0, dx: 0, dy: 0, damage: 0 }))
   enemies: Enemy[] = []
   state: State = 'road'
   private bossStart?: number
@@ -70,8 +70,9 @@ export class World {
     this.rng = new Random(start.seed ?? 4573 + start.stage)
     this.d = difficulties[start.level]
     this.scene = stages[start.stage]
-    this.spawns = timeline(this.scene, start.stage)
-    this.player = new Player(start.lives ?? this.d.lives, start.bombs)
+    this.spawns = timeline(this.scene, start.stage, start.level)
+    this.player = new Player(3, start.bombs)
+    this.player.power = start.phase !== undefined ? 100 : (start.power ?? 0)
     this.score = start.score ?? 0
     this.barrage = new Barrage(start.level, this.rng)
     if (start.phase !== undefined) {
@@ -85,8 +86,16 @@ export class World {
   get musicSeconds() {
     return (this.time - (this.bossStart ?? 0)) / 60
   }
+  get scenery() {
+    const t = this.bossStart === undefined ? this.time / this.roadLength : 1
+    const blend = (from: number, to: number) => {
+      const x = Math.min(1, Math.max(0, (t - from) / (to - from)))
+      return x * x * (3 - 2 * x)
+    }
+    return [blend(0.24, 0.44), blend(0.68, 0.96)]
+  }
   get roadLength() {
-    return this.scene.acts.length * 1800
+    return this.scene.acts.length * 720
   }
   get spell() {
     return this.scene.phases[this.phase]
@@ -94,8 +103,11 @@ export class World {
   get finished() {
     return this.state === 'clear' || this.state === 'lost'
   }
+  get finalStage() {
+    return this.start.stage === stages.length - 1
+  }
   get exposed() {
-    return this.start.stage === 5 && this.phase === 3 && this.state === 'boss' && this.timer % 540 >= 355
+    return this.finalStage && this.phase === 3 && this.state === 'boss' && this.timer % 540 >= 355
   }
   get warning() {
     return this.state === 'road' && this.time >= this.roadLength - 240
@@ -106,7 +118,7 @@ export class World {
       level: this.start.level,
       practice: false,
       score: this.score,
-      lives: Math.min(this.d.lives + 2, this.player.lives + 1),
+      power: this.player.power,
       bombs: Math.min(4, this.player.bombs + 1),
     }
   }
@@ -146,7 +158,8 @@ export class World {
     }
     this.score +=
       25000 + this.phase * 5000 + Math.max(0, this.spell.seconds - Math.ceil(this.timer / 60)) * 250
-    this.player.gain(19)
+    this.player.gain(12)
+    this.player.strengthen(10)
     if (this.phase < this.scene.phases.length - 1 && this.start.phase === undefined)
       this.begin(this.phase + 1)
     else {
@@ -174,7 +187,8 @@ export class World {
   private skim() {
     this.grazes++
     this.score += 160
-    this.player.gain(2.3 * this.d.gain)
+    this.player.gain(0.66 * this.d.gain)
+    this.player.strengthen(0.25)
     this.grazeFlash = 17
     this.fx(this.player, 'graze')
     this.sound('graze')
@@ -194,7 +208,6 @@ export class World {
         l.grazed = true
       }
     }
-    for (const e of this.enemies) if (collide(p, e, e.r * 0.8)) this.hurt()
     if (this.state === 'boss' && collide(p, this.boss, 30)) this.hurt()
   }
   private weapons(input: Controls) {
@@ -209,7 +222,7 @@ export class World {
     this.lastSpecial = input.special
     if (input.charge && !p.beam) {
       if (!p.charge) this.sound('charge')
-      p.charge = Math.min(90, p.charge + 1)
+      p.charge = Math.min(42, p.charge + 1)
     } else if (p.charge) {
       if (p.fire()) {
         this.shake = 10
@@ -223,15 +236,26 @@ export class World {
     if (input.shoot && p.cool === 0) {
       this.sound('shots')
       p.cool = 5
-      for (const dir of [-1, 1]) {
-        Object.assign(this.shots.get(), { x: p.x + dir * 6, y: p.y - 10, dx: 0, dy: -13, damage: 5 })
+      const tier = p.tier
+      const fire = (lateral: number, damage: number) => {
+        const focus = p.focus
+        const width = focus ? 7 : 13
+        const guide = this.state === 'boss' && Math.abs(p.x - this.boss.x) < (focus ? 118 : 92)
+        const dx = guide ? 0 : lateral * (focus ? 0.11 : 1.32)
         Object.assign(this.shots.get(), {
-          x: p.x + dir * (p.focus ? 11 : 21),
-          y: p.y,
-          dx: dir * (p.focus ? 0.09 : 2.5),
-          dy: -12,
-          damage: 3,
+          x: p.x + width * lateral,
+          y: p.y - 12,
+          dx,
+          dy: -16,
+          damage,
+          guide,
         })
+      }
+      fire(0, 14 + 2 * tier)
+      for (const sign of [-1, 1]) {
+        if (tier >= 1) fire(sign, 4 + tier * 0.5)
+        if (tier >= 2) fire(sign * 2, 3 + tier * 0.5)
+        if (tier === 4) fire(sign * 3, 4)
       }
     }
     if (p.beam?.time === 1) this.sound('fade')
@@ -242,16 +266,20 @@ export class World {
       beam = p.beam
     const bossOn = this.state === 'boss'
     const b = this.boss
-    const bossRadius = this.start.stage === 5 ? 53 : 39
+    const bossRadius = this.finalStage ? 53 : 39
     const inBeam = (at: Point, r: number) =>
       beam && at.y < p.y + r && Math.abs(at.x - p.x) < beam.width * 0.5 + r
     if (inBeam(b, bossRadius) && bossOn && beam) {
-      b.hp -= beam.damage * (this.exposed ? 2.7 : 1)
+      b.hp -= beam.damage * (this.exposed ? 2 : 1)
       b.hit = 4
       if (this.time % 3 === 0) this.fx(b, 'spark')
     }
     for (let i = this.shots.live.length - 1; i >= 0; i--) {
       const s = this.shots.live[i]
+      if (s.guide && bossOn && s.y > b.y) {
+        const flight = Math.max(1, (s.y - b.y) / -s.dy)
+        s.dx = Math.max(-6, Math.min(6, (b.x - s.x) / flight))
+      }
       s.x += s.dx
       s.y += s.dy
       let used = s.y < -20 || s.x < -15 || s.x > 495
@@ -280,13 +308,14 @@ export class World {
       if (e.hp > 0) continue
       this.enemies.splice(i, 1)
       this.kills++
-      p.gain([5, 14, 34, 6][rank] * this.d.gain)
+      p.strengthen([3.5, 9, 19, 3, 5][rank])
+      p.gain([3, 10, 24, 4, 4][rank] * this.d.gain)
       if (rank === 2) {
         p.bombs = Math.min(5, p.bombs + 1)
         this.barrage.clear()
         this.flash = 6
       }
-      this.score += [850, 3500, 16000, 1400][rank]
+      this.score += [850, 3500, 16000, 1400, 1400][rank]
       this.sound(rank === 2 ? 'shift' : 'burst')
       this.fx(e, 'burst', rank === 2 ? 4 : rank === 1 ? 2 : 1)
     }
@@ -295,7 +324,15 @@ export class World {
     if (this.enemies.filter(e => e.spawn.rank === 3).length >= 4) return
     this.enemies.push(
       new Enemy(
-        { at: 0, x, y, path: 'familiar', dir: 1, pattern: 'petal', rank: 3 },
+        {
+          at: 0,
+          x,
+          y: Math.min(210, y),
+          path: 'familiar',
+          dir: x < 240 ? -1 : 1,
+          pattern: this.scene.escort,
+          rank: 3,
+        },
         this.start.stage,
         this.d.hp,
       ),
@@ -315,7 +352,7 @@ export class World {
     const b = this.boss
     if (this.state === 'arrival') {
       const intro = this.phase === 0 ? 170 : 96
-      b.y += ((this.start.stage === 5 ? 164 : 137) - b.y) * 0.056
+      b.y += ((this.finalStage ? 164 : 137) - b.y) * 0.056
       b.x += (240 - b.x) * 0.06
       if (this.timer >= intro) {
         this.state = 'boss'
@@ -326,13 +363,16 @@ export class World {
     if (this.state !== 'boss') return
     const t = this.timer
     b.x = 240 + Math.sin(t * 0.011 + this.phase * 0.6) * Math.min(1, t / 110) * (88 + this.start.stage * 6)
-    b.y = (this.start.stage === 5 ? 164 : 137) + Math.sin(t * 0.022) * 16
-    const part = Math.floor(t / 720)
+    b.y = (this.finalStage ? 164 : 137) + Math.sin(t * 0.022) * 16
+    const part = Math.floor(t / 420)
     let set = part % 2 === 0 ? this.spell.attacks : this.spell.variation
     if (this.start.level === 'easy' && set.length > 2) set = set.slice(0, 2)
-    for (const key of set) this.barrage.emit(key, t % 720, b, this.player, this.summon)
+    for (const key of set) this.barrage.emit(key, (t - 1) % 420, b, this.player, this.summon)
+    this.barrage.emit(this.spell.motif, t - 1, b, this.player, this.summon)
+    if (this.start.level === 'hard' && t % 300 < 139 && this.spell.motif !== 'firefall')
+      this.barrage.emit(this.scene.accent, t, b, this.player, this.summon)
     if (this.start.level === 'hard' && this.spell.hard)
-      this.barrage.emit(this.spell.hard, t % 720, b, this.player, this.summon)
+      this.barrage.emit(this.spell.hard, (t - 1) % 420, b, this.player, this.summon)
   }
   step(input: Controls) {
     if (this.paused || this.finished) return
@@ -352,6 +392,7 @@ export class World {
       return
     }
     this.player.move(input)
+    if (this.state === 'road' && input.shoot && this.time % 60 === 0) this.player.strengthen(1)
     this.weapons(input)
     if (this.state === 'road') this.wave()
     else this.bossTick()
@@ -361,9 +402,9 @@ export class World {
         this.enemies.splice(i, 1)
         continue
       }
-      if (e.y > 0 && e.y < 390 && dist2(e, this.player) > 64 ** 2) {
+      if (e.x > 0 && e.x < 480 && e.y > 0 && e.y < 245 && dist2(e, this.player) > 64 ** 2) {
         this.barrage.emit(e.spawn.pattern, e.age, e, this.player, this.summon)
-        if (e.spawn.rank === 2) this.barrage.emit('gaze', e.age, e, this.player, this.summon)
+        if (e.spawn.rank === 2) this.barrage.emit(this.scene.accent, e.age, e, this.player, this.summon)
       }
     }
     this.barrage.advance(this.player)

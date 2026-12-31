@@ -23,8 +23,9 @@ const codes: Record<string, keyof Controls> = {
   KeyZ: 'shoot',
   ShiftLeft: 'focus',
   ShiftRight: 'focus',
-  KeyX: 'charge',
-  KeyC: 'special',
+  ControlLeft: 'charge',
+  ControlRight: 'charge',
+  KeyX: 'special',
 }
 export class Keys {
   private held = new Set<string>()

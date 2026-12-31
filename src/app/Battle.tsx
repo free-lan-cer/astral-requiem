@@ -15,13 +15,15 @@ export const stageNo = (n: number) => String(n + 1).padStart(2, '0')
 export const formatTime = (n: number) =>
   Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 export const skills = [
-  ['volley', 'Z', '마력탄', '누르고 있으면 연사'],
-  ['cannon', 'X', '마력 포격', '누른 뒤 떼면 발사 · 마력 25 이상'],
-  ['requiem', 'C', '레퀴엠', '탄막 소거 · 무적 포격'],
+  ['salvo', 'Z', '마력탄', '0단계 단발부터 최대 7줄까지'],
+  ['lumen', 'Ctrl', '마력 포격', '누른 뒤 떼면 발사 · 마력 25 이상'],
+  ['novaheart', 'X', '폭탄', '탄막 소거 · 무적 포격'],
 ]
 function FieldText({ w }: { w: World }) {
   const p = w.player
-  const guard = w.enemies.find(e => e.spawn.rank === 2)
+  const badge = (
+    <img className="spell-art" src={picture('skill/spell' + (w.start.stage + 1) + (w.phase + 1))} alt="" />
+  )
   const tip =
     w.elapsed < 350
       ? '방향키로 이동  ·  Z로 연사'
@@ -30,7 +32,7 @@ function FieldText({ w }: { w: World }) {
         : w.elapsed < 1120
           ? '탄에 스치면 마력 충전'
           : w.elapsed < 1500
-            ? 'X를 모았다 떼면 포격  ·  C로 탄막 소거'
+            ? 'Ctrl을 모았다 떼면 포격  ·  X로 탄막 소거'
             : ''
   return (
     <>
@@ -47,6 +49,7 @@ function FieldText({ w }: { w: World }) {
       )}
       {w.state === 'arrival' && (
         <div className="banner arrival">
+          {badge}
           <small>PHASE {stageNo(w.phase)}</small>
           <h2>{w.phase ? w.spell.name : w.scene.witch}</h2>
           {!w.phase && <p>“{w.scene.intro}”</p>}
@@ -58,6 +61,7 @@ function FieldText({ w }: { w: World }) {
             <small>
               {stageNo(w.phase)} / {stageNo(w.scene.phases.length - 1)}
             </small>
+            {badge}
             <b>{w.spell.name}</b>
             <strong>{Math.max(0, w.spell.seconds - Math.floor(w.timer / 60))}</strong>
           </div>
@@ -66,18 +70,11 @@ function FieldText({ w }: { w: World }) {
           </div>
         </div>
       )}
-      {guard && (
-        <div className="bossbar">
-          <div>결계의 파수꾼</div>
-          <div className="bar">
-            <i style={{ width: (guard.hp / guard.max) * 100 + '%' }} />
-          </div>
-        </div>
-      )}
       {w.state === 'collapse' && w.timer > 36 && (
         <div className="banner">
           <small>BARRIER BREAK</small>
           <h2>결계 해방</h2>
+          {!w.start.practice && !w.finalStage && <p>생명력 회복 · 다음 결계로 이동</p>}
         </div>
       )}
       <div className="field-hint">
@@ -97,7 +94,7 @@ function FieldText({ w }: { w: World }) {
             top: (p.y > 580 ? p.y - 47 : p.y + 36) / 6.4 + '%',
           }}
         >
-          <i style={{ width: (p.charge / 90) * 100 + '%', background: p.mana < 25 ? '#ff7793' : '' }} />
+          <i style={{ width: (p.charge / 42) * 100 + '%', background: p.mana < 25 ? '#ff7793' : '' }} />
         </div>
       )}
     </>
@@ -113,7 +110,17 @@ type Props = {
 }
 export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
-  const [ready, setReady] = useState(false)
+  const previous = useRef<BattleView | undefined>(undefined)
+  const held = useRef(new Keys())
+  const [loaded, setLoaded] = useState<World>()
+  const ready = loaded === w
+  useEffect(
+    () => () => {
+      previous.current?.destroy()
+      previous.current = undefined
+    },
+    [],
+  )
   const [failure, setFailure] = useState(false)
   const [, refresh] = useState(0)
   const latest = useRef({ profile, onPause, onFinish })
@@ -124,12 +131,13 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
       view: BattleView | undefined,
       lastUpdate = 0
     const clock = new Clock(),
-      keys = new Keys()
+      keys = held.current
+    setFailure(false)
     const pause = () => {
       if (!w.paused && !w.finished) {
         keys.clear()
         clock.reset()
-        latest.current.onPause()
+        if (!destroyed) latest.current.onPause()
       }
     }
     function press(e: KeyboardEvent) {
@@ -158,6 +166,9 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
       clock.run(now, false, () => w.step(keys.input))
       view.draw(latest.current.profile.options)
       if (!w.finished) audio.syncBattle(w.music, w.musicSeconds)
+      if (w.state === 'road' && w.time >= w.roadLength - 720) audio.preload('witch' + (w.start.stage + 1))
+      if (w.state === 'collapse' && !w.start.practice && !w.finalStage)
+        audio.preload('road' + (w.start.stage + 2))
       audio.loop('stream', !!w.player.beam)
       if (!w.player.charge) audio.loop('charge', false)
       if (now - lastUpdate > 70 || w.finished) {
@@ -167,6 +178,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
       if (w.finished) {
         audio.loop('stream', false)
         audio.loop('charge', false)
+        if (w.state === 'lost' || w.start.practice) keys.clear()
         latest.current.onFinish()
         return
       }
@@ -177,20 +189,22 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
     window.addEventListener('keyup', lift)
     window.addEventListener('blur', pause)
     document.addEventListener('visibilitychange', hidden)
-    createView(w)
+    createView(w, previous.current, () => destroyed)
       .then(stage => {
+        if (!stage) return
         if (destroyed) {
-          stage.destroy()
+          if (previous.current !== stage) stage.destroy()
           return
         }
-        view = stage
-        wrap.current!.appendChild(stage.screen.canvas)
-        setReady(true)
+        previous.current = view = stage
+        if (!stage.screen.canvas.isConnected) wrap.current!.appendChild(stage.screen.canvas)
+        setLoaded(w)
         view.draw(latest.current.profile.options)
         hidden()
         id = requestAnimationFrame(frame)
       })
       .catch(e => {
+        if (destroyed) return
         console.error(e)
         setFailure(true)
         pause()
@@ -198,7 +212,6 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
     return () => {
       destroyed = true
       cancelAnimationFrame(id)
-      view?.destroy()
       audio.loop('stream', false)
       audio.loop('charge', false)
       window.removeEventListener('keydown', press)
@@ -212,6 +225,16 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
   return (
     <div className="battle">
       <div className="battle-art" style={{ backgroundImage: background('stage/' + w.scene.art) }} />
+      {['route', 'arena'].map((kind, i) => (
+        <div
+          key={kind}
+          className="battle-art"
+          style={{
+            backgroundImage: background('stage/' + kind + (w.start.stage + 1)),
+            opacity: w.scenery[i],
+          }}
+        />
+      ))}
       <aside className="left-hud hud">
         <div className="chapter">
           <small>STAGE {stageNo(w.start.stage)}</small>
@@ -253,7 +276,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
         </div>
         <div className="resources">
           <div>
-            <span>잔기</span>
+            <span>생명력</span>
             <strong className="life" aria-label={p.lives + '개'}>
               {Array.from({ length: p.lives }, (_, i) => (
                 <span key={i}>♥</span>
@@ -261,12 +284,19 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
             </strong>
           </div>
           <div>
-            <span>필살기</span>
+            <span>폭탄</span>
             <strong className="bomb" aria-label={p.bombs + '개'}>
               {Array.from({ length: p.bombs }, (_, i) => (
                 <Star key={i} />
               ))}
             </strong>
+          </div>
+          <div>
+            <span>기본 화력</span>
+            <b className="power">{p.tier === 4 ? 'MAX' : 'Lv. ' + p.tier}</b>
+          </div>
+          <div className="bar power">
+            <i style={{ width: p.power + '%' }} />
           </div>
           <div>
             <span>마력</span>
@@ -286,7 +316,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           {skills.map(([id, key, label]) => (
             <div
               key={id}
-              className={(key === 'X' && p.mana < 25) || (key === 'C' && !p.bombs) ? 'empty' : ''}
+              className={(key === 'Ctrl' && p.mana < 25) || (key === 'X' && !p.bombs) ? 'empty' : ''}
             >
               <img src={picture('skill/' + id)} alt="" />
               <span>{label}</span>

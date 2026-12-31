@@ -12,6 +12,8 @@ type Page =
   | 'title'
   | 'difficulty'
   | 'practice'
+  | 'practiceLevel'
+  | 'practiceSpell'
   | 'music'
   | 'help'
   | 'options'
@@ -43,7 +45,7 @@ function Help() {
   return (
     <Panel title="조작 방법" sub="How to Play" wide>
       <div className="manual">
-        <p>세렌과 함께 별의 기억을 빼앗은 여섯 마녀의 결계를 해방하세요.</p>
+        <p>세렌과 함께 별의 기억을 빼앗은 여덟 마녀의 결계를 해방하세요.</p>
         {skills.map(([key, hot, label, desc]) => (
           <div key={key}>
             <img src={picture('skill/' + key)} alt="" />
@@ -65,9 +67,9 @@ function Help() {
           <kbd>Esc</kbd>
         </div>
         <p>
-          적을 쓰러뜨리거나 탄에 스치면 마력이 찹니다.
+          마력은 자동으로 회복됩니다. 적을 처치하거나 탄에 스치면 기본탄도 강해집니다.
           <br />
-          포격은 적탄을 통과합니다. 탄을 지울 때는 필살기를 쓰세요.
+          X로 폭탄을 쓰면 적탄이 사라집니다. 다음 면에서 생명력이 3으로 회복됩니다.
         </p>
       </div>
     </Panel>
@@ -145,7 +147,11 @@ function Music() {
             <small>{stageNo(i)}</small>
             <span>{musicTitle(id)}</span>
             <em>
-              {i === 0 ? '타이틀' : i === 13 ? '엔딩' : Math.ceil(i / 2) + (i % 2 ? '면' : '면 보스')}
+              {i === 0
+                ? '타이틀'
+                : i === tracks.length - 1
+                  ? '엔딩'
+                  : Math.ceil(i / 2) + (i % 2 ? '면' : '면 보스')}
             </em>
           </button>
         ))}
@@ -153,79 +159,63 @@ function Music() {
     </Panel>
   )
 }
-function Practice({
+function PracticeStages({ stage, choose }: { stage: number; choose: (stage: number) => void }) {
+  return (
+    <Panel title="스테이지 선택" sub="Practice · 01 / 03" wide>
+      <div className="stage-cards">
+        {stages.map((s, i) => (
+          <button
+            data-nav
+            key={s.art}
+            data-default={i === stage ? '' : undefined}
+            title={s.name}
+            onClick={() => choose(i)}
+            style={{ backgroundImage: background('stage/' + s.art) }}
+          >
+            <img src={picture('sprite/' + s.body)} alt="" />
+            <small>STAGE {stageNo(i)}</small>
+            <b>{s.name}</b>
+          </button>
+        ))}
+      </div>
+    </Panel>
+  )
+}
+function PracticeSpells({
   stage,
   level,
-  stageChange,
-  setLevel,
   start,
 }: {
   stage: number
   level: Level
-  stageChange: (i: number) => void
-  setLevel: (l: Level) => void
   start: (s: Start) => void
 }) {
   const s = stages[stage]
-  function move(n: number) {
-    stageChange(rotate(stage + n, stages.length))
-  }
   return (
-    <Panel title="스테이지 연습" sub="Practice" wide>
-      <div className="practice">
-        <div className="picker">
-          <button className="prev" aria-label="이전 스테이지" onClick={() => move(-1)}>
-            <Icon name="arrow" />
-          </button>
-          <div>
-            <small>STAGE {stageNo(stage)}</small>
-            <b>{s.name}</b>
-          </div>
-          <button aria-label="다음 스테이지" onClick={() => move(1)}>
-            <Icon name="arrow" />
-          </button>
+    <Panel title="연습 구간 선택" sub="Practice · 03 / 03" wide>
+      <p className="route-label">
+        {stageNo(stage)}　{s.name}　·　{difficulties[level].label}　·　생명력 3
+      </p>
+      <div className="phase-grid">
+        <div className="witch-preview">
+          <img alt="" src={picture('sprite/' + s.body)} />
+          <span>{s.witch}</span>
         </div>
-        <div className="stage-selection">
-          {stages.map((item, i) => (
+        <div>
+          <button data-nav data-default onClick={() => start({ stage, level, practice: true })}>
+            스테이지 전체
+            <Icon name="arrow" />
+          </button>
+          {s.phases.map((phase, i) => (
             <button
-              key={item.art}
-              aria-pressed={i === stage}
-              onClick={() => stageChange(i)}
-              title={item.name}
-              style={{ backgroundImage: background('stage/' + item.art) }}
+              data-nav
+              key={phase.name}
+              onClick={() => start({ stage, level, practice: true, phase: i })}
             >
-              {stageNo(i)}
+              <img className="spell-art" src={picture('skill/spell' + (stage + 1) + (i + 1))} alt="" />
+              {phase.name}
             </button>
           ))}
-        </div>
-        <div className="levels">
-          {levels.map(l => (
-            <button key={l} data-nav aria-pressed={l === level} onClick={() => setLevel(l)}>
-              {difficulties[l].label}
-            </button>
-          ))}
-        </div>
-        <div className="phase-grid">
-          <div className="witch-preview">
-            <img alt="" src={picture('sprite/' + s.body)} />
-            <span>{s.witch}</span>
-          </div>
-          <div>
-            <button data-nav data-default onClick={() => start({ level, stage, practice: true })}>
-              스테이지 전체
-              <Icon name="arrow" />
-            </button>
-            {s.phases.map((p, i) => (
-              <button
-                data-nav
-                key={p.name}
-                onClick={() => start({ level, stage, phase: i, practice: true })}
-              >
-                <small>{stageNo(i)}</small>
-                {p.name}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     </Panel>
@@ -236,14 +226,14 @@ export function App() {
   const [profile, setProfile] = useState(initial)
   const [page, show] = useState<Page>('title')
   const [world, setWorld] = useState<World>()
+  const active = useRef<World | undefined>(undefined)
   const [level, setLevel] = useState<Level>('normal')
   const [stage, setStage] = useState(0)
   const [muted, setMuted] = useState(false)
   const [full, setFull] = useState(false)
-  const [gameId, setId] = useState(0)
   const [storageError, setError] = useState(false)
   const menu = useRef<HTMLDivElement>(null)
-  const inGame = page === 'battle',
+  const inGame = page === 'battle' && !!world,
     main = page === 'title',
     win = world?.state === 'clear',
     ending = page === 'ending'
@@ -268,13 +258,14 @@ export function App() {
   }
   function start(params: Start) {
     const w = new World(params)
+    active.current = w
     setWorld(w)
     show('battle')
-    setId(id => id + 1)
     audio.prepareBattle(w.music)
   }
   function pause() {
-    world?.pause(true)
+    if (!world || active.current !== world || world.finished) return
+    world.pause(true)
     audio.pause(true)
     show('pause')
   }
@@ -284,12 +275,13 @@ export function App() {
     show('battle')
   }
   function leave(to: Page = 'title') {
+    active.current = undefined
     setWorld(undefined)
     show(to)
     audio.play(to === 'ending' ? 'ending' : 'title')
   }
   function finish() {
-    if (!world) return
+    if (!world || active.current !== world) return
     const {
       score,
       start: { level: l, stage: i, practice },
@@ -303,17 +295,24 @@ export function App() {
           [l]: Math.max(profile.cleared[l], world.state === 'clear' ? i + 1 : 0),
         },
       })
-    show('result')
-    audio.pause(true)
-    if (world.state === 'clear' && i === 5 && !practice) {
-      audio.play('ending')
+    if (!practice && world.state === 'clear') {
+      if (i + 1 < stages.length) start(world.next())
+      else {
+        audio.play('ending')
+        show('ending')
+      }
+      return
     }
+    audio.pause(true)
+    show('result')
   }
   function back() {
     if (main || inGame) return
     if (page === 'pause') resume()
     else if (page === 'options' && world) show('pause')
-    else if (page === 'result' && world?.start.practice) leave('practice')
+    else if (page === 'practiceSpell') show('practiceLevel')
+    else if (page === 'practiceLevel') show('practice')
+    else if (page === 'result' && world?.start.practice) leave('practiceSpell')
     else leave()
   }
   function entries() {
@@ -348,15 +347,18 @@ export function App() {
       const sideways = ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)
       if (dir) {
         e.preventDefault()
-        if (sideways && page === 'practice') setStage(rotate(stage + dir, 6))
-        else if (sideways && el instanceof HTMLInputElement) {
+        if (page === 'practice' && idx < stages.length) {
+          const next = idx + dir * (sideways ? 1 : 2)
+          highlight(all[next >= stages.length && !sideways ? stages.length : rotate(next, stages.length)])
+        } else if (sideways && el instanceof HTMLInputElement) {
           const key = idx ? 'sfx' : 'bgm'
           setMuted(false)
           store({
             ...profile,
             options: { ...profile.options, [key]: Math.min(100, Math.max(0, Number(el.value) + dir * 5)) },
           })
-        } else if (sideways && page === 'music') highlight(all[rotate(idx + 7, 14)])
+        } else if (sideways && page === 'music')
+          highlight(all[rotate(idx + tracks.length / 2, tracks.length)])
         else if (sideways && el?.hasAttribute('aria-pressed')) el.click()
         else if (all.length) highlight(all[rotate(idx + dir, all.length)])
         audio.effect('cursor')
@@ -380,9 +382,9 @@ export function App() {
   })
   return (
     <>
-      {world && !ending ? (
+      <Sky ending={ending} guide={page === 'help'} />
+      {world && !ending && (
         <Battle
-          key={gameId}
           world={world}
           profile={profile}
           audio={audio}
@@ -390,11 +392,9 @@ export function App() {
           onFinish={finish}
           overlay={!inGame}
         />
-      ) : (
-        <Sky ending={ending} guide={page === 'help'} />
       )}
       {!inGame && (
-        <div className={'screen ' + page + (world && !ending ? ' overlay' : '')}>
+        <div key={page} className={'screen ' + page + (world && !ending ? ' overlay' : '')}>
           <Edge />
           <div className="utilities">
             <button
@@ -453,8 +453,13 @@ export function App() {
                 </nav>
               </>
             )}
-            {page === 'difficulty' && (
-              <Panel title="난이도 선택" sub="Story Mode">
+            {(page === 'difficulty' || page === 'practiceLevel') && (
+              <Panel title="난이도 선택" sub={page === 'difficulty' ? 'Story Mode' : 'Practice · 02 / 03'}>
+                {page === 'practiceLevel' && (
+                  <p className="route-label">
+                    STAGE {stageNo(stage)}　{stages[stage].name}
+                  </p>
+                )}
                 <div className="difficulties">
                   {levels.map(l => (
                     <button
@@ -463,28 +468,38 @@ export function App() {
                       data-default={l === level ? '' : undefined}
                       onClick={() => {
                         setLevel(l)
-                        start({ level: l, practice: false, stage: 0 })
+                        if (page === 'practiceLevel') show('practiceSpell')
+                        else start({ level: l, practice: false, stage: 0 })
                       }}
                     >
                       <small>{l}</small>
                       <b>{difficulties[l].label}</b>
-                      <span>잔기 {difficulties[l].lives}</span>
-                      <em>최고 점수　{scoreText(profile.best[l])}</em>
-                      {profile.cleared[l] > 0 && <i>{profile.cleared[l]}/6 클리어</i>}
+                      <span>생명력 {difficulties[l].lives}</span>
+                      <em>
+                        {page === 'practiceLevel'
+                          ? '스테이지 연습'
+                          : '최고 점수　' + scoreText(profile.best[l])}
+                      </em>
+                      {page === 'difficulty' && profile.cleared[l] > 0 && (
+                        <i>
+                          {profile.cleared[l]}/{stages.length} 클리어
+                        </i>
+                      )}
                     </button>
                   ))}
                 </div>
               </Panel>
             )}
             {page === 'practice' && (
-              <Practice
+              <PracticeStages
                 stage={stage}
-                stageChange={setStage}
-                level={level}
-                setLevel={setLevel}
-                start={start}
+                choose={i => {
+                  setStage(i)
+                  show('practiceLevel')
+                }}
               />
             )}
+            {page === 'practiceSpell' && <PracticeSpells stage={stage} level={level} start={start} />}
             {page === 'options' && (
               <Settings
                 opts={profile.options}
@@ -501,7 +516,7 @@ export function App() {
                 <Menu action={resume}>계속하기</Menu>
                 <Menu action={() => start(world.start)}>다시 시작</Menu>
                 <Menu action={() => show('options')}>환경 설정</Menu>
-                {world.start.practice && <Menu action={() => leave('practice')}>연습 선택</Menu>}
+                {world.start.practice && <Menu action={() => leave('practiceSpell')}>연습 선택</Menu>}
                 <Menu action={() => leave()}>타이틀로</Menu>
               </Panel>
             )}
@@ -523,17 +538,10 @@ export function App() {
                     </div>
                   )}
                   {win && world.bonus > 0 && <small>NO MISS +50,000</small>}
-                  {win && !world.start.practice && <p>{world.scene.release}</p>}
+                  {win && <p>{world.scene.release}</p>}
                 </div>
-                {win &&
-                  !world.start.practice &&
-                  (world.start.stage < 5 ? (
-                    <Menu action={() => start(world.next())}>다음 스테이지</Menu>
-                  ) : (
-                    <Menu action={() => show('ending')}>엔딩 보기</Menu>
-                  ))}
                 <Menu action={() => start(world.start)}>다시 시작</Menu>
-                {world.start.practice && <Menu action={() => leave('practice')}>연습 선택</Menu>}
+                {world.start.practice && <Menu action={() => leave('practiceSpell')}>연습 선택</Menu>}
                 <Menu action={() => leave()}>타이틀로</Menu>
               </Panel>
             )}
@@ -550,7 +558,15 @@ export function App() {
                 <Menu action={() => leave()}>타이틀로</Menu>
               </div>
             )}
-            {['help', 'music', 'practice', 'options', 'difficulty'].includes(page) && (
+            {[
+              'help',
+              'music',
+              'practice',
+              'options',
+              'practiceSpell',
+              'practiceLevel',
+              'difficulty',
+            ].includes(page) && (
               <button data-nav className="back" onClick={back}>
                 돌아가기
               </button>
@@ -581,7 +597,8 @@ export function App() {
                 </>
               )}
             </div>
-            {storageError ? <span>기록 저장 불가</span> : main && <small>Ver. 1.0.0</small>}
+            {storageError && <span>기록 저장 불가</span>}
+            {main && <small>Ver. 1.2.0　·　{stages.length} STAGES</small>}
           </footer>
         </div>
       )}

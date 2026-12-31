@@ -18,8 +18,10 @@ RAW.mkdir(parents=True,exist_ok=True)
 def run(id, task):
     path = LIVE/(id + ('.webp' if task['type']=='image' else '.ogg'))
     path.parent.mkdir(parents=True,exist_ok=True)
-    original = RAW/path.name
-    meta = RAW/(path.stem+'.json')
+    base = RAW if task['type']=='image' else RAW/'audio8'
+    base.mkdir(exist_ok=True)
+    original = base/path.name
+    meta = base/(path.stem+'.json')
     print(time.strftime('%H:%M:%S'), id, flush=True)
     if task['type']=='image':
         original = original.with_suffix('.png')
@@ -34,7 +36,8 @@ def run(id, task):
             img = assets.cutout(img,task['cut']=='light')
             # The Forge border matte leaves enclosed white areas inside rings,
             # joints and wings. Keep the skin and hair of the guide opaque.
-            if id in ('sprite/iris','sprite/dial','sprite/doll','sprite/void','title/guardian1'):
+            if id.startswith(('sprite/scout','sprite/warden')) or id in ('sprite/iris','sprite/dial','sprite/doll','sprite/void','title/guardian1',
+                      'sprite/abyss','sprite/gryphon','sprite/scarab','sprite/reaper','sprite/sol','sprite/fenrir'):
                 rgba = np.array(img)
                 floor = rgba[:,:,:3].min(axis=2).astype('float32')
                 key = np.clip((252-floor)/9 if id=='title/guardian1' else (236-floor)/33,0,1)
@@ -53,7 +56,7 @@ def run(id, task):
         spec = assets.Spec(**task['spec']).model_dump()
         sound = music if task['type']=='bgm' else effect
         details = sound(spec, original, lambda s:print(s,flush=True))
-        path.write_bytes(original.read_bytes())
+        # The mastering step installs the final mix.
     meta.write_text(json.dumps(dict(task=task,details=details),ensure_ascii=False,indent=2),encoding='utf8')
 
 if __name__=='__main__':
@@ -61,13 +64,13 @@ if __name__=='__main__':
     for name in sys.argv[1:] or jobs:
         task = jobs[name]
         path = LIVE/(name + ('.webp' if task['type']=='image' else '.ogg'))
-        if path.is_file() and (RAW/(path.stem+'.json')).is_file():
+        base = RAW if task['type']=='image' else RAW/'audio8'
+        if (path if task['type']=='image' else base/path.name).is_file() and (base/(path.stem+'.json')).is_file():
             continue
         try:
             while True:
-                state = engine.call('http://127.0.0.1:8765/api/resources')
-                if not (state['running'] or state['queued']):
-                    break
+                state = engine.call(engine.COMFY+'/queue')
+                if not (state['queue_running'] or state['queue_pending']):break
                 time.sleep(3)
             run(name,task)
         except Exception:

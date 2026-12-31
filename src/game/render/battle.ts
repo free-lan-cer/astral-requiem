@@ -4,9 +4,15 @@ import { laserState } from '../combat/barrage'
 import { textures, type Source } from './textures'
 import { surface, type Screen, type Draw } from './surface'
 import type { Options } from '../../app/save'
+import { stages } from '../../data/stages'
 
-export async function createView(w: World) {
-  const a = await textures(w.scene)
+export async function createView(w: World, previous?: BattleView, cancelled = () => false) {
+  const a = await (previous?.prepared(w.start.stage) ?? textures(w.scene, w.start.stage + 1))
+  if (cancelled()) return
+  if (previous) {
+    previous.rebind(w, a)
+    return previous
+  }
   const screen = await surface(a)
   return new BattleView(screen, w, a)
 }
@@ -21,6 +27,10 @@ export class BattleView {
   }))
   private d: Draw
   private last = 0
+  private upcoming?: Promise<Record<string, Source>>
+  prepared(stage: number) {
+    return stage === this.w.start.stage + 1 ? this.upcoming : undefined
+  }
   constructor(
     public screen: Screen,
     private w: World,
@@ -29,6 +39,16 @@ export class BattleView {
     w.effect = this.fx
     this.d = screen.draw
     screen.canvas.dataset.renderer = screen.type
+  }
+  rebind(w: World, a: Record<string, Source>) {
+    this.screen.replace(a)
+    this.upcoming = undefined
+    this.w.effect = () => {}
+    this.w = w
+    this.a = a
+    this.particles.clear()
+    this.last = 0
+    w.effect = this.fx
   }
   destroy() {
     this.w.effect = () => {}
@@ -63,12 +83,21 @@ export class BattleView {
   private background() {
     const { w, d } = this,
       t = w.time
-    const scroll = (t * 0.4 + 260) % 840
-    d('sky', 240, scroll, 630, 862)
-    d('sky', 240, scroll + (scroll > 420 ? -840 : 840), 630, 862)
-    // Hide the scrolling seam with a stationary, slowly drifting sky and a soft veil.
-    d('sky', 240 + Math.sin(t * 0.003) * 17, 320 + Math.sin(t * 0.004) * 51, 560, 772, 0, 0.86)
-    d('shade', 240, 320, 490, 664, 0, w.state === 'road' ? 0.39 : 0.64)
+    // Climb through three separate paintings. The foreground moves faster
+    // than distant landmarks and the destination remains visible in combat.
+    const [middle, destination] = w.scenery
+    const travel = Math.min(t / w.roadLength, 1)
+    for (const [i, name] of ['sky', 'route', 'arena'].entries()) {
+      const alpha = [1, middle, destination][i]
+      if (alpha === 0 || (i === 0 && middle === 1) || (i === 1 && destination === 1)) continue
+      const u = w.state === 'road' ? clamp((travel - [0, 0.24, 0.68][i]) / [0.44, 0.72, 0.32][i], 0, 1) : 1
+      const drift = t * 0.009 + i * 2.4
+      const width = 656 + 72 * u + 24 * Math.sin(drift * 0.34)
+      const h = (width * this.a[name].height) / this.a[name].width
+      const y = 320 + (u - 0.5) * (h - 724) + Math.sin(drift * 0.53) * 27
+      d(name, 240 + 32 * Math.sin(drift * 0.48), y, width, h, Math.sin(drift * 0.45) * 0.024, alpha)
+    }
+    d('shade', 240, 320, 490, 664, 0, 0.38 + 0.13 * destination)
     for (const s of this.stars) {
       const y = ((s.y + t * s.z * 0.44) % 700) - 30
       const x = s.x + Math.sin(s.y + t * 0.009) * 7
@@ -92,7 +121,7 @@ export class BattleView {
     const { w, d } = this,
       { x, y, hit } = w.boss,
       t = w.time
-    const final = w.start.stage === 5
+    const final = w.finalStage
     const h = (final ? 204 : 154) * (w.state === 'collapse' ? clamp((87 - w.timer) / 48, 0, 1) : 1)
     if (h <= 1) return
     d('clock', x, y, h * 1.5, h * 1.5, -t * 0.009, 0.67, true)
@@ -131,6 +160,10 @@ export class BattleView {
       x = p.x,
       y = p.y
     const o = p.focus ? 14 : 28
+    for (let j = 0; j < p.tier; j++) {
+      const a = t * 0.045 + (j * TAU) / p.tier
+      d('base', x + Math.cos(a) * (o + 12), y + Math.sin(a) * 14, 7, 7, t * 0.05, 0.9, true)
+    }
     d('blue', x, y + 6, 74, 74, 0, 0.66, true)
     for (const dir of [-1, 1]) {
       const px = x + o * dir,
@@ -194,28 +227,37 @@ export class BattleView {
   draw(options: Options) {
     const { w, d, screen } = this,
       p = w.player
+    if (w.state === 'collapse' && !w.start.practice && !w.finalStage && !this.upcoming) {
+      const next = w.start.stage + 1
+      this.upcoming = textures(stages[next], next + 1)
+    }
     const steps = w.time - this.last
     this.last = w.time
     screen.reset()
     this.background()
     for (const e of w.enemies) {
-      const { x, y, hp, max, spawn } = e
+      const { x, y, spawn } = e
       const r = spawn.rank
-      if (r > 0) d('red', x, y, e.r * 3.3, e.r * 3.3, -w.time * 0.014, 0.7, true)
+      if (r > 0 && r !== 4) d('red', x, y, e.r * 3.3, e.r * 3.3, -w.time * 0.014, 0.7, true)
       this.art(
-        r === 1 || r === 2 ? 'mid' : r === 3 && w.start.stage === 1 ? 'boss' : 'small',
+        r === 2
+          ? 'warden'
+          : r === 1
+            ? 'mid'
+            : r === 4
+              ? 'scout'
+              : r === 3 && w.start.stage === 1
+                ? 'boss'
+                : 'small',
         x,
         y,
-        [37, 73, 112, 48][r],
+        [37, 65, 107, 43, 43][r],
         Math.sin(e.age * 0.058) * 0.11,
       )
-      if (r === 1 || r === 2) {
-        d('shade', x, y - e.r - 9, 64, 4)
-        d('hp', x, y - e.r - 9, (64 * hp) / max, 2)
-      }
     }
     if (w.state !== 'road' && w.state !== 'lost') this.witch()
-    for (const s of w.shots.live) d('shot', s.x, s.y, 12, 37, Math.atan2(s.dx, -s.dy), 0.86, true)
+    for (const s of w.shots.live)
+      d('shot', s.x, s.y, s.damage > 5 ? 12 : 8, 33, Math.atan2(s.dx, -s.dy), 0.68, true)
     this.cannon()
     this.hero()
     for (let i = this.particles.live.length - 1; i >= 0; i--) {
