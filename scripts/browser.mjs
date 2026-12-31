@@ -1,0 +1,364 @@
+/** Real browser UI tests. Keeps all test hooks in Playwright, outside the game. */
+import { chromium } from 'playwright'
+import { pathToFileURL } from 'node:url'
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import assert from 'node:assert/strict'
+import { createServer, preview } from 'vite'
+
+const mode = process.argv[2] ?? 'dev',
+  dir = '.local/screens/' + mode
+mkdirSync(dir, { recursive: true })
+const portable = mode === 'portable'
+let server, browser
+const errors = []
+const score = JSON.parse(readFileSync('scripts/score.json', 'utf8'))
+try {
+  let url
+  if (portable) {
+    const path = resolve('release/Astral-Requiem.html')
+    assert.ok(existsSync(path))
+    url = pathToFileURL(path).href
+  } else {
+    if (mode === 'build') server = await preview({ preview: { host: '127.0.0.1', port: 5410 } })
+    else {
+      server = await createServer({ server: { host: '127.0.0.1', port: 5411, hmr: false } })
+      await server.listen()
+    }
+    url = server.resolvedUrls.local[0]
+  }
+  browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  page.setDefaultTimeout(9000)
+  page.on('pageerror', e => {
+    errors.push(e.message)
+    console.error(e)
+  })
+  page.on('console', e => {
+    if (e.type() === 'error' || e.type() === 'warning') console.log(e.text().slice(0, 220))
+  })
+  page.on('response', r => {
+    if (r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url().slice(0, 120))
+  })
+  page.on('request', r => {
+    if (portable && /^https?:/.test(r.url())) errors.push('External request ' + r.url().slice(0, 120))
+  })
+  if (portable) await page.context().setOffline(true)
+  await page.addInitScript(() => {
+    window.played = []
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      if (!window.played.includes(this)) window.played.push(this)
+      return play.call(this)
+    }
+  })
+  await page.goto(url, { waitUntil: 'load' })
+  const key = k => page.keyboard.press(k)
+  const text = s => page.getByText(s, { exact: true })
+  const click = s => text(s).click()
+  async function verifyPaused(track, settings = false) {
+    await text('계속하기').waitFor()
+    const read = () =>
+      page.evaluate(() => {
+        const a = window.played.at(-1)
+        return {
+          paused: window.played.every(m => m.paused),
+          time: a.currentTime,
+          duration: a.duration,
+          loop: a.loop,
+          count: window.played.length,
+          tick: window.world?.time,
+        }
+      })
+    const start = await read()
+    assert.ok(start.paused && !start.loop && start.time > 0.05, JSON.stringify(start))
+    assert.ok(Math.abs(start.duration - score[track] / 60) < 0.01, track)
+    if (settings) {
+      await click('환경 설정')
+      await key('ArrowRight')
+      await key('ArrowLeft')
+      await key('Escape')
+      await text('계속하기').waitFor()
+    }
+    await key('ArrowDown')
+    await page.waitForTimeout(420)
+    assert.deepEqual(await read(), start, 'Music or simulation advanced in pause')
+    return start
+  }
+  async function verifyResume(start, method) {
+    await method()
+    await page.waitForFunction(t => {
+      const m = window.played.at(-1)
+      return !m.paused && m.currentTime > t + 0.035
+    }, start.time)
+    const after = await page.evaluate(() => [window.played.length, window.played.at(-1).currentTime])
+    assert.equal(after[0], start.count)
+    assert.ok(after[1] - start.time < 0.9, 'Music position skipped on resume')
+  }
+  const shot = async name => {
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: dir + '/' + name + '.png' })
+  }
+  await text('게임 시작').waitFor()
+  await shot('title')
+  for (const size of [
+    [1280, 720],
+    [1024, 768],
+    [1920, 1080],
+    [1280, 1024],
+    [900, 1200],
+  ]) {
+    await page.setViewportSize({ width: size[0], height: size[1] })
+    const visible = await page.evaluate(() =>
+      [...document.querySelectorAll('h1,.choice,.crest')].every(e => {
+        const r = e.getBoundingClientRect()
+        return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth
+      }),
+    )
+    assert.ok(visible, 'title clipping ' + size)
+  }
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await click('음악실')
+  await page.waitForFunction(() => window.played.at(-1)?.currentTime > 0.08)
+  const tracks = page.locator('.music-list button')
+  assert.equal(await tracks.count(), 14)
+  for (let i = 1; i < 14; i++) {
+    await tracks.nth(i).click()
+    await page.waitForFunction(
+      n => window.played.length >= n && window.played.at(-1)?.currentTime > 0,
+      i + 1,
+    )
+  }
+  await shot('music')
+  const lengths = await page.evaluate(() => window.played.map(m => m.duration))
+  for (const [i, name] of Object.keys(score).entries())
+    assert.ok(
+      Math.abs(lengths[i + 1] - score[name] / 60) < 0.01,
+      name + ' decoded duration ' + lengths[i + 1],
+    )
+  assert.equal(
+    await page.evaluate(() => window.played.every(m => !m.error && m.duration > 45 && m.loop)),
+    true,
+  )
+  await key('Escape')
+  await click('환경 설정')
+  const range = page.locator('input').first()
+  await key('ArrowRight')
+  assert.equal(await range.inputValue(), '60')
+  await page.locator('.settings button').first().click()
+  await shot('settings')
+  await key('Escape')
+  await click('조작 방법')
+  await shot('controls')
+  await key('Escape')
+  await key('Enter')
+  await text('난이도 선택').waitFor()
+  await shot('difficulty')
+  await key('Enter')
+  await page.waitForSelector('canvas')
+  console.log(mode, 'renderer:', await page.locator('canvas').getAttribute('data-renderer'))
+  if (mode === 'dev') {
+    await page.evaluate(async () => {
+      const { World } = await import('/src/game/core/world.ts')
+      const step = World.prototype.step
+      World.prototype.step = function (input) {
+        window.world = this
+        step.call(this, input)
+      }
+    })
+    await page.waitForFunction(() => !!window.world)
+  }
+  await page.keyboard.down('z')
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForTimeout(280)
+  await page.keyboard.up('ArrowLeft')
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('x')
+  await page.waitForTimeout(610)
+  await page.keyboard.up('x')
+  await shot('cannon')
+  if (mode === 'dev')
+    assert.ok(await page.evaluate(() => window.world.player.x < 240 && window.world.player.mana < 25))
+  await page.keyboard.up('Shift')
+  await page.keyboard.up('z')
+  await page.keyboard.down('c')
+  await page.waitForTimeout(75)
+  await page.keyboard.up('c')
+  await shot('special')
+  await key('Escape')
+  const paused = await verifyPaused('road1', true)
+  await shot('paused')
+  await verifyResume(paused, () => click('계속하기'))
+  await page.waitForTimeout(190)
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await verifyPaused('road1')
+  await click('다시 시작')
+  await page.waitForSelector('canvas')
+  await page.waitForTimeout(350)
+  if (mode === 'dev') {
+    await page.evaluate(() => {
+      const w = window.world
+      w.player.lives = 1
+      w.player.invulnerable = 0
+      w.barrage.add(w.player.x, w.player.y, 0, 0, 0)
+    })
+    await text('게임 오버').waitFor()
+    await shot('lost')
+    await click('다시 시작')
+    await page.waitForSelector('canvas')
+    await page.waitForFunction(() => window.world.time > 2 && !window.world.finished)
+    assert.equal(await page.evaluate(() => window.world.player.lives), 3)
+    await page.evaluate(() => {
+      const w = window.world
+      w.time = w.roadLength - 90
+      w.index = w.spawns.length
+    })
+    await page.waitForFunction(() => {
+      const a = window.played.at(-1)
+      return a.currentTime > 88 && !a.paused && !a.seeking && !a.loop
+    })
+    await page.waitForFunction(() => window.world.state === 'arrival')
+    await page.waitForFunction(duration => {
+      const a = window.played.at(-1)
+      return (
+        Math.abs(a.duration - duration) < 0.01 &&
+        !a.paused &&
+        !a.loop &&
+        a.currentTime > 0.12 &&
+        a.currentTime < 2 &&
+        window.played.at(-2).paused
+      )
+    }, score.witch1 / 60)
+    const bossCount = await page.evaluate(() => window.played.length)
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => {
+        const w = window.world
+        w.timer = 190
+        w.boss.hp = 0
+      })
+      await page.waitForFunction(
+        i => (i < 2 ? window.world.phase === i + 1 : window.world.state === 'collapse'),
+        i,
+      )
+    }
+    assert.equal(await page.evaluate(() => window.played.length), bossCount, 'Phase restarted BGM')
+    await page.evaluate(() => (window.world.timer = 123))
+    await text('다음 스테이지').waitFor()
+    assert.ok(await page.evaluate(() => window.played.every(m => m.paused)))
+    await shot('clear')
+    await click('다음 스테이지')
+    await page.waitForFunction(() => window.world.start.stage === 1)
+    assert.ok(
+      await page.evaluate(
+        () => window.world.score > 0 && window.world.player.lives === 4 && window.world.player.bombs === 4,
+      ),
+    )
+    // Skip to the last phase of each remaining stage and exercise the real
+    // results, stage transitions and ending without waiting an hour in CI.
+    for (let i = 1; i <= 5; i++) {
+      await page.waitForFunction(i => window.world.start.stage === i, i)
+      await page.evaluate(() => {
+        const w = window.world
+        w.begin(w.scene.phases.length - 1)
+        w.timer = 190
+        w.boss.hp = 0
+      })
+      await page.waitForFunction(() => window.world.state === 'collapse')
+      await page.evaluate(() => (window.world.timer = 123))
+      await click(i === 5 ? '엔딩 보기' : '다음 스테이지')
+    }
+    await shot('ending')
+    await click('타이틀로')
+    await key('Enter')
+    await text('6/6 클리어').waitFor()
+    await key('Escape')
+  } else {
+    await key('Escape')
+    await click('타이틀로')
+  }
+  await click('스테이지 연습')
+  await shot('practice')
+  await page.getByTitle('종말의 밤').click()
+  await page.locator('.phase-grid button').last().click()
+  await page.waitForSelector('canvas')
+  await page.waitForTimeout(4300)
+  await shot('finale')
+  await page.getByRole('button', { name: '일시정지', exact: true }).click()
+  const bossPause = await verifyPaused('witch6')
+  await verifyResume(bossPause, () => key('Escape'))
+  console.log('12 battle durations, pause menu, settings, blur and boss resume checked')
+  if (mode === 'dev') {
+    assert.equal(await page.evaluate(() => window.world.phase), 3)
+    await page.evaluate(() => {
+      const w = window.world
+      w.timer = w.spell.seconds * 60 - 1
+    })
+    await page.waitForFunction(() => window.world.state === 'collapse')
+    await page.evaluate(() => (window.world.timer = 123))
+    await text('연습 선택').waitFor()
+    await click('타이틀로')
+    const results = await page.evaluate(async () => {
+      const { World } = await import('/src/game/core/world.ts')
+      const { controls } = await import('/src/game/core/input.ts')
+      const { createView } = await import('/src/game/render/battle.ts')
+      const w = new World({ stage: 0, level: 'hard', practice: true, phase: 0 })
+      const view = await createView(w),
+        input = controls(),
+        opts = { shake: false, dim: true }
+      const canvas = view.screen.canvas
+      canvas.style.cssText = 'position:fixed;top:0;left:20%;height:95vh;aspect-ratio:3/4;z-index:5'
+      document.body.appendChild(canvas)
+      const out = {
+        renderer: view.screen.type,
+        viewport: [innerWidth, innerHeight],
+        dpr: devicePixelRatio,
+        backing: [canvas.width, canvas.height],
+        frames: 120,
+      }
+      let gl = view.screen.canvas.getContext('webgl2') || view.screen.canvas.getContext('webgl')
+      const dbg = gl?.getExtension('WEBGL_debug_renderer_info')
+      if (dbg) out.device = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)
+      for (const n of [1000, 2000, 4000]) {
+        w.barrage.clear()
+        w.time = 0
+        w.timer = 0
+        w.player.invulnerable = 10000
+        for (let i = 0; i < n; i++)
+          w.barrage.add(10 + ((i * 53) % 460), 40 + ((i * 19) % 520), i * 0.7, 8, i % 4)
+        const dt = [],
+          cost = []
+        let then = 0
+        for (let i = 0; i <= 150; i++) {
+          await new Promise(r => requestAnimationFrame(r))
+          const start = performance.now()
+          w.timer = 0
+          w.step(input)
+          view.draw(opts)
+          const end = performance.now()
+          if (i > 30) {
+            dt.push(start - then)
+            cost.push(end - start)
+          }
+          then = start
+        }
+        const mean = a => Number((a.reduce((s, v) => s + v, 0) / a.length).toFixed(3))
+        out[n] = {
+          count: w.barrage.pool.live.length,
+          avg: mean(dt),
+          p95: Number(dt.sort((a, b) => a - b)[113].toFixed(3)),
+          cpuMs: mean(cost),
+        }
+      }
+      view.destroy()
+      return out
+    })
+    console.log(results)
+    writeFileSync('.local/performance.json', JSON.stringify(results, null, 2))
+  }
+  assert.deepEqual(errors, [])
+  console.log(mode, 'passed')
+} finally {
+  await browser?.close()
+  await server?.close()
+}

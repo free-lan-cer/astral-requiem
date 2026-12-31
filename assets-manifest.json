@@ -1,0 +1,1116 @@
+[
+  {
+    "id": "stage/city",
+    "type": "image",
+    "relativePath": "assets/stage/city.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "scenery, no humans, fantasy cityscape, aerial view, ruined gothic cathedral and victorian city at night, river of stars, brilliant windows like stars, mist, deep blue moonlight, broken spires, mountains, night, enormous luminous full moon, starry sky, shooting stars, sprawling gothic city skyline below, spires, clouds, deep indigo sky, blue and violet, floating sparkles, rose petals, dramatic moonlight, ethereal rim lighting, highly detailed fantasy anime illustration, vivid colors, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 771338,
+    "take": "city",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 896,
+      "height": 1216
+    }
+  },
+  {
+    "id": "sprite/iris",
+    "type": "image",
+    "relativePath": "assets/sprite/iris.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, original, adult, gothic witch, mysterious, full length flowing black dress, purple hair floating, eyes covered by black veil, holding a large glowing red eyeball, gigantic ornate black mechanical halo covered with red eyes, many eyes, multiple black feathered wings, gold chains, thorns, gothic horror, symmetry, red and black, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 176216,
+    "take": "iris",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 720,
+      "height": 605
+    }
+  },
+  {
+    "id": "sprite/sentinel",
+    "type": "image",
+    "relativePath": "assets/sprite/sentinel.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one armored purple flying skull monster, golden horns, sharp metal mask, glowing orange eyes, pair of spread purple crystal wings, ornate, symmetrical, front view, fantasy RPG enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 13927,
+    "take": "sentinel",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 283,
+      "height": 288
+    }
+  },
+  {
+    "id": "skill/volley",
+    "type": "image",
+    "relativePath": "assets/skill/volley.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "game skill icon, close up, three blue glowing crystal magic missiles flying upwards with blue light trails, dark navy background, swirling energy, vibrant, dramatic contrast, high fantasy spell, beautiful magical VFX, digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 38216,
+    "take": "volley",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/cannon",
+    "type": "image",
+    "relativePath": "assets/skill/cannon.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "game skill icon, close up, powerful cyan laser beam shooting diagonally upwards through golden magic circle, dark navy background, swirling energy, vibrant, dramatic contrast, high fantasy spell, beautiful magical VFX, digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 38217,
+    "take": "cannon",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/requiem",
+    "type": "image",
+    "relativePath": "assets/skill/requiem.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "game skill icon, close up, brilliant pink starburst inside an ornate radiant golden eight pointed star surrounded by violet rings, dark navy background, swirling energy, vibrant, dramatic contrast, high fantasy spell, beautiful magical VFX, digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 38218,
+    "take": "requiem",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "title/sidera",
+    "type": "image",
+    "relativePath": "assets/title/sidera.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, original, adult, (silvery white hair:1.25), very long flowing hair blowing to the right, bangs, blue eyes, golden star hair ornament, black hair bow, elegant ornate black and dark blue gothic military dress, gold embroidery, high collar, white frills, sapphire brooch, long sleeves, upper body, looking over shoulder at viewer, serious, from side, facing left, beautiful face, dynamic angle, holding a gold staff with a glowing blue crystal, night, huge luminous full moon behind head, sparkling starry night sky, night city lights, fantasy gothic city, towers in distance, dark blue sky, glowing blue butterflies, purple nebula, rim lighting, backlighting, detailed background, detailed anime fantasy illustration, dramatic lighting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 8191574,
+    "take": "sidera",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 1216,
+      "height": 896
+    }
+  },
+  {
+    "id": "sprite/seren",
+    "type": "image",
+    "relativePath": "assets/sprite/seren.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, adult, original, chibi, (silver hair:1.3), straight long hair, (from behind:1.4), back to viewer, flying, facing away, black bow, dark navy blue and white frilly magical dress, long sleeves, black boots, gold star ornaments, black cape, small white wings, holding magic wand, symmetrical, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 45826,
+    "take": "seren",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 285,
+      "height": 384
+    }
+  },
+  {
+    "id": "sprite/mote",
+    "type": "image",
+    "relativePath": "assets/sprite/mote.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one round dark purple slime monster, one big glowing pink eye, two bat wings, gold horns, symmetry, front view, fantasy RPG enemy, cute, single object, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 87267,
+    "take": "mote",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 224,
+      "height": 224
+    }
+  },
+  {
+    "id": "stage/glass",
+    "type": "image",
+    "relativePath": "assets/stage/glass.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "scenery, no humans, the inside of a majestic infinite mirror cathedral of blue glass, reflections, mirrored crystal columns, pale turquoise light, rose windows, endless abyss, symmetry, atmospheric, intricate environment, highly detailed anime fantasy illustration, epic vista, magical glowing lights, sparkling particles, cinematic lighting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 667589,
+    "take": "glass",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 896,
+      "height": 1216
+    }
+  },
+  {
+    "id": "stage/clock",
+    "type": "image",
+    "relativePath": "assets/stage/clock.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "scenery, no humans, inside the vast gothic clock tower, massive glowing ornate antique astronomical clock face, intricate golden gears in the air, copper and amber, dark shadows, sunset, atmospheric, intricate environment, highly detailed anime fantasy illustration, epic vista, magical glowing lights, sparkling particles, cinematic lighting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 667590,
+    "take": "clock",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 896,
+      "height": 1216
+    }
+  },
+  {
+    "id": "stage/stage",
+    "type": "image",
+    "relativePath": "assets/stage/stage.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "scenery, no humans, an eerie empty opera house, red velvet curtains pulled back, center stage, broken marionette strings, hundreds of lit candles, baroque, wine red and black, chandelier, atmospheric, intricate environment, highly detailed anime fantasy illustration, epic vista, magical glowing lights, sparkling particles, cinematic lighting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 667591,
+    "take": "stage",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 896,
+      "height": 1216
+    }
+  },
+  {
+    "id": "stage/heaven",
+    "type": "image",
+    "relativePath": "assets/stage/heaven.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "scenery, no humans, floating ruins, broken white marble temples in the clouds, celestial stairs ascending into a sunset sky, meteor shower, shooting stars, lavender and rose gold, atmospheric, intricate environment, highly detailed anime fantasy illustration, epic vista, magical glowing lights, sparkling particles, cinematic lighting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 667592,
+    "take": "heaven",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 896,
+      "height": 1216
+    }
+  },
+  {
+    "id": "stage/storm",
+    "type": "image",
+    "relativePath": "assets/stage/storm.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "scenery, no humans, upside down destroyed gothic city hanging from the sky, spires pointing down, black hole, swirling red storm clouds, dark eclipse with glowing red corona, lightning, apocalypse, atmospheric, intricate environment, highly detailed anime fantasy illustration, epic vista, magical glowing lights, sparkling particles, cinematic lighting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 667593,
+    "take": "storm",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 896,
+      "height": 1216
+    }
+  },
+  {
+    "id": "sprite/doll",
+    "type": "image",
+    "relativePath": "assets/sprite/doll.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, adult, original, mysterious gothic witch, eerie porcelain doll, marionette, red velvet gothic lolita ball gown, long black twin tails, black ribbons, white mask, frills, four articulated spider arms, puppet strings, roses, front view, symmetrical, dark fantasy boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 524928,
+    "take": "doll",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 720,
+      "height": 711
+    }
+  },
+  {
+    "id": "sprite/vesper",
+    "type": "image",
+    "relativePath": "assets/sprite/vesper.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, adult, original, mysterious gothic witch, fallen angel, dark skin, white hair, gold blindfold, star crown, tattered flowing black dress with gold ornaments, six huge purple and golden feathered wings spread, chains, fire, front view, symmetrical, dark fantasy boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 524929,
+    "take": "vesper",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 720,
+      "height": 616
+    }
+  },
+  {
+    "id": "sprite/void",
+    "type": "image",
+    "relativePath": "assets/sprite/void.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "no humans, one monster, gigantic black mechanical god, black sun, glowing red eye in center of black sphere, colossal inverted golden crown, shattered clockwork halos, dark cathedral spires pointing downwards, mechanical wings, black and crimson, gothic horror, front view, symmetrical, dark fantasy boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 524930,
+    "take": "void",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 720,
+      "height": 626
+    }
+  },
+  {
+    "id": "sprite/facet",
+    "type": "image",
+    "relativePath": "assets/sprite/facet.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one small cute glowing cyan fairy with massive crystal butterfly wings, symmetrical, front view, fantasy RPG flying enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 436782,
+    "take": "facet",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 240
+    }
+  },
+  {
+    "id": "sprite/gear",
+    "type": "image",
+    "relativePath": "assets/sprite/gear.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one small cute clockwork owl monster, round, golden, mechanical gears and wings, symmetrical, front view, fantasy RPG flying enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 436783,
+    "take": "gear",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 256
+    }
+  },
+  {
+    "id": "sprite/string",
+    "type": "image",
+    "relativePath": "assets/sprite/string.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one small cute dark gothic doll with bat wings, red dress, creepy white mask, symmetrical, front view, fantasy RPG flying enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 436784,
+    "take": "string",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 253,
+      "height": 256
+    }
+  },
+  {
+    "id": "sprite/night",
+    "type": "image",
+    "relativePath": "assets/sprite/night.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one small cute black mechanical dragon head with wings, red glowing eyes, sharp metal spikes, symmetrical, front view, fantasy RPG flying enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 436786,
+    "take": "night",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 253,
+      "height": 256
+    }
+  },
+  {
+    "id": "bgm/title",
+    "type": "bgm",
+    "relativePath": "assets/bgm/title.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy video game soundtrack. Haunting music box opening, elegant expressive grand piano arpeggios and soaring solo violin over a nocturnal string orchestra, delicate chimes, mysterious and hopeful main theme. Clean studio sound, expressive melodic development, seamless loop, instrumental only, no vocals. Continuous full arrangement with a clear melody from the very first bar, steady rhythm and consistent volume.",
+    "seed": 132169,
+    "take": "titleb",
+    "fallback": "silence",
+    "loop": true,
+    "metrics": {
+      "seconds": 61.667,
+      "rms": 0.0917,
+      "peak": 0.8654,
+      "edgeDelta": 0.00551,
+      "crossfadeMs": 1111
+    }
+  },
+  {
+    "id": "bgm/road1",
+    "type": "bgm",
+    "relativePath": "assets/bgm/road1.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy arcade bullet hell battle score. Racing piano runs over a sparkling synth bass and rock drums. Bright violin harmonies and heroic trumpet take the theme over a nocturnal city. Exciting soaring flight. Soaring aerial battle. A clear lead theme, melodic variations, key changes, contrasting solos and a brilliant final reprise. Continuous high energy instrumental music. Driving percussion and bass from the first measure through the last, strong melodic hook, wide clean stereo mix, no vocals.",
+    "seed": 7607539,
+    "take": "road1-0",
+    "bpm": 152,
+    "key": "A minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 90.0,
+      "gameTicks": 5400,
+      "sampleRate": 48000,
+      "frames": 4320000,
+      "renderSeconds": 102.0,
+      "startSeconds": 0.0,
+      "peak": 0.6711,
+      "rms": 0.1129,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/witch1",
+    "type": "bgm",
+    "relativePath": "assets/bgm/witch1.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy arcade bullet hell battle score. Baroque harpsichord against high staccato strings, vicious symphonic metal drums, a haunting dancing violin hook over low organ chords, dangerous and agile. Multi-phase boss battle. Each successive theme increases the tension, layered counterpoint and a dramatic full ensemble finale. Continuous high energy instrumental music. Driving percussion and bass from the first measure through the last, strong melodic hook, wide clean stereo mix, no vocals.",
+    "seed": 7612910,
+    "take": "witch1-0",
+    "bpm": 164,
+    "key": "D minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 135.1,
+      "gameTicks": 8106,
+      "sampleRate": 48000,
+      "frames": 6484800,
+      "renderSeconds": 149.0,
+      "startSeconds": 0.0,
+      "peak": 0.8039,
+      "rms": 0.1124,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/road2",
+    "type": "bgm",
+    "relativePath": "assets/bgm/road2.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy arcade bullet hell battle score. Glassy celesta and crystal bells, soaring flute melody, intricate synth arpeggios, liquid drum and bass, underwater mirror palace, magical and elegant. Soaring aerial battle. A clear lead theme, melodic variations, key changes, contrasting solos and a brilliant final reprise. Continuous high energy instrumental music. Driving percussion and bass from the first measure through the last, strong melodic hook, wide clean stereo mix, no vocals.",
+    "seed": 7618281,
+    "take": "road2-0",
+    "bpm": 156,
+    "key": "E minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 330.0,
+      "gameTicks": 19800,
+      "sampleRate": 48000,
+      "frames": 15840000,
+      "renderSeconds": 352.0,
+      "startSeconds": 3.8,
+      "peak": 0.6217,
+      "rms": 0.1127,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/witch2",
+    "type": "bgm",
+    "relativePath": "assets/bgm/witch2.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Uptempo melodic instrumental, nonstop symphonic rock, drum and bass. Steady driving beat with a powerful bassline, energetic drum fills and bright sustained lead. Icy neoclassical trance, twin dueling synth leads alternating rapidly over electric violin ostinato, punchy four on the floor kick and dark pulsing sub bass. Original Japanese arcade game score, evolving melodic variations, rich layers, continuous flowing arrangement with live drums and bass throughout, full stereo mix.",
+    "seed": 7624886,
+    "take": "witch2-2",
+    "bpm": 168,
+    "key": "B minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 177.1,
+      "gameTicks": 10626,
+      "sampleRate": 48000,
+      "frames": 8500800,
+      "renderSeconds": 205.0,
+      "startSeconds": 11.3,
+      "peak": 0.7174,
+      "rms": 0.1129,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/road3",
+    "type": "bgm",
+    "relativePath": "assets/bgm/road3.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy arcade bullet hell battle score. Brisk mechanical clockwork theme with ticking rim clicks, plucked strings and syncopated piano, expressive clarinet and a driving breakbeat, steampunk orchestra. Soaring aerial battle. A clear lead theme, melodic variations, key changes, contrasting solos and a brilliant final reprise. Continuous high energy instrumental music. Driving percussion and bass from the first measure through the last, strong melodic hook, wide clean stereo mix, no vocals.",
+    "seed": 7629023,
+    "take": "road3-0",
+    "bpm": 155,
+    "key": "G minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 360.0,
+      "gameTicks": 21600,
+      "sampleRate": 48000,
+      "frames": 17280000,
+      "renderSeconds": 384.0,
+      "startSeconds": 0.0,
+      "peak": 0.6546,
+      "rms": 0.1127,
+      "fadeOutMs": 700,
+      "trimmedRests": [
+        {
+          "fromSec": 14.1,
+          "toSec": 15.0,
+          "beats": 2
+        },
+        {
+          "fromSec": 329.6,
+          "toSec": 332.8,
+          "beats": 8
+        }
+      ]
+    }
+  },
+  {
+    "id": "bgm/witch3",
+    "type": "bgm",
+    "relativePath": "assets/bgm/witch3.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy arcade bullet hell battle score. Progressive symphonic rock with an intricate electric guitar riff, cathedral organ, tight syncopated drums, epic strings and bell strikes, duel against time. Multi-phase boss battle. Each successive theme increases the tension, layered counterpoint and a dramatic full ensemble finale. Continuous high energy instrumental music. Driving percussion and bass from the first measure through the last, strong melodic hook, wide clean stereo mix, no vocals.",
+    "seed": 7634394,
+    "take": "witch3-0",
+    "bpm": 162,
+    "key": "C# minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 196.1,
+      "gameTicks": 11766,
+      "sampleRate": 48000,
+      "frames": 9412800,
+      "renderSeconds": 212.0,
+      "startSeconds": 0.0,
+      "peak": 0.6163,
+      "rms": 0.1127,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/road4",
+    "type": "bgm",
+    "relativePath": "assets/bgm/road4.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Uptempo melodic instrumental, nonstop symphonic rock, drum and bass. Steady driving beat with a powerful bassline, energetic drum fills and bright sustained lead. Twisted carnival dance with staccato accordion, harpsichord and pizzicato strings, rattling snare rolls, ominous theater, dark rock band. Original Japanese arcade game score, evolving melodic variations, rich layers, continuous flowing arrangement with live drums and bass throughout, full stereo mix.",
+    "seed": 7640999,
+    "take": "road4-2",
+    "bpm": 150,
+    "key": "C minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 390.0,
+      "gameTicks": 23400,
+      "sampleRate": 48000,
+      "frames": 18720000,
+      "renderSeconds": 436.0,
+      "startSeconds": 25.6,
+      "peak": 0.8223,
+      "rms": 0.1088,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/witch4",
+    "type": "bgm",
+    "relativePath": "assets/bgm/witch4.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Uptempo melodic instrumental, nonstop symphonic rock, drum and bass. Steady driving beat with a powerful bassline, energetic drum fills and bright sustained lead. Dramatic theatrical gothic metal, virtuoso solo violin, haunting harpsichord, relentless double kick and orchestral stabs, manic marionette ballet. Original Japanese arcade game score, evolving melodic variations, rich layers, continuous flowing arrangement with live drums and bass throughout, full stereo mix.",
+    "seed": 7646370,
+    "take": "witch4-2",
+    "bpm": 172,
+    "key": "F minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 214.1,
+      "gameTicks": 12846,
+      "sampleRate": 48000,
+      "frames": 10276800,
+      "renderSeconds": 245.0,
+      "startSeconds": 6.0,
+      "peak": 0.6482,
+      "rms": 0.1126,
+      "fadeOutMs": 700,
+      "trimmedRests": [
+        {
+          "fromSec": 164.3,
+          "toSec": 167.2,
+          "beats": 8
+        }
+      ]
+    }
+  },
+  {
+    "id": "bgm/road5",
+    "type": "bgm",
+    "relativePath": "assets/bgm/road5.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy arcade bullet hell battle score. Celestial uplifting melodic trance with bright layered piano chords, pump bass, glittering harp runs and an emotional high violin crescendo, soaring through clouds. Soaring aerial battle. A clear lead theme, melodic variations, key changes, contrasting solos and a brilliant final reprise. Continuous high energy instrumental music. Driving percussion and bass from the first measure through the last, strong melodic hook, wide clean stereo mix, no vocals.",
+    "seed": 7651124,
+    "take": "road5-1",
+    "bpm": 158,
+    "key": "D major",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 420.0,
+      "gameTicks": 25200,
+      "sampleRate": 48000,
+      "frames": 20160000,
+      "renderSeconds": 468.0,
+      "startSeconds": 12.5,
+      "peak": 0.6071,
+      "rms": 0.1127,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/witch5",
+    "type": "bgm",
+    "relativePath": "assets/bgm/witch5.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Uptempo melodic instrumental, nonstop symphonic rock, drum and bass. Steady driving beat with a powerful bassline, energetic drum fills and bright sustained lead. Melodic power metal with angelic sweeping orchestral backing, piercing trumpet theme, double bass drums, blazing electric guitar solo and crashing cymbals, falling stars. Original Japanese arcade game score, evolving melodic variations, rich layers, continuous flowing arrangement with live drums and bass throughout, full stereo mix.",
+    "seed": 7657112,
+    "take": "witch5-2",
+    "bpm": 170,
+    "key": "F# minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 233.1,
+      "gameTicks": 13986,
+      "sampleRate": 48000,
+      "frames": 11188800,
+      "renderSeconds": 265.0,
+      "startSeconds": 2.1,
+      "peak": 0.6742,
+      "rms": 0.1123,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/road6",
+    "type": "bgm",
+    "relativePath": "assets/bgm/road6.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy arcade bullet hell battle score. Apocalyptic electronic orchestral march, dark brass, rolling taiko rhythms, furious bass synth, arcing emotional piano melody, gathering storm. Soaring aerial battle. A clear lead theme, melodic variations, key changes, contrasting solos and a brilliant final reprise. Continuous high energy instrumental music. Driving percussion and bass from the first measure through the last, strong melodic hook, wide clean stereo mix, no vocals.",
+    "seed": 7661249,
+    "take": "road6-0",
+    "bpm": 165,
+    "key": "G# minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 450.0,
+      "gameTicks": 27000,
+      "sampleRate": 48000,
+      "frames": 21600000,
+      "renderSeconds": 478.0,
+      "startSeconds": 11.1,
+      "peak": 0.7229,
+      "rms": 0.1127,
+      "fadeOutMs": 700,
+      "trimmedRests": [
+        {
+          "fromSec": 224.1,
+          "toSec": 225.0,
+          "beats": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": "bgm/witch6",
+    "type": "bgm",
+    "relativePath": "assets/bgm/witch6.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Uptempo melodic instrumental, nonstop symphonic rock, drum and bass. Steady driving beat with a powerful bassline, energetic drum fills and bright sustained lead. Apocalyptic gothic symphonic metal finale, towering pipe organ theme, ominous orchestral swells, rapid piano runs, escalating percussion, heroic solo trumpet counter melody, explosive climax. Original Japanese arcade game score, evolving melodic variations, rich layers, continuous flowing arrangement with live drums and bass throughout, full stereo mix.",
+    "seed": 7667854,
+    "take": "witch6-2",
+    "bpm": 174,
+    "key": "D minor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 334.7,
+      "gameTicks": 20082,
+      "sampleRate": 48000,
+      "frames": 16065600,
+      "renderSeconds": 376.0,
+      "startSeconds": 5.7,
+      "peak": 0.715,
+      "rms": 0.1125,
+      "fadeOutMs": 700
+    }
+  },
+  {
+    "id": "bgm/ending",
+    "type": "bgm",
+    "relativePath": "assets/bgm/ending.ogg",
+    "source": "local-llm-asset",
+    "model": "acestep_v1.5_turbo.safetensors",
+    "license": "ACE-Step 1.5 · commercial clearance pending",
+    "prompt": "Original instrumental Japanese fantasy video game soundtrack. Gentle bittersweet chamber music, reflective grand piano and warm string quartet, delicate music box and a tender oboe countermelody, peaceful sunrise after a long battle. Clean studio sound, expressive melodic development, seamless loop, instrumental only, no vocals.",
+    "seed": 47059,
+    "take": "ending",
+    "fallback": "silence",
+    "loop": true,
+    "metrics": {
+      "seconds": 76.304,
+      "rms": 0.1039,
+      "peak": 0.8553,
+      "edgeDelta": 0.01007,
+      "crossfadeMs": 1304
+    }
+  },
+  {
+    "id": "sfx/shots",
+    "type": "sfx",
+    "relativePath": "assets/sfx/shots.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "a single gentle soft short high sci fi laser zap pew, crisp quick attack, isolated video game sound effect, no music",
+    "seed": 76292,
+    "take": "shots",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.25,
+      "rms": 0.1449,
+      "peak": 0.9867,
+      "edgeDelta": 0.00704,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/charge",
+    "type": "sfx",
+    "relativePath": "assets/sfx/charge.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "An ascending luminous crystalline electric energy cannon power up charge building energy, isolated video game sound effect, no music",
+    "seed": 76603,
+    "take": "charge",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 1.4,
+      "rms": 0.169,
+      "peak": 0.9485,
+      "edgeDelta": 0.00011,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/fire",
+    "type": "sfx",
+    "relativePath": "assets/sfx/fire.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "powerful magic beam firing whoosh with bass impact and sparkling crystalline burst, isolated video game sound effect, no music",
+    "seed": 76914,
+    "take": "fire",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.72,
+      "rms": 0.1675,
+      "peak": 0.9344,
+      "edgeDelta": 0.00042,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/stream",
+    "type": "sfx",
+    "relativePath": "assets/sfx/stream.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "continuous plasma beam deep electric bright shimmering hum, steady resonating force field, isolated video game sound effect, no music",
+    "seed": 77225,
+    "take": "stream",
+    "fallback": "silence",
+    "loop": true,
+    "metrics": {
+      "seconds": 0.6,
+      "rms": 0.1135,
+      "peak": 0.2743,
+      "edgeDelta": 0.01655,
+      "crossfadeMs": 400
+    }
+  },
+  {
+    "id": "sfx/fade",
+    "type": "sfx",
+    "relativePath": "assets/sfx/fade.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "soft airy whoosh of dissipating magical energy with a short sparkling tail, isolated video game sound effect, no music",
+    "seed": 77536,
+    "take": "fade",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.52,
+      "rms": 0.1394,
+      "peak": 0.9799,
+      "edgeDelta": 0.00039,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/graze",
+    "type": "sfx",
+    "relativePath": "assets/sfx/graze.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "extremely short very soft high glass ping, delicate sparkle, single small chime, isolated video game sound effect, no music",
+    "seed": 77847,
+    "take": "graze",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.3,
+      "rms": 0.1962,
+      "peak": 0.8855,
+      "edgeDelta": 0.00143,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/hurt",
+    "type": "sfx",
+    "relativePath": "assets/sfx/hurt.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "sharp cracking breaking glass shield with a heavy impact, isolated video game sound effect, no music",
+    "seed": 78158,
+    "take": "hurt",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.64,
+      "rms": 0.0646,
+      "peak": 0.8896,
+      "edgeDelta": 0.00322,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/burst",
+    "type": "sfx",
+    "relativePath": "assets/sfx/burst.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "short muffled punchy fantasy game enemy explosion pop, isolated video game sound effect, no music",
+    "seed": 78469,
+    "take": "burst",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.48,
+      "rms": 0.1622,
+      "peak": 0.9486,
+      "edgeDelta": 0.00404,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/shift",
+    "type": "sfx",
+    "relativePath": "assets/sfx/shift.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "large crystal glass shattering with resonant bell and rushing air, isolated video game sound effect, no music",
+    "seed": 78780,
+    "take": "shift",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 1.52,
+      "rms": 0.0566,
+      "peak": 0.9531,
+      "edgeDelta": 0.00041,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/cursor",
+    "type": "sfx",
+    "relativePath": "assets/sfx/cursor.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "very short clean high blip, soft user interface cursor tick, isolated video game sound effect, no music",
+    "seed": 79091,
+    "take": "cursor",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.21,
+      "rms": 0.1054,
+      "peak": 0.9481,
+      "edgeDelta": 0.00637,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/decide",
+    "type": "sfx",
+    "relativePath": "assets/sfx/decide.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "sweet clear confirmation sparkle chime, rising, magical selection menu, isolated video game sound effect, no music",
+    "seed": 79402,
+    "take": "decide",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.55,
+      "rms": 0.2216,
+      "peak": 0.9287,
+      "edgeDelta": 0.006,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/nova",
+    "type": "sfx",
+    "relativePath": "assets/sfx/nova.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "colossal explosion of arcane energy followed by warbling waves of plasma, isolated video game sound effect, no music",
+    "seed": 79713,
+    "take": "nova",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 1.85,
+      "rms": 0.1263,
+      "peak": 0.9033,
+      "edgeDelta": 0.00144,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/alert",
+    "type": "sfx",
+    "relativePath": "assets/sfx/alert.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "ominous bell rings with descending pitched resonant tail, warning signal, isolated video game sound effect, no music",
+    "seed": 80024,
+    "take": "alert",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 1.24,
+      "rms": 0.1044,
+      "peak": 0.8941,
+      "edgeDelta": 9e-05,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "vfx/orbit",
+    "type": "image",
+    "relativePath": "assets/vfx/orbit.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "bright electric blue glowing magic circle with a five pointed star in the center, concentric rings of runes, luminous intricate arcane sigil on completely black background, blue neon, front view, game effect, high contrast, symmetrical, thin lines, floating, isolated, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 621655,
+    "take": "orbit",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 749,
+      "height": 768
+    }
+  },
+  {
+    "id": "stage/ruin",
+    "type": "image",
+    "relativePath": "assets/stage/ruin.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "no humans, scenery, from above, ruined city, abandoned gothic cityscape at night, broken towers, shattered gothic cathedral, empty street, glowing blue magic and fireflies, distant lights, dark silhouettes, moon in the night sky, purple clouds, blue fog, magical realism, deep indigo, highly detailed beautiful fantasy anime illustration, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 871752,
+    "take": "ruin",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 896,
+      "height": 1216
+    }
+  },
+  {
+    "id": "title/dawn",
+    "type": "image",
+    "relativePath": "assets/title/dawn.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, adult, original, beautiful silver hair, very long flowing hair, hair blowing in wind, wispy bangs, blue eyes, star hair ornament, black hair ribbon, elegant black and midnight blue gothic military dress with ornate gold embroidery, high collar, long sleeves, white frills, blue gemstone brooch, black gloves, from behind, back view, standing on rooftop, facing away, distant view, wind, glowing golden sky at sunrise, clouds, butterflies, vast gothic city and cathedral spires below, sun rays, warm lighting, scenic fantasy vista, atmospheric anime illustration, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 387625,
+    "take": "dawn",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 1344,
+      "height": 768
+    }
+  },
+  {
+    "id": "sprite/frost",
+    "type": "image",
+    "relativePath": "assets/sprite/frost.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, adult, original, blue ice witch, long flowing light cyan hair, spiked silver crown, dark blue gown, butterfly wings made of blue mirrored stained glass, crystals, symmetrical, front view, fantasy RPG boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 42773,
+    "take": "frost",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 680,
+      "height": 603
+    }
+  },
+  {
+    "id": "sprite/dial",
+    "type": "image",
+    "relativePath": "assets/sprite/dial.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, adult, original, clockwork queen, golden mechanical wings shaped like gears, roman clock halo, red hair, black gown with gold accents, crown, wielding an ornate staff, symmetrical, front view, fantasy RPG boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 466391,
+    "take": "dial",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 680,
+      "height": 604
+    }
+  },
+  {
+    "id": "sprite/phoenix",
+    "type": "image",
+    "relativePath": "assets/sprite/phoenix.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one cute purple phoenix bird, wings spread, flying, bright golden eyes, flaming feather crest, gold and purple, front view, symmetrical, fantasy game enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 360734,
+    "take": "phoenix",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 255
+    }
+  },
+  {
+    "id": "title/guardian1",
+    "type": "image",
+    "relativePath": "assets/title/guardian1.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "1girl, solo, original, adult, (full body:1.4), (wide shot:1.2), long silver hair flowing in the wind, bangs, blue eyes, golden star hairclip, navy hair bow, elegant long midnight blue and gold gothic military coat dress, high collar, long sleeves, gold trim, white frills, black tights, high boots, wielding a long ornate golden wand with glowing blue crystal, flying, looking at viewer, dynamic pose, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 735727,
+    "take": "guardian1",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 825,
+      "height": 1120
+    }
+  }
+]
