@@ -223,7 +223,7 @@ test('seeded random streams and random meteor positions repeat', () => {
 test('difficulty scales patterns and HP with three lives throughout', () => {
   assert.deepEqual(
     levels.map(l => tuning(patterns.halo, l).count),
-    [30, 38, 49],
+    [24, 28, 33],
   )
   assert.deepEqual(
     levels.map(l => new World({ ...start, level: l }).player.lives),

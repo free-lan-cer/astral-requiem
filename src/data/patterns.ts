@@ -1,32 +1,32 @@
 export const difficulties = {
   easy: {
     label: '쉬움',
-    density: 1.14,
-    speed: 1.04,
+    density: 0.92,
+    speed: 0.9,
     hp: 0.93,
     lives: 3,
     gain: 1.3,
-    cap: 1100,
+    cap: 950,
     minInterval: 11,
   },
   normal: {
     label: '보통',
-    density: 1.47,
-    speed: 1.21,
+    density: 1.08,
+    speed: 1,
     hp: 1,
     lives: 3,
     gain: 1,
-    cap: 2100,
+    cap: 1500,
     minInterval: 8,
   },
   hard: {
     label: '어려움',
-    density: 1.89,
-    speed: 1.39,
+    density: 1.25,
+    speed: 1.11,
     hp: 1.03,
     lives: 3,
     gain: 0.85,
-    cap: 4000,
+    cap: 2100,
     minInterval: 5,
   },
 }
@@ -291,15 +291,15 @@ export function tuning(pattern: Pattern, level: Level) {
         pattern.interval *
           (pattern.mode === 'laser'
             ? level === 'easy'
-              ? 0.76
+              ? 0.94
               : level === 'normal'
-                ? 0.61
-                : 0.51
+                ? 0.85
+                : 0.76
             : level === 'easy'
-              ? 0.79
+              ? 0.96
               : level === 'normal'
-                ? 0.6
-                : 0.46),
+                ? 0.83
+                : 0.71),
       ),
     ),
     warning:

@@ -364,15 +364,18 @@ export class World {
     const t = this.timer
     b.x = 240 + Math.sin(t * 0.011 + this.phase * 0.6) * Math.min(1, t / 110) * (88 + this.start.stage * 6)
     b.y = (this.finalStage ? 164 : 137) + Math.sin(t * 0.022) * 16
+    // One signature remains visible while supporting patterns take turns.
+    // This keeps the spell's shape readable and leaves a route through it.
     const part = Math.floor(t / 420)
-    let set = part % 2 === 0 ? this.spell.attacks : this.spell.variation
-    if (this.start.level === 'easy' && set.length > 2) set = set.slice(0, 2)
-    for (const key of set) this.barrage.emit(key, (t - 1) % 420, b, this.player, this.summon)
+    const local = (t - 1) % 420
+    const set = part % 2 === 0 ? this.spell.attacks : this.spell.variation
+    const slot = Math.floor(local / (420 / set.length))
+    const key = set[Math.min(slot, set.length - 1)]
+    const clock = Math.floor(local % (420 / set.length))
+    this.barrage.emit(key, clock, b, this.player, this.summon)
     this.barrage.emit(this.spell.motif, t - 1, b, this.player, this.summon)
-    if (this.start.level === 'hard' && t % 300 < 139 && this.spell.motif !== 'firefall')
-      this.barrage.emit(this.scene.accent, t, b, this.player, this.summon)
-    if (this.start.level === 'hard' && this.spell.hard)
-      this.barrage.emit(this.spell.hard, (t - 1) % 420, b, this.player, this.summon)
+    if (this.start.level === 'hard' && this.spell.hard && part % 2 === 1 && local < 105)
+      this.barrage.emit(this.spell.hard, local, b, this.player, this.summon)
   }
   step(input: Controls) {
     if (this.paused || this.finished) return

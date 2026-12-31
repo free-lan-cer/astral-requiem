@@ -147,13 +147,12 @@ export class Barrage {
           summon(clamp(origin.x + offset * 2 * p.side, 44, 436), y + 45 + Math.abs(offset) * 45)
         } else {
           if (mode === 'rain') {
-            // Offset the two meteor showers. Keep narrow, moving gaps between
-            // their streams even on hard, without losing any projectiles.
+            // Meteor curtains leave a moving lane wide enough to cross.
             if (id === 'firefall' || id === 'shower') {
-              const drift = Math.sin(volley * 0.37 + (id === 'firefall' ? Math.PI : 0))
-              const lane = (j + 0.5 + 0.28 * drift + (this.rng.next() - 0.5) * 0.22) / n
-              const gap = 0.5 + 0.29 * Math.sin(volley * 0.24)
-              x = 432 * lane + (lane < gap ? 0 : 48)
+              const lane = (j + 0.5) / n
+              const gap = 0.5 + 0.24 * Math.sin(volley * 0.22)
+              if (Math.abs(lane - gap) < 0.13) continue
+              x = 480 * lane + (this.rng.next() - 0.5) * 7
             } else x = (480 * (j + this.rng.next())) / n
             y = -10
           }
