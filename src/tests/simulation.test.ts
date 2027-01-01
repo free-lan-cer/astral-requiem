@@ -41,7 +41,9 @@ test('Practice starts at MAX and Shift launches homing shots from both panels', 
   w.step({ ...empty, shoot: true, focus: true })
   const guided = w.shots.live.filter(s => s.guide)
   assert.ok(guided.some(s => s.x < w.player.x) && guided.some(s => s.x > w.player.x))
-  assert.equal(w.shots.live.filter(s => !s.guide).length, 1)
+  assert.equal(w.shots.live.filter(s => !s.guide).length, 5)
+  assert.equal(guided.length, 4)
+  assert.ok(w.shots.live.filter(s => !s.guide).every(s => s.dx === 0))
   const normal = new World(start)
   normal.step({ ...empty, shoot: true })
   assert.equal(normal.shots.live.length, 1)
@@ -318,6 +320,34 @@ test('A quick upward tap survives until the first tick and does not stick', () =
   press('keydown', '', 'ArrowUp')
   keys.clear()
   assert.ok(!keys.input.up)
+})
+test('Up overrides a held down key during diagonal movement and Shift fire', () => {
+  const keys = new Keys()
+  const press = (code: string, type = 'keydown') =>
+    keys.handle({ code, type, preventDefault() {} } as KeyboardEvent)
+  for (const code of ['ArrowDown', 'ArrowRight', 'KeyZ', 'ShiftLeft', 'ArrowUp']) press(code)
+  const w = new World(start)
+  w.step(keys.input)
+  keys.consumed()
+  assert.ok(w.player.y < 539 && w.player.x > 240 && w.player.focus)
+  assert.equal(w.shots.live.filter(s => !s.guide).length, 3)
+  press('ArrowDown')
+  assert.ok(keys.input.up)
+  press('ArrowUp', 'keyup')
+  assert.ok(keys.input.down && !keys.input.up)
+  keys.clear()
+  keys.handle({ type: 'keydown', key: 'Up', code: 'Unidentified', preventDefault() {} } as KeyboardEvent)
+  assert.ok(keys.input.up)
+})
+test('Orbiting road enemies release their bullets toward the play area', () => {
+  for (const name of ['nautilus', 'singularity'] as const) {
+    const b = new Barrage('hard', new Random(8))
+    const player = { x: 240, y: 539 }
+    b.emit(name, b.specs[name].delay, { x: 240, y: 120 }, player, () => {})
+    assert.ok(b.pool.live.length > 0)
+    for (let i = 0; i < 60; i++) b.advance(player)
+    assert.ok(b.pool.live.every(s => s.mode === 'line' && s.y > 120))
+  }
 })
 test('A curved telegraph is harmless until its core lights up, then fades', () => {
   const w = new World(start)

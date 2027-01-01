@@ -1090,6 +1090,28 @@ h2 {
 .hotkeys kbd {
   margin-left: auto;
 }
+.hotkeys .directions {
+  display: flex;
+  gap: 0.32em;
+  justify-content: space-between;
+}
+.directions kbd {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+  font-size: 1em;
+  color: #b8c9ee;
+  border-color: #788fb8;
+}
+.directions.left kbd:nth-child(1),
+.directions.up kbd:nth-child(2),
+.directions.down kbd:nth-child(3),
+.directions.right kbd:nth-child(4) {
+  background: #8fe9ff;
+  border-color: #d8f9ff;
+  color: #09182c;
+  box-shadow: 0 0 0.7em #37ceff88;
+}
 .empty {
   opacity: 0.53;
 }

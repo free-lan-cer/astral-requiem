@@ -62,7 +62,7 @@ export function timeline(scene: Scene, index: number, level: Level = 'normal') {
         rank = 0,
         d = dir,
       ) {
-        if (t + delay < scene.acts.length * 720 - 172) {
+        if (t + delay < scene.acts.length * 720 - 240 && (t + delay) % 720 < 395) {
           const band = (events.length * 3 + i + index) % 5
           const lane =
             rank === 2

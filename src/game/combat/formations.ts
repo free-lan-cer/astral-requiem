@@ -101,15 +101,17 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     case 'hall': {
       // Light bounces off the side walls. A wide central lane travels
       // across the screen with the rest of the mirror corridor.
-      const center = 240 + side * 89 * Math.cos(u * Math.PI)
+      const center = 240 + side * 48 * Math.cos(u * Math.PI)
       for (const dir of [-1, 1]) {
         for (let i = 0; i < (easy ? 2 : hard ? 4 : 3); i++)
           paths.push(
             sample(44, t => {
-              const drift = 26 * Math.sin(TAU * t + u * 3)
-              const width = (easy ? 86 : 68) + i * 48 + drift
-              const x = center + dir * width
-              return { x: x < 0 ? -x : x > 480 ? 960 - x : x, y: 76 + 584 * t }
+              const drift = 12 * Math.sin(TAU * t + u * 2.5)
+              const width = (easy ? 86 : 73) + i * 47 + drift
+              // Fan out the reflection instead of folding a second ray
+              // back over the first one against the edge.
+              const x = 240 + dir * width + (center - 240) * (1 - width / 238)
+              return { x, y: 76 + 584 * t }
             }),
           )
       }
@@ -139,9 +141,9 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     }
     case 'crossbar': {
       for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2 + phase * 2.1
+        const a = (i * Math.PI) / 2 + phase * 1.52
         const pin = polar(240, 152, 103, a)
-        const end = polar(240, 152, 402, a + 0.45 * side)
+        const end = polar(240, 152, 374, a + 0.34 * side)
         paths.push([pin, end])
         if (!easy)
           paths.push(
@@ -180,8 +182,8 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     }
     case 'twinStars': {
       for (const dir of [-1, 1]) {
-        const center = polar(240, 256 + 114 * Math.sin(u * Math.PI), 138, phase * 3.6 + (dir * Math.PI) / 2)
-        paths.push(sample(38, t => polar(center.x, center.y, 26 + 195 * t, dir * (t * 2.48 + u * 1.27))))
+        const center = polar(240, 225 + 63 * Math.sin(u * Math.PI), 118, phase * 2.75 + (dir * Math.PI) / 2)
+        paths.push(sample(38, t => polar(center.x, center.y, 32 + 154 * t, dir * (t * 1.86 + u * 1.1))))
         paths.push(arc(center.x, center.y, 44, phase * 3, TAU))
       }
       break
@@ -232,18 +234,18 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
       for (let i = 0; i < (hard ? 5 : 4); i++)
         paths.push(
           sample(58, t =>
-            polar(240, 190, 62 + 386 * t, (TAU * i) / (hard ? 5 : 4) + phase * 2.08 + 2.94 * t),
+            polar(240, 190, 62 + 386 * t, (TAU * i) / (hard ? 5 : 4) + phase * 1.72 + 1.78 * t),
           ),
         )
       break
     }
     case 'lastLight': {
       // The outer tips turn into the next gap. The center stays open.
-      const arms = easy ? 4 : hard ? 7 : 6
+      const arms = easy ? 4 : hard ? 6 : 5
       for (let i = 0; i < arms; i++) {
-        const angle = (TAU * i) / arms + phase * 2.55 + f.cycle * 0.37
+        const angle = (TAU * i) / arms + phase * (hard ? 1.16 : 0.92) + f.cycle * 0.37
         paths.push(
-          sample(48, t => polar(240, 168, 80 + 425 * t, angle + side * 1.04 * Math.sin(t * Math.PI))),
+          sample(48, t => polar(240, 168, 80 + 379 * t, angle + side * 0.43 * Math.sin(t * Math.PI))),
         )
       }
       break

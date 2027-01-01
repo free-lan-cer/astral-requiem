@@ -60,7 +60,7 @@ function Help() {
           <kbd>방향키 / WASD</kbd>
         </div>
         <div>
-          <b>저속 이동 · Z와 함께 누르면 유도탄</b>
+          <b>저속 이동 · Z와 함께 집중 사격</b>
           <kbd>Shift</kbd>
         </div>
         <div>
@@ -600,7 +600,7 @@ export function App() {
               )}
             </div>
             {storageError && <span>기록 저장 불가</span>}
-            {main && <small>Ver. 1.5.1　·　{stages.length} STAGES</small>}
+            {main && <small>Ver. 1.5.2　·　{stages.length} STAGES</small>}
           </footer>
         </div>
       )}

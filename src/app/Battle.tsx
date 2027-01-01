@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Clock } from '../game/core/loop'
 import { Keys } from '../game/core/input'
 import type { World } from '../game/core/world'
@@ -15,7 +15,7 @@ export const stageNo = (n: number) => String(n + 1).padStart(2, '0')
 export const formatTime = (n: number) =>
   Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 export const skills = [
-  ['salvo', 'Z', '마력탄', '일반 사격은 부채꼴 · Shift는 유도탄'],
+  ['salvo', 'Z', '마력탄', 'Shift로 직선탄 집중 · 패널 유도탄'],
   ['lumen', 'Ctrl', '마력 포격', '떼면 쌍광선 · 마력 25 이상 · Shift로 조준'],
   ['novaheart', 'X', '폭탄', '탄막 소거 · 별빛 폭발'],
 ]
@@ -28,7 +28,7 @@ function FieldText({ w }: { w: World }) {
       : w.elapsed < 720
         ? 'Shift를 누르면 저속 이동'
         : w.elapsed < 1120
-          ? 'Z + Shift로 양쪽 패널에서 유도탄 발사'
+          ? 'Z + Shift로 직선탄 집중 · 패널 유도탄 발사'
           : w.elapsed < 1500
             ? 'Ctrl을 모았다 떼면 포격  ·  X로 탄막 소거'
             : ''
@@ -110,6 +110,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
   const wrap = useRef<HTMLDivElement>(null)
   const previous = useRef<BattleView | undefined>(undefined)
   const held = useRef(new Keys())
+  const directions = useRef<HTMLDivElement>(null)
   const [loaded, setLoaded] = useState<World>()
   const ready = loaded === w
   useEffect(
@@ -123,7 +124,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
   const [, refresh] = useState(0)
   const latest = useRef({ profile, onPause, onFinish })
   latest.current = { profile, onPause, onFinish }
-  useEffect(() => {
+  useLayoutEffect(() => {
     let destroyed = false,
       id = 0,
       view: BattleView | undefined,
@@ -138,6 +139,11 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
         if (!destroyed) latest.current.onPause()
       }
     }
+    function reflectMovement() {
+      const hud = directions.current
+      if (!hud) return
+      for (const key of ['left', 'up', 'down', 'right'] as const) hud.classList.toggle(key, keys.input[key])
+    }
     function press(e: KeyboardEvent) {
       if (w.paused || w.finished) return
       if (e.code === 'Escape' && !e.repeat) {
@@ -146,9 +152,11 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
         return
       }
       keys.handle(e)
+      reflectMovement()
     }
     function lift(e: KeyboardEvent) {
       keys.handle(e)
+      reflectMovement()
     }
     function hidden() {
       if (document.hidden) pause()
@@ -157,6 +165,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
       if (!view || destroyed) return
       if (w.paused) {
         keys.clear()
+        reflectMovement()
         clock.reset()
         id = requestAnimationFrame(frame)
         return
@@ -165,6 +174,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
         w.step(keys.input)
         keys.consumed()
       })
+      reflectMovement()
       view.draw(latest.current.profile.options)
       if (!w.finished) audio.syncBattle(w.music, w.musicSeconds)
       if (w.state === 'road' && w.time >= w.roadLength - 720) audio.preload('witch' + (w.start.stage + 1))
@@ -186,8 +196,8 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
       id = requestAnimationFrame(frame)
     }
     w.sound = audio.effect
-    window.addEventListener('keydown', press)
-    window.addEventListener('keyup', lift)
+    window.addEventListener('keydown', press, true)
+    window.addEventListener('keyup', lift, true)
     window.addEventListener('blur', pause)
     document.addEventListener('visibilitychange', hidden)
     createView(w, previous.current, () => destroyed)
@@ -215,8 +225,8 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
       cancelAnimationFrame(id)
       audio.loop('stream', false)
       audio.loop('charge', false)
-      window.removeEventListener('keydown', press)
-      window.removeEventListener('keyup', lift)
+      window.removeEventListener('keydown', press, true)
+      window.removeEventListener('keyup', lift, true)
       window.removeEventListener('blur', pause)
       document.removeEventListener('visibilitychange', hidden)
     }
@@ -312,6 +322,12 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           </div>
         </div>
         <div className="hotkeys">
+          <div className="directions" ref={directions} aria-label="이동 입력">
+            <kbd>←</kbd>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd>
+            <kbd>→</kbd>
+          </div>
           {skills.map(([id, key, label]) => (
             <div
               key={id}
@@ -323,7 +339,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
             </div>
           ))}
           <div>
-            <span>저속 · 유도탄</span>
+            <span>집중 사격</span>
             <kbd>Shift</kbd>
           </div>
         </div>

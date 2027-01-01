@@ -33,13 +33,24 @@ const codes: Record<string, keyof Controls> = {
 }
 const arrows: Record<number, string> = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' }
 export function keyCode(event: KeyboardEvent) {
+  if (event.code?.startsWith('Arrow') || event.code?.startsWith('Numpad')) return event.code
   if (event.key?.startsWith('Arrow')) return event.key
+  if (['Up', 'Down', 'Left', 'Right'].includes(event.key)) return 'Arrow' + event.key
+  const arrow = arrows[event.keyCode] ?? arrows[event.which]
+  if (arrow) return arrow
   if (event.code && event.code !== 'Unidentified') return event.code
-  return arrows[event.keyCode] ?? event.key
+  return event.key
+}
+const opposite: Partial<Record<keyof Controls, keyof Controls>> = {
+  up: 'down',
+  down: 'up',
+  left: 'right',
+  right: 'left',
 }
 export class Keys {
   private held = new Set<string>()
   private pending = new Set<keyof Controls>()
+  private newest = new Set<keyof Controls>()
   input = controls()
   handle(ev: KeyboardEvent) {
     const code = keyCode(ev)
@@ -47,23 +58,42 @@ export class Keys {
     if (!key) return
     ev.preventDefault()
     if (ev.type === 'keydown') {
-      if (!this.held.has(code) && ['up', 'down', 'left', 'right', 'special', 'charge'].includes(key))
-        this.pending.add(key)
+      if (!this.held.has(code)) {
+        if (opposite[key] || key === 'special' || key === 'charge') this.pending.add(key)
+        if (opposite[key]) {
+          this.newest.delete(key)
+          this.newest.add(key)
+        }
+      }
       this.held.add(code)
     } else this.held.delete(code)
-    this.input[key] = this.pending.has(key) || this.isHeld(key)
+    this.update(key)
   }
   private isHeld(key: keyof Controls) {
     for (const code of this.held) if (codes[code] === key) return true
     return false
   }
+  private update(key: keyof Controls) {
+    const other = opposite[key]
+    this.input[key] = this.pending.has(key) || this.isHeld(key)
+    if (!other) return
+    this.input[other] = this.pending.has(other) || this.isHeld(other)
+    if (this.input[key] && this.input[other]) {
+      // A late keyup or an overlapping reversal must not cancel movement.
+      const order = [...this.newest]
+      const loser = order.indexOf(key) > order.indexOf(other) ? other : key
+      this.input[loser] = false
+    }
+  }
   // Keep short taps until a simulation tick has actually read them.
   consumed() {
-    for (const key of this.pending) this.input[key] = this.isHeld(key)
+    const taps = [...this.pending]
     this.pending.clear()
+    for (const key of taps) this.update(key)
   }
   clear() {
     this.pending.clear()
+    this.newest.clear()
     this.held.clear()
     this.input = controls()
   }

@@ -204,6 +204,11 @@ try {
     await page.waitForFunction(() => !!window.world)
   }
   await page.keyboard.down('z')
+  await page.keyboard.down('ArrowDown')
+  await page.keyboard.down('ArrowUp')
+  await page.waitForSelector('.directions.up')
+  await page.keyboard.up('ArrowDown')
+  await page.keyboard.up('ArrowUp')
   if (mode === 'dev') {
     const y = await page.evaluate(() => window.world.player.y)
     await key('ArrowUp')
@@ -214,6 +219,7 @@ try {
   await page.keyboard.up('ArrowLeft')
   await page.keyboard.down('Shift')
   await page.keyboard.down('ArrowUp')
+  await page.waitForSelector('.directions.up')
   await page.keyboard.down('Control')
   await page.waitForTimeout(610)
   await page.keyboard.up('Control')

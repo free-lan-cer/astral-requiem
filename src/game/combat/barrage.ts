@@ -319,11 +319,20 @@ export class Barrage {
         b.angle = Math.PI - b.angle
         b.color = (b.color + 2) % 4
       }
-      if (b.mode === 'orbit' && t <= 74) {
-        b.angle += 0.033
-        b.x = b.ox + Math.cos(b.angle) * t * 1.41
-        b.y = b.oy + Math.sin(b.angle) * t * 1.41
-        continue
+      if (b.mode === 'orbit') {
+        const release = b.spell === 'nautilus' || b.spell === 'singularity' ? 28 : 74
+        if (t < release) {
+          b.angle += 0.033
+          b.x = b.ox + Math.cos(b.angle) * t * 1.41
+          b.y = b.oy + Math.sin(b.angle) * t * 1.41
+          continue
+        }
+        if (t === release) {
+          const aim = Math.atan2(player.y - b.y, player.x - b.x)
+          b.angle = aim + Math.sin(b.angle) * 0.78
+          b.color = (b.color + 1) % 4
+          b.mode = 'line'
+        }
       }
       if (b.mode === 'split' && t === 81 && b.life - t > 30) {
         for (const a of [-0.52, 0.52])

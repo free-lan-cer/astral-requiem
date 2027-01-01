@@ -6,9 +6,11 @@ import { levels } from '../src/data/patterns'
 import { stages } from '../src/data/stages'
 import { Barrage } from '../src/game/combat/barrage'
 import { Random, clamp } from '../src/game/core/pool'
-import { pathDistance, trace } from '../src/game/combat/light'
-import { formationPaths, formationShots } from '../src/game/combat/formations'
+import { laserState, pathDistance, trace } from '../src/game/combat/light'
+import { formationPaths, formationShots, formationState } from '../src/game/combat/formations'
+import { HIT } from '../src/game/systems/collision'
 import assert from 'node:assert/strict'
+import { mkdirSync, writeFileSync } from 'node:fs'
 
 const dirs = [
   [0, 0],
@@ -55,6 +57,12 @@ function pilot(w: World) {
   )
   const f = w.barrage.formation
   if (f) {
+    if (f.id === 'hall' && f.age < f.warning + f.active) {
+      // Aim for the center of the open corridor, not a crossing through a wall.
+      const rails = formationPaths(f, f.age + 18)
+      const y = Math.max(0, Math.min(44, Math.round(((p.y - 76) / 584) * 44)))
+      target = (rails[0][y].x + rails[rails.length / 2][y].x) / 2
+    }
     for (const [i, t] of samples.entries()) {
       if (f.age + t >= f.warning - 4 && f.age + t < f.warning + f.active) {
         const geometry = formationPaths(f, f.age + t)
@@ -64,7 +72,11 @@ function pilot(w: World) {
     }
   }
   let best = 1e8
-  const charge = p.mana >= 45 && !p.beam && (p.charge < 42 || Math.abs(p.x - target) > 30)
+  const charge =
+    !process.argv.includes('--routes') &&
+    p.mana >= 45 &&
+    !p.beam &&
+    (p.charge < 42 || Math.abs(p.x - target) > 30)
   for (const focus of [true, false])
     for (const [x, y] of dirs) {
       const speed = ((focus ? 2 : 4.45) * (charge ? 0.84 : 1)) / (Math.hypot(x, y) || 1)
@@ -99,7 +111,105 @@ function pilot(w: World) {
   input.special = best > 100 && p.invulnerable < 6
   return input
 }
-if (process.argv.includes('--power')) {
+// Do not shorten any encounter. Feed legal movement inputs to the actual
+// game and stop at the first hit. No shooting, bombs, charging or immunity.
+if (process.argv.includes('--routes')) {
+  const results: string[] = []
+  const interval = Number(process.argv.find(v => v.startsWith('--interval='))?.split('=')[1] ?? 5)
+  if (!Number.isInteger(interval) || interval < 1 || interval > 24)
+    throw new Error('Invalid input interval')
+  for (const level of levels) {
+    let passed = 0
+    for (const [stage, scene] of stages.entries()) {
+      for (const phase of [undefined, ...scene.phases.keys()]) {
+        const w = new World({ level, stage, phase, practice: true })
+        w.player.invulnerable = 0
+        let input = controls()
+        let smallest = Infinity
+        let minLane = Infinity
+        let measured = 0
+        const record =
+          process.argv.includes('--record') &&
+          level === 'hard' &&
+          stage === 7 &&
+          (phase === 2 || phase === 4)
+        const frames: unknown[] = []
+        const route: number[][] = []
+        while (!w.finished && !w.misses && (phase !== undefined || w.state === 'road')) {
+          if (w.time % interval === 0) {
+            input = pilot(w)
+            input.charge = input.shoot = input.special = false
+          }
+          w.step(input)
+          const p = w.player
+          const b = w.barrage
+          let clearance =
+            w.state === 'boss' ? Math.hypot(p.x - w.boss.x, p.y - w.boss.y) - 30 - HIT : Infinity
+          for (const bullet of b.pool.live)
+            clearance = Math.min(clearance, Math.hypot(bullet.x - p.x, bullet.y - p.y) - bullet.r - HIT)
+          for (const ray of b.lasers)
+            if (laserState(ray) === 'active')
+              clearance = Math.min(clearance, pathDistance(p, trace(ray)) - HIT - 6)
+          const f = b.formation
+          if (f && formationState(f) === 'active') {
+            if (f.projectile) {
+              for (const shot of f.shots)
+                clearance = Math.min(clearance, Math.hypot(shot.x - p.x, shot.y - p.y) - shot.r - HIT)
+            } else {
+              for (const path of f.paths) clearance = Math.min(clearance, pathDistance(p, path) - HIT - 5)
+            }
+            minLane = Math.min(minLane, clearance)
+            measured++
+            if (record && f.cycle === 0) {
+              route.push([p.x, p.y])
+              if (
+                [0, 0.33, 0.66, 1].some(
+                  progress => Math.floor(progress * (f.active - 1)) === f.age - f.warning,
+                )
+              )
+                frames.push({
+                  time: w.timer / 60,
+                  x: p.x,
+                  y: p.y,
+                  clearance,
+                  boss: w.boss,
+                  paths: f.projectile ? [] : f.paths,
+                  bullets: [...b.pool.live, ...f.shots].map(({ x, y, r, color }) => ({ x, y, r, color })),
+                })
+            }
+          }
+          smallest = Math.min(smallest, clearance)
+        }
+        if (record && !w.misses) {
+          mkdirSync('.local', { recursive: true })
+          writeFileSync(
+            '.local/route' + (phase! + 1) + '.json',
+            JSON.stringify({ frames, route, smallest }),
+          )
+        }
+        const label = level + ' ' + (stage + 1) + '-' + (phase === undefined ? 'road' : phase + 1)
+        if (w.misses) results.push(label + ' hit at ' + (w.timer / 60).toFixed(2) + 's (' + pText(w) + ')')
+        else passed++
+        if (level === 'hard' && stage === 7)
+          console.log(
+            label,
+            'margin',
+            smallest.toFixed(2),
+            'formation',
+            minLane.toFixed(2),
+            'frames',
+            measured,
+          )
+      }
+    }
+    console.log(level, passed + '/' + (stages.length + stages.reduce((sum, s) => sum + s.phases.length, 0)))
+  }
+  function pText(w: World) {
+    return Math.round(w.player.x) + ',' + Math.round(w.player.y)
+  }
+  console.log(results.join('\n'))
+  process.exitCode = results.length ? 1 : 0
+} else if (process.argv.includes('--power')) {
   const times: number[] = []
   for (const [stage, s] of stages.entries()) {
     const row = []
@@ -126,38 +236,39 @@ if (process.argv.includes('--power')) {
   )
   process.exit()
 }
-for (const level of levels) {
-  let total = 0,
-    misses = 0
-  let w = new World({ level, stage: 0, practice: false })
-  for (const stage of stages.keys()) {
-    let cmd = controls(),
-      peak = 0,
-      life = w.player.lives
-    const hits = Array(w.scene.phases.length + 1).fill(0)
-    while (!w.finished && w.time < 60000) {
-      if (w.time % (level === 'hard' ? 3 : 5) === 0) cmd = pilot(w)
-      w.step(cmd)
-      peak = Math.max(peak, w.barrage.pool.live.length)
-      if (life !== w.player.lives) {
-        hits[w.state === 'road' ? 0 : w.phase + 1]++
+if (!process.argv.includes('--routes'))
+  for (const level of levels) {
+    let total = 0,
+      misses = 0
+    let w = new World({ level, stage: 0, practice: false })
+    for (const stage of stages.keys()) {
+      let cmd = controls(),
+        peak = 0,
         life = w.player.lives
+      const hits = Array(w.scene.phases.length + 1).fill(0)
+      while (!w.finished && w.time < 60000) {
+        if (w.time % (level === 'hard' ? 3 : 5) === 0) cmd = pilot(w)
+        w.step(cmd)
+        peak = Math.max(peak, w.barrage.pool.live.length)
+        if (life !== w.player.lives) {
+          hits[w.state === 'road' ? 0 : w.phase + 1]++
+          life = w.player.lives
+        }
       }
+      console.log(
+        level,
+        stage + 1,
+        Math.round(w.time / 60) + 's',
+        w.defeated + '/' + w.scene.phases.length + ' phases by damage',
+        Math.round(w.player.power) + ' power',
+        peak + ' peak',
+        hits.join('/'),
+        'hits',
+      )
+      total += w.time
+      misses += w.misses
+      assert.equal(w.state, 'clear', level + ' stage ' + (stage + 1))
+      if (stage < stages.length - 1) w = new World(w.next())
     }
-    console.log(
-      level,
-      stage + 1,
-      Math.round(w.time / 60) + 's',
-      w.defeated + '/' + w.scene.phases.length + ' phases by damage',
-      Math.round(w.player.power) + ' power',
-      peak + ' peak',
-      hits.join('/'),
-      'hits',
-    )
-    total += w.time
-    misses += w.misses
-    assert.equal(w.state, 'clear', level + ' stage ' + (stage + 1))
-    if (stage < stages.length - 1) w = new World(w.next())
+    console.log(level, (total / 3600).toFixed(2) + ' min', misses + ' hits')
   }
-  console.log(level, (total / 3600).toFixed(2) + ' min', misses + ' hits')
-}

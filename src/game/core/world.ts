@@ -250,14 +250,13 @@ export class World {
       this.sound('shots')
       p.cool = 5
       const tier = p.tier
-      const fire = (lateral: number, damage: number) => {
-        const guide = p.focus && lateral !== 0
+      const fire = (lateral: number, damage: number, guide = false) => {
         const side = Math.sign(lateral)
-        const offset = guide ? side * 32 : 13 * lateral
+        const offset = guide ? side * 32 : (p.focus ? 10 : 13) * lateral
         Object.assign(this.shots.get(), {
           x: p.x + offset,
-          y: p.y + (guide ? 2 : -12),
-          dx: guide ? side * (2 + Math.abs(lateral)) : lateral * 1.32,
+          y: p.y + (guide ? (Math.abs(lateral) === 1 ? 2 : 11) : -12),
+          dx: guide ? side * (2 + Math.abs(lateral)) : p.focus ? 0 : lateral * 1.32,
           dy: guide ? -12 : -16,
           damage,
           guide,
@@ -265,7 +264,14 @@ export class World {
       }
       fire(0, 14 + 2 * tier)
       for (const sign of [-1, 1]) {
-        if (tier >= 1 || p.focus) fire(sign, tier ? 4 + tier * 0.5 : 2)
+        if (p.focus) {
+          fire(sign, 3 + tier * 0.5)
+          if (tier >= 3) fire(sign * 2, 3)
+          fire(sign, 2 + tier * 0.75, true)
+          if (tier >= 2) fire(sign * 2, 2 + tier * 0.25, true)
+          continue
+        }
+        if (tier >= 1) fire(sign, 4 + tier * 0.5)
         if (tier >= 2) fire(sign * 2, 3 + tier * 0.5)
         if (tier === 4) fire(sign * 3, 4)
       }
