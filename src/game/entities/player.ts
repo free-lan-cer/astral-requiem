@@ -41,12 +41,11 @@ export class Player {
   ) {}
   move(keys: Controls) {
     if (this.invulnerable > 0) this.invulnerable--
-    this.gain(8 / 60)
+    this.gain(6 / 60)
     this.focus = keys.focus
     const x = +keys.right - +keys.left,
       y = +keys.down - +keys.up
-    const speed =
-      ((keys.focus ? 2 : 4.45) * (keys.charge && !this.beam ? 0.84 : 1)) / (Math.hypot(x, y) || 1)
+    const speed = (keys.focus ? 2 : 4.45) / (Math.hypot(x, y) || 1)
     this.vx += 0.2 * (x - this.vx)
     this.x = clamp(this.x + x * speed, 11, 469)
     this.y = clamp(this.y + y * speed, 18, 622)

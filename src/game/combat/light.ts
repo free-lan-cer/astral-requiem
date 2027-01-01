@@ -31,7 +31,8 @@ export function trace(ray: Ray, age = ray.age): Point[] {
     }
     return path
   }
-  const turn = id === 'zenith' ? 0.28 : id === 'spires' ? 0.2 : 0
+  // The curved spires between orbital waves lock to their warning line.
+  const turn = id === 'zenith' ? 0.28 : 0
   const direction = angle + side * turn * progress
   const cos = Math.cos(direction)
   const sin = Math.sin(direction)

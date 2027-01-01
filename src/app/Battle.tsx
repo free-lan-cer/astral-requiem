@@ -1,6 +1,8 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Clock } from '../game/core/loop'
 import { Keys } from '../game/core/input'
+import { finaleCycle, finaleNames } from '../game/combat/spells'
+import { finalePart } from '../game/combat/formations'
 import type { World } from '../game/core/world'
 import { type Orchestra } from '../game/systems/sound'
 import { createView, type BattleView } from '../game/render/battle'
@@ -16,11 +18,12 @@ export const formatTime = (n: number) =>
   Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 export const skills = [
   ['salvo', 'Z', '마력탄', 'V 자동 연사 전환 · Shift 집중 사격'],
-  ['lumen', 'Ctrl', '마력 포격', '떼면 쌍광선 · 마력 25 이상 · Shift로 조준'],
+  ['lumen', 'Ctrl', '마력 포격', '마력 100에서 발사 · Shift로 유도'],
   ['novaheart', 'X', '폭탄', '탄막 소거 · 별빛 폭발'],
 ]
 function FieldText({ w }: { w: World }) {
   const p = w.player
+  const chapter = finalePart(Math.floor(Math.max(0, w.timer - 1) / finaleCycle))
   const badge = <img className="spell-art" src={picture(spellIcon(w.start.stage, w.phase))} alt="" />
   const tip =
     w.elapsed < 350
@@ -30,7 +33,7 @@ function FieldText({ w }: { w: World }) {
         : w.elapsed < 1120
           ? 'Z + Shift로 직선탄 집중 · 패널 유도탄 발사'
           : w.elapsed < 1500
-            ? 'Ctrl을 모았다 떼면 포격  ·  X로 탄막 소거'
+            ? '마력 100에서 Ctrl로 포격  ·  X로 탄막 소거'
             : ''
   return (
     <>
@@ -50,6 +53,7 @@ function FieldText({ w }: { w: World }) {
           {badge}
           <small>PHASE {stageNo(w.phase)}</small>
           <h2>{w.phase ? w.spell.name : w.scene.witch}</h2>
+          {w.survival && <p>60초 생존 · 공격으로 무너뜨릴 수 없습니다</p>}
           {!w.phase && <p>“{w.scene.intro}”</p>}
         </div>
       )}
@@ -60,11 +64,16 @@ function FieldText({ w }: { w: World }) {
               {stageNo(w.phase)} / {stageNo(w.scene.phases.length - 1)}
             </small>
             {badge}
-            <b>{w.spell.name}</b>
+            <b>{w.survival ? '생존 ' + (chapter + 1) + '/3 · ' + finaleNames[chapter] : w.spell.name}</b>
             <strong>{Math.max(0, w.spell.seconds - Math.floor(w.timer / 60))}</strong>
           </div>
           <div className="bar">
-            <i style={{ width: (w.boss.hp / w.boss.max) * 100 + '%' }} />
+            <i
+              style={{
+                width:
+                  (w.survival ? 1 - w.timer / (w.spell.seconds * 60) : w.boss.hp / w.boss.max) * 100 + '%',
+              }}
+            />
           </div>
         </div>
       )}
@@ -77,7 +86,7 @@ function FieldText({ w }: { w: World }) {
       )}
       <div className="field-hint">
         {w.insufficient
-          ? '마력 25 이상 필요'
+          ? '마력이 가득 차야 포격할 수 있습니다'
           : w.exposed
             ? '핵 노출 · 포격 피해 증가'
             : w.start.stage === 0 && w.state === 'road'
@@ -331,7 +340,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           {skills.map(([id, key, label]) => (
             <div
               key={id}
-              className={(key === 'Ctrl' && p.mana < 25) || (key === 'X' && !p.bombs) ? 'empty' : ''}
+              className={(key === 'Ctrl' && p.mana < 100) || (key === 'X' && !p.bombs) ? 'empty' : ''}
             >
               <img src={picture('skill/' + id)} alt="" />
               <span>{key === 'Z' && held.current.autoFire ? '자동 연사' : label}</span>

@@ -98,8 +98,13 @@ test('All 33 spells produce a distinct hard encounter and have an icon', () => {
           shots++
           add(...args)
         }
-        while (!w.finished) w.step(empty)
-        return shots
+        let activeTicks = 0
+        while (!w.finished) {
+          w.step(empty)
+          if (w.barrage.formation && formationState(w.barrage.formation) === 'active') activeTicks++
+        }
+        // The survival finale replaces ordinary volleys with sustained moving beams.
+        return w.spell.motif === 'lastLight' ? activeTicks : shots
       })
       assert.ok(counts[1] > counts[0], scene.phases[phase].name)
     }
@@ -221,7 +226,7 @@ test('Ctrl charges, X bombs, power persists and life is replenished', () => {
   const w = new World(start)
   w.player.mana = 0
   for (let i = 0; i < 200; i++) w.step(empty)
-  assert.ok(w.player.mana >= 25)
+  assert.ok(w.player.mana >= 19)
   w.player.strengthen(100)
   w.player.lives = 1
   const next = new World(w.next())
@@ -279,35 +284,22 @@ test('Bullet count and fire frequency scale up independently of boss HP', () => 
     previous = count
   }
 })
-test('Ctrl has a minimum cost, release scales with charge, X alone cancels bullets', () => {
-  const w = new World(start),
-    p = w.player
-  p.mana = 24
-  p.charge = 90
-  assert.equal(p.fire(), false)
-  assert.equal(p.mana, 24)
-  p.mana = 25
-  assert.equal(p.fire(), true)
-  assert.equal(p.mana, 0)
-  const first = p.beam!
-  const big = new Player(5)
-  big.mana = 100
-  big.charge = 90
-  assert.ok(big.fire())
-  assert.ok(big.beam!.width > first.width && big.beam!.time > first.time && big.beam!.damage > first.damage)
-  w.barrage.add(230, 200, 0, 10, 0)
+test('Ctrl fires once only when mana is full and X cancels bullets', () => {
+  const w = new World(start)
+  w.player.mana = 50
+  w.step({ ...empty, charge: true })
+  assert.equal(w.shots.live.length, 0)
   w.step(empty)
-  assert.equal(w.barrage.pool.live.length, 1)
-  w.step({ ...empty, special: true })
+  w.player.mana = 100
+  w.step({ ...empty, charge: true })
+  assert.equal(w.shots.live.length, 5)
+  assert.ok(w.player.mana < 1)
+  w.step({ ...empty, charge: true })
+  assert.equal(w.shots.live.length, 5)
+  w.barrage.add(230, 200, 0, 10, 0)
   w.step({ ...empty, special: true })
   assert.equal(w.barrage.pool.live.length, 0)
-  assert.equal(p.bombs, 2)
-  assert.ok(p.invulnerable > 120)
-  const release = new World(start)
-  for (let i = 0; i < 10; i++) release.step({ ...empty, charge: true })
-  release.step(empty)
-  assert.ok(release.player.beam)
-  assert.ok(release.player.mana < 10)
+  assert.equal(w.player.bombs, 2)
 })
 test('hit, invulnerability, game over, retry and pause', () => {
   const w = new World(start),
@@ -426,6 +418,52 @@ test('Up wins again after a missed keyup and V allows focus movement without hol
   send('KeyV')
   assert.equal(keys.input.shoot, false)
 })
+test('Both orbital passes hold the preview positions and spires lock to their warning', () => {
+  const w = new World({ ...start, level: 'hard', stage: 7, phase: 2, practice: true })
+  w.player.invulnerable = 5000
+  const passes = new Set<number>()
+  let checked = 0
+  for (let i = 0; i < 1000; i++) {
+    w.step(empty)
+    const f = w.barrage.formation
+    if (f && f.age === 1) {
+      passes.add(f.side)
+      const preview = f.shots
+      while (f.age < f.warning + 12) w.step(empty)
+      assert.deepEqual(f.shots, preview)
+      w.step(empty)
+      assert.notDeepEqual(f.shots, preview)
+    }
+    for (const ray of w.barrage.lasers)
+      if (ray.id === 'spires' && ray.age === 1) {
+        assert.ok(ray.warning >= 70)
+        assert.deepEqual(trace(ray), trace(ray, ray.warning + ray.active - 1))
+        checked++
+      }
+  }
+  assert.equal(passes.size, 2)
+  assert.ok(checked > 0)
+})
+test('Hard last light lasts sixty seconds under full fire with three different movements', () => {
+  const w = new World({ ...start, level: 'hard', stage: 7, phase: 4, practice: true })
+  w.player.invulnerable = 5000
+  while (w.state === 'arrival') w.step(empty)
+  const geometries: number[] = []
+  while (w.timer < 3599 && w.state === 'boss') {
+    w.step({ ...empty, shoot: true, focus: true, charge: w.timer % 90 < 30 })
+    const f = w.barrage.formation
+    if (f && f.cycle % 3 === 0 && f.age === f.warning + 125) geometries.push(f.paths.length)
+    assert.equal(w.boss.hp, w.boss.max)
+    assert.equal(w.exposed, false)
+  }
+  assert.deepEqual(geometries, [12, 3, 28])
+  assert.equal(w.state, 'boss')
+  w.step(empty)
+  assert.equal(w.state, 'collapse')
+  assert.equal(w.defeated, 0)
+  for (const level of ['easy', 'normal'] as const)
+    assert.equal(new World({ ...start, level, stage: 7, phase: 4 }).survival, false)
+})
 test('Final spell cannot be survived motionless in either bottom corner', () => {
   for (const x of [11, 469]) {
     const w = new World({ ...start, level: 'hard', stage: 7, phase: 4, practice: true })
@@ -471,22 +509,17 @@ test('Moving arcs preview their starting and ending positions and leave an openi
   b.emit('glass', 0, { x: 240, y: 140 }, { x: 240, y: 539 }, () => {})
   assert.ok(b.lasers.every(ray => trace(ray).every(p => p.x >= 0 && p.x <= 480)))
 })
-test('Shift aims both strands at the boss and X replaces them with a growing burst', () => {
+test('Shift makes the mana volley homing and X produces a growing burst', () => {
   const w = new World({ ...start, practice: true, phase: 0 })
   for (let i = 0; i < 175; i++) w.step(empty)
   w.player.x = 125
   w.step({ ...empty, charge: true, focus: true })
-  w.step({ ...empty, focus: true })
-  const p = w.player
-  assert.ok(p.beam!.aim > 0)
-  assert.equal(p.beamPaths.length, 2)
-  assert.notDeepEqual(p.beamPaths[0], p.beamPaths[1])
-  assert.ok(p.beamPaths.some(path => pathDistance(w.boss, path) < 40))
+  assert.equal(w.shots.live.length, 5)
+  assert.ok(w.shots.live.every(s => s.guide))
   w.step({ ...empty, special: true })
-  const radius = p.blastRadius
+  const radius = w.player.blastRadius
   w.step(empty)
-  assert.ok(p.blastRadius > radius)
-  assert.equal(p.beamPaths.length, 0)
+  assert.ok(w.player.blastRadius > radius)
 })
 test('seeded random streams and random meteor positions repeat', () => {
   const sample = (seed: number) => {

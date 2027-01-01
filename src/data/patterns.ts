@@ -250,7 +250,7 @@ export const patterns = {
   storm: p('rain', 45, 5, 168, 2, { angle: 79, form: 'needle' }),
   debris: p('split', 126, 10, 129, 0, { turn: 16, form: 'pearl' }),
   gravity: p('stop', 102, 20, 145, 3, { turn: 15 }),
-  spires: p('laser', 177, 4, 0, 0, { spread: 89, warning: 75, active: 40 }),
+  spires: p('laser', 177, 4, 0, 0, { spread: 89, warning: 110, active: 40 }),
   vortex: p('orbit', 74, 15, 142, 2, { turn: 17 }),
   choir: p('summon', 323, 3, 125, 1, { side: 170 }),
   eclipse: p('spiral', 16, 9, 152, 0, { turn: 8 }),
@@ -289,6 +289,11 @@ export function validatePattern(pattern: Pattern) {
 export function tuning(pattern: Pattern, level: Level) {
   const d = difficulties[level]
   const fixed = pattern.mode === 'laser' || pattern.mode === 'summon'
+  // Preserve the stagger between interleaved curtains, the waves and their gaps.
+  const staggered =
+    ['cross', 'sine', 'wave', 'laser', 'summon', 'split', 'bend', 'spiralFan', 'accel', 'orbit'].includes(
+      pattern.mode,
+    ) || pattern === patterns.spray
   return {
     count: fixed
       ? Math.max(1, pattern.count - (level === 'easy' ? 1 : 0))
@@ -297,6 +302,7 @@ export function tuning(pattern: Pattern, level: Level) {
       d.minInterval,
       Math.round(
         pattern.interval *
+          (staggered ? 1 : level === 'hard' ? 0.95 : level === 'normal' ? 0.96 : 0.98) *
           (pattern.mode === 'laser'
             ? level === 'easy'
               ? 0.94

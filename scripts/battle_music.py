@@ -10,11 +10,11 @@ import numpy as np
 import soundfile as sf
 
 TICKS=json.loads((Path(__file__).parent/'score.json').read_text())
-SCORE=ROOT/'.local'/'ost8'
+SCORE=ROOT/'.local'/'ost17'
 SCORE.mkdir(parents=True,exist_ok=True)
 BRIEFS={name:(i,bpm,key,brief) for i,(name,bpm,key,brief) in enumerate(tracks)}
 # Selected performances for the distributed audio. Unlisted tracks use variation zero.
-SELECTED={'witch1':1,'witch4':3,'witch5':2,'witch6':3,'road8':1,'witch8':3}
+SELECTED={'witch1':3,'witch3':3,'witch4':3,'witch7':3,'witch8':3}
 def picks():
     path=SCORE/'takes.json'
     return json.loads(path.read_text()) if path.exists() else {}
@@ -34,19 +34,29 @@ def quiet_regions(rms,threshold=.009):
 
 def compose(id,variation=0,seconds=None,planner=False):
     path=SCORE/f'{id}-{variation}.wav'
-    duration=TICKS[id]/60
-    render=seconds or math.ceil(duration*1.16)+13
+    duration=TICKS.get(id, 4320)/60
+    render=seconds or math.ceil(duration*1.16)+16
     if path.is_file() and path.with_suffix('.json').is_file():
         if json.loads(path.with_suffix('.json').read_text(encoding='utf8'))['spec']['music_seconds']==render:return
     i,bpm,key,brief=BRIEFS[id]
-    prompt=(f'{bpm} BPM, full throttle instrumental Japanese arcade soundtrack, '
-            'virtuosic melodic speed rock and driving drum and bass. '+brief+
-            '. Heartfelt soaring lead melody, aching minor-key harmonies, powerful syncopated bass, '
-            'crisp fast live drums from the first bar, brilliant stereo mix. '
-            +('Intense boss battle, rising counterpoint and dazzling solo climax. ' if id.startswith('witch') else
-              'Exhilarating flight, dramatic key changes and sweeping instrumental hooks. ')+
-            'Nonstop rhythmic energy and full arrangement throughout, original composition, instrumental only.')
-    spec=assets.Spec(kind='music',prompt=prompt,ai=False,seed=9612549+i*5371+variation*617,
+    opening = ('Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. '
+               if id.startswith('witch') else 'Cinematic electronic score. ')
+    prompt=(f'{bpm} BPM. '+opening+brief+
+            '. Original instrumental, emotionally charged recurring motif, deep punchy low end, '
+            'clear transients and wide stereo, continuous evolving arrangement, instrumental only.')
+    if variation >= 2:
+        prompt=(f'{bpm} BPM, powerful instrumental electronic action soundtrack, driving drum and bass. '
+                +brief+'. Constant rhythm, full drums and bass from first beat to last, catchy instrumental hook, '
+                'continuous full arrangement, crisp studio production, instrumental only.')
+    structure=''
+    if variation >= 3:
+        prompt=(f'{bpm} BPM, full throttle instrumental cinematic industrial rock, live double kick drums, '
+                'hard driving electronic metal, fast drum and bass. '+brief+
+                '. Huge melodic electric guitar and bowed strings over pounding breakbeats, '
+                'dramatic minor key climax, nonstop full arrangement, powerful instrumental only.')
+        structure=('[Main Theme - heavy riff and double kick drums][Response - synth lead and live drums]'
+                   '[Bridge - electric guitar solo][Climax - full drums and strings]')
+    spec=assets.Spec(kind='music',prompt=prompt,ai=False,seed=1793121+i*5371+variation*617,structure=structure,
         music_model='ace_step_15',music_seconds=render,music_planner=planner,
         music_variation=variation+1,bpm=bpm,keyscale=key,meter='4',loop_mode='off',music_master=True,sound='wav').model_dump()
     while True:

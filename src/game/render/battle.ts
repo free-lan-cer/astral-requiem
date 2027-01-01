@@ -170,12 +170,7 @@ export class BattleView {
     }
     if (p.invulnerable > 0) d('magic', x, y, 71, 71, t * 0.04, 0.72, true)
     this.art('player', x, y - 4, 54, p.vx * 0.14, p.invulnerable > 0 && t % 9 < 4 ? 0.52 : 1)
-    if (p.charge) {
-      const size = 44 + p.charge * 0.75
-      d('sigil', x, y - 14, size, size, t * 0.05, 0.82, true)
-      d('magic', x, y - 14, size * 1.23, size * 1.23, -t * 0.051, 1, true)
-      d('blue', x, y - 22, size, size, 0, 0.85, true)
-    }
+    if (p.mana >= 100) d('magic', x, y, 72, 72, t * 0.018, 0.42, true)
     if (p.focus) d('magic', x, y, 35, 35, -t * 0.036, 0.94, true)
   }
   private ribbon(path: Point[], color: number, width: number, alpha: number, warning = false) {
@@ -278,11 +273,26 @@ export class BattleView {
         if (sprite === 'gear') this.art('seal', x, y, size * 1.6, angle + t * 0.04, light)
         else if (sprite === 'wing' || sprite === 'petal' || sprite === 'prism' || sprite === 'flare')
           this.art(sprite, x, y, size * 1.65, angle + (sprite === 'wing' ? Math.PI / 2 : t * 0.035), light)
-        else if (sprite === 'star') d('star', x, y, size * 1.8, size * 1.8, angle + t * 0.03, light, true)
+        else if (sprite === 'star') d('star', x, y, size * 1.28, size * 1.28, angle + t * 0.03, light, true)
         else if (sprite === 'bubble') d('blue', x, y, size * 2.1, size * 2.1, 0, light * 0.63, true)
       }
       if (f.projectile && warning) {
-        for (const path of f.paths) this.ribbon(path, color, 1, 0.25, true)
+        for (const path of f.paths) {
+          this.ribbon(path, color, 1, f.id === 'eventHorizon' ? 0.72 : 0.25, true)
+          if (f.id !== 'eventHorizon') continue
+          // Animated chevrons give direction without drawing a second false rail.
+          for (let k = 20; k < path.length; k += 17) {
+            const pt = path[k]
+            const a = Math.atan2(pt.y - 260, pt.x - 240) + (f.side * Math.PI) / 2
+            const advance = 10 + (f.age % 32) * 0.65
+            const tip = { x: pt.x + advance * Math.cos(a), y: pt.y + advance * Math.sin(a) }
+            const tail = (sign: number) => ({
+              x: tip.x - 9 * Math.cos(a + sign * 0.6),
+              y: tip.y - 9 * Math.sin(a + sign * 0.6),
+            })
+            this.ribbon([tail(-1), tip, tail(1)], 4, 2, 1, true)
+          }
+        }
       }
       for (const [index, path] of (f.projectile ? [] : f.paths).entries()) {
         const tone = index % 2 ? f.color : color
@@ -318,7 +328,7 @@ export class BattleView {
               ? 'flare'
               : 'prism'
       if (warning) {
-        if (['zenith', 'spires', 'rewind', 'floodlight', 'stopHand', 'corona'].includes(l.id))
+        if (['zenith', 'rewind', 'floodlight', 'stopHand', 'corona'].includes(l.id))
           this.ribbon(trace(l, l.warning + l.active), l.color, 2, 0.34, true)
         this.ribbon(path, l.color, 2, 0.77 + 0.2 * Math.sin(t * 0.28), true)
       } else {

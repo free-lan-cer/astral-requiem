@@ -2,7 +2,50 @@ import type { Phase } from '../../data/stages'
 import type { PatternId } from '../../data/patterns'
 import type { Point } from '../core/pool'
 import type { Barrage } from './barrage'
-import { newFormation, formationState } from './formations'
+import { newFormation, formationState, finalePart } from './formations'
+
+export const finaleCycle = 400
+export const finaleNames = ['회전 성광', '부서진 고리', '별의 수렴']
+
+// Three linked, twenty-second movements. Short rests let the next warning
+// read cleanly. No emitter acquires a new target after a shot has left.
+function survival(barrage: Barrage, time: number, boss: Point, player: Point) {
+  const cycle = Math.floor(time / finaleCycle)
+  const beat = time % finaleCycle
+  const part = finalePart(cycle)
+  const formation = newFormation('lastLight', 'hard', beat, cycle, barrage.specs.lastLight.color)
+  if (formation) barrage.formation = formation
+  const f = barrage.formation
+  if (!f || f.cycle !== cycle) return
+  const tick = f.age - f.warning
+  if (part === 1) {
+    // Each incoming ring has a group of falling stars aimed at its solid side.
+    for (let i = 0; i < 3; i++) {
+      if (tick !== i * 58 - 24) continue
+      const side = f.side * (i === 1 ? -1 : 1)
+      barrage.cues.push({ x: 240, y: 126, age: 0, color: 2 })
+      for (let j = -12; j <= 12; j++) {
+        const a = j * 0.105
+        if (Math.abs(a - side * 0.235) < 0.23) continue
+        barrage.add(240, 126, Math.PI / 2 + a, 151, 2, 'orb')
+      }
+    }
+    return
+  }
+  if (tick >= -46 && tick < 174 && (tick + 46) % (part === 2 ? 55 : 69) === 0) {
+    const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
+    barrage.cues.push({ ...boss, age: 0, color: 1 })
+    for (const offset of [-0.21, 0, 0.21]) barrage.add(boss.x, boss.y, angle + offset, 148, 1, 'pearl')
+  }
+  if (tick === -32 || tick === 62 || (part === 2 && tick === 128)) {
+    const teeth = part === 2 ? 32 : 24
+    for (let j = 0; j < teeth; j++) {
+      if ((j + cycle) % 4 === 0) continue
+      const a = ((j + (tick > 0 ? 0.5 : 0)) * Math.PI * 2) / teeth
+      barrage.add(240, 150, a, 132, 3, 'needle')
+    }
+  }
+}
 
 // Each spell has a distinct rhythm. The second movement answers the first.
 // The last entry is the counterattack used only on hard.
@@ -71,6 +114,7 @@ export function cast(
 ) {
   const [duration, first, answer, counter] = scores[spell.motif]
   const hard = barrage.level === 'hard'
+  if (hard && spell.motif === 'lastLight') return survival(barrage, time, boss, player)
   const length = hard ? duration - 24 : duration
   const cycle = Math.floor(time / length)
   const beat = time % length
@@ -86,10 +130,10 @@ export function cast(
   // Fire before the formation's early return, including when its beams are live.
   if (id === 'lastLight' && display && formationState(display) === 'active') {
     const tick = display.age - display.warning
-    if (tick % (hard ? 64 : barrage.level === 'easy' ? 150 : 96) === 0) {
+    if (tick % (barrage.level === 'easy' ? 135 : 84) === 0) {
       const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
       barrage.cues.push({ ...origin, age: 0, color: 1 })
-      for (const offset of hard ? [-0.20, 0, 0.20] : [0])
+      for (const offset of barrage.level === 'normal' ? [-0.23, 0, 0.23] : [0])
         barrage.add(boss.x, boss.y, angle + offset, 147, 1, 'pearl')
     }
   }
@@ -147,6 +191,7 @@ export function cast(
     barrage.emit(key, clock, from, player, summon)
   }
   if (beat < first) {
+    if (id === 'eventHorizon' && beat > 0) return
     emit(id, beat)
     // A second pulse comes from the reflected position on hard.
     if (hard && beat === Math.floor(first / 2) && !display) {

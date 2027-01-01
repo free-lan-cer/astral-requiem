@@ -228,7 +228,7 @@ try {
   if (mode === 'dev')
     assert.ok(
       await page.evaluate(
-        () => window.world.player.x < 240 && window.world.player.y < 530 && window.world.player.mana < 25,
+        () => window.world.player.x < 240 && window.world.player.y < 530 && window.world.player.mana > 0,
       ),
     )
   await page.keyboard.up('Shift')
@@ -317,7 +317,8 @@ try {
       for (let phase = 0; phase < (stage === 7 ? 5 : 4); phase++) {
         await page.evaluate(() => {
           const w = window.world
-          w.timer = 190
+          if (w.survival) w.state = 'boss'
+          w.timer = w.survival ? w.spell.seconds * 60 - 1 : 190
           w.boss.hp = 0
         })
         await page.waitForFunction(p => window.world.phase > p || window.world.state === 'collapse', phase)
@@ -395,6 +396,7 @@ try {
   if (mode === 'dev')
     await page.waitForFunction(() => window.world.start.level === 'hard' && window.world.start.stage === 7)
   await page.waitForTimeout(4300)
+  await text('생존 1/3 · 회전 성광').waitFor()
   await shot('finale')
   await page.getByRole('button', { name: '일시정지', exact: true }).click()
   const bossPause = await verifyPaused('witch8')

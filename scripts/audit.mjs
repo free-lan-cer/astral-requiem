@@ -25,6 +25,9 @@ for (const row of catalog) {
       assert.ok(metrics.crossfadeMs > 0 && loop, id)
     } else {
       const key = id.slice(4)
+      if (key.startsWith('witch')) {
+        assert.ok(metrics.introRms >= metrics.rms * 0.9, 'Quiet opening ' + key)
+      }
       const ticks = score[key]
       assert.ok(Number.isInteger(ticks) && ticks > 0, id)
       assert.equal(loop, false, id)

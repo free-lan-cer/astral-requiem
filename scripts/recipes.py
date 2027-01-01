@@ -58,28 +58,24 @@ journey.register(image,white)
 import spells
 spells.register(image,white)
 tracks=[
- ('title',156,'F# minor','Rousing dramatic symphonic rock overture, expressive grand piano and soaring solo violin over a powerful string orchestra, energetic drums, chimes and heroic brass, passionate main theme'),
- ('road1',172,'A minor','Racing piano runs over a sparkling synth bass and rock drums. Bright violin harmonies and heroic trumpet take the theme over a nocturnal city. Exciting soaring flight'),
- ('witch1',180,'D minor','Baroque harpsichord against high staccato strings, vicious symphonic metal drums, a haunting dancing violin hook over low organ chords, dangerous and agile'),
- ('road2',174,'E minor','Glassy celesta and crystal bells, soaring flute melody, intricate synth arpeggios, liquid drum and bass, underwater mirror palace, magical and elegant'),
- ('witch2',182,'B minor','Icy neoclassical trance, twin dueling synth leads alternating rapidly over electric violin ostinato, punchy four on the floor kick and dark pulsing sub bass'),
- ('road3',176,'G minor','Brisk mechanical clockwork theme with ticking rim clicks, plucked strings and syncopated piano, expressive clarinet and a driving breakbeat, steampunk orchestra'),
- ('witch3',184,'C# minor','Progressive symphonic rock with an intricate electric guitar riff, cathedral organ, tight syncopated drums, epic strings and bell strikes, duel against time'),
- ('road4',178,'C minor','Twisted carnival dance with staccato accordion, harpsichord and pizzicato strings, rattling snare rolls, ominous theater, fast dynamic changes'),
- ('witch4',186,'F minor','Dramatic theatrical gothic metal, virtuoso solo violin, haunting music box interlude, relentless double kick and orchestral stabs, manic marionette ballet'),
- ('road5',180,'D major','Celestial uplifting melodic trance with bright layered piano chords, pump bass, glittering harp runs and an emotional high violin crescendo, soaring through clouds'),
- ('witch5',188,'F# minor','Melodic power metal with angelic sweeping orchestral backing, piercing trumpet theme, double bass drums, blazing electric guitar solo and crashing cymbals, falling stars'),
- ('road6',182,'C minor','Oceanic progressive drum and bass, sweeping string section and bright electric piano cascading like surf, liquid bass, sharp syncopated snare'),
- ('witch6',190,'G minor','Tempestuous virtuoso cello and electric guitar in dramatic dialogue, rushing arpeggios and breakneck melodic metal drums, tidal waves of brass'),
- ('road7',186,'E minor','Fast Japanese festival rock, racing plucked strings answered by bright trumpets, thundering taiko drums and electric bass in a sea of flames'),
- ('witch7',194,'B minor','Fiery symphonic speed metal, scorching lead guitar, grand piano runs and a heart rending violin anthem, double kick thunder and a blazing brass climax'),
- ('road8',190,'G# minor','Apocalyptic electronic orchestral march, dark brass, rolling taiko rhythms, furious bass synth, arcing emotional piano melody, gathering storm'),
- ('witch8',198,'D minor','Apocalyptic gothic symphonic metal finale, towering pipe organ theme, ominous orchestral swells, rapid piano runs, escalating percussion, heroic solo trumpet counter melody, explosive climax'),
- ('ending',144,'A major','Triumphant bittersweet symphonic rock ending, sweeping strings and ringing electric guitar over grand piano runs, live rock drums and an emotional victorious key change at sunrise')]
-for i,(key,bpm,scale,brief) in enumerate(tracks):
-    if key not in ('title','ending'):continue  # Combat cues use battle_music.py.
-    prompt='Original instrumental Japanese fantasy video game soundtrack. '+brief+'. Clean studio sound, expressive melodic development, seamless loop, instrumental only, no vocals.'
-    jobs['bgm/'+key]=dict(type='bgm',spec=dict(kind='music',prompt=prompt,ai=False,seed=570415+i*659,music_model='ace_step_15',music_seconds=round(240*44/bpm,2),music_planner=False,bpm=bpm,keyscale=scale,meter='4',loop_mode='on',music_master=True,sound='ogg'))
+ ('title',124,'F# minor','Cinematic analogue electronica, wide granular string pads, a low bowed cello theme answered by a distant bell over a warm pulsing kick, bittersweet anticipation'),
+ ('road1',162,'A minor','Nocturnal breakbeat, muted electric guitar chops and sequenced analogue bass under a fragile bowed cello melody, shimmering city lights'),
+ ('witch1',172,'D minor','Dark electro breakbeat, crushing kick and snarling bass riff, syncopated string stabs, an obsessive three note bell figure dissolves into a bold cello hook'),
+ ('road2',166,'E minor','Liquid two step, glacial glass mallets with stereo echoes, rippling sub bass, short haunting phrases from a breathy reed synth'),
+ ('witch2',174,'B minor','Neurofunk, razor sharp snare and mirrored distorted bass calls, crystalline struck glass hook answering in alternating channels'),
+ ('road3',164,'G minor','Mechanical electro, ticking found percussion and prepared strings, angular bass ostinato shifting against tight broken beats'),
+ ('witch3',170,'C# minor','Industrial techno, huge gated kick, clattering metal and syncopated modular bass sequence, tense stop time accents and a low bowed ostinato'),
+ ('road4',156,'C minor','Theatrical trip hop in double time, detuned toy keys and plucked viola on a lurching broken drum groove, eerie and elegant'),
+ ('witch4',168,'F minor','Dark cabaret meets distorted breakbeats, biting bass clarinet and clipped string chords over a giant slamming drum kit, dramatic puppet dance'),
+ ('road5',170,'D major','Atmospheric jungle, radiant expansive granular synth chords over quick rolling drums, soaring slide guitar melody, hope and altitude'),
+ ('witch5',178,'F# minor','Cinematic drum and bass, massive reese bass and drums, two interlocking electric guitar riffs separating into a luminous anthem'),
+ ('road6',166,'C minor','Deep aquatic dub breaks, rolling low end, echoing kalimba and mournful bowed bass weaving through skittering percussion'),
+ ('witch6',174,'G minor','Heavy jungle, crashing toms and turbulent filtered bass swells, rhythmic reversed cymbals and a piercing electric cello lament'),
+ ('road7',172,'E minor','Driving desert electronica, hand drums under churning synth bass and gritty electric oud riffs, glowing ember textures'),
+ ('witch7',180,'B minor','Fierce industrial metal, down tuned baritone guitar riff against pounding double kicks, burning distorted synth bends and a defiant string refrain'),
+ ('road8',176,'G# minor','Dystopian cinematic bass music, marching low drums and tense overdriven string pulses, distant glass bells tolling against a relentless breakbeat'),
+ ('witch8',182,'D minor','Cataclysmic hybrid industrial drum and bass, crushing first beat, huge half time bass hits under rapid live breakbeats, growling baritone guitar and an anguished cello anthem, rising final movement'),
+ ('ending',118,'A major','Warm post-rock and analogue electronica, long lyrical cello lines, luminous reversed guitar chords over a soft heartbeat groove, bittersweet sunrise')]
 
 for i,(key,kind,duration,brief) in enumerate([
     ('shots','attack',.25,'a single gentle soft short high sci fi laser zap pew, crisp quick attack'),

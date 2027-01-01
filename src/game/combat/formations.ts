@@ -18,7 +18,7 @@ const timings = {
   drowned: [29, 86, 176],
   fireWing: [22, 80, 130],
   goldRing: [20, 90, 160],
-  eventHorizon: [12, 86, 204],
+  eventHorizon: [12, 100, 210],
   lastLight: [24, 94, 238],
 } as const
 type FormationId = keyof typeof timings
@@ -47,6 +47,7 @@ export type Formation = {
   projectile?: string
   shots: FormationShot[]
 }
+export const finalePart = (cycle: number) => Math.min(2, Math.floor(cycle / 3))
 
 const polar = (x: number, y: number, r: number, a: number) => ({
   x: x + r * Math.cos(a),
@@ -56,6 +57,13 @@ const sample = (n: number, point: (u: number) => Point) =>
   Array.from({ length: n + 1 }, (_, i) => point(i / n))
 const arc = (x: number, y: number, r: number, start: number, sweep: number) =>
   sample(Math.ceil((Math.abs(sweep) * r) / 14), u => polar(x, y, r, start + u * sweep))
+
+// A short hold and a gradual acceleration keep the preview and the first
+// damaging frames identical, including the reverse pass.
+function orbitalProgress(f: Formation, age: number) {
+  const t = Math.max(0, age - f.warning - 12)
+  return Math.min(1, (t < 32 ? (t * t) / 64 : t - 16) / (f.active - 28))
+}
 
 export function formationPaths(f: Formation, age = f.age): Point[][] {
   const u = clamp((age - f.warning) / f.active, 0, 1)
@@ -260,20 +268,38 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     }
     case 'eventHorizon': {
       const arms = hard ? 7 : easy ? 5 : 6
+      const turn = side * (orbitalProgress(f, age) - 0.5) * 1.08
       for (let i = 0; i < arms; i++)
-        paths.push(
-          sample(72, t => polar(240, 260, 62 + 408 * t, (TAU * i) / arms + phase * 1.3 + 1.56 * t)),
-        )
+        paths.push(sample(72, t => polar(240, 260, 62 + 408 * t, (TAU * i) / arms + turn + 1.38 * t)))
       break
     }
     case 'lastLight': {
-      // The outer tips turn into the next gap. The center stays open.
-      const arms = easy ? 6 : hard ? 12 : 9
+      const part = hard ? finalePart(f.cycle) : 0
+      if (part === 1) {
+        // Three expanding shells. The opening stays on the same bearing
+        // for the whole flight of a shell. Adjacent bearings alternate.
+        for (let i = 0; i < 3; i++) {
+          const radius = 55 + 817 * u - 170 * i
+          if (radius <= 0) continue
+          const bearing = Math.PI / 2 + side * (i === 1 ? -0.235 : 0.235)
+          const gap = 0.39 + 0.08 * Math.cos(Math.PI * u)
+          paths.push(arc(240, 126, radius, bearing + gap / 2, TAU - gap))
+        }
+        break
+      }
+      const arms = easy ? 6 : hard ? (part === 2 ? 14 : 12) : 9
       for (let i = 0; i < arms; i++) {
         const angle = (TAU * i) / arms + phase * (hard ? 1.14 : 0.9) + f.cycle * 0.37
-        paths.push(
-          sample(48, t => polar(240, 231, 80 + 405 * t, angle + side * 0.34 * Math.sin(t * Math.PI))),
-        )
+        const spoke = (t: number) =>
+          polar(240, 231, 80 + 405 * t, angle + side * 0.34 * Math.sin(t * Math.PI))
+        if (part === 2) {
+          // A contracting annulus lets the player cross into the next sector.
+          const gate = 0.75 - 0.43 * u
+          paths.push(
+            sample(28, t => spoke((gate - 0.085) * t)),
+            sample(28, t => spoke(gate + 0.085 + (1 - gate - 0.085) * t)),
+          )
+        } else paths.push(sample(48, spoke))
       }
       break
     }
@@ -290,7 +316,7 @@ export function newFormation(id: PatternId, level: Level, beat: number, cycle: n
     id: key,
     age: 0,
     warning: warning + (level === 'easy' ? 22 : 0),
-    active: active + (level === 'easy' ? 26 : 0),
+    active: id === 'lastLight' && level === 'hard' ? 278 : active + (level === 'easy' ? 26 : 0),
     cycle,
     side: cycle % 2 === 0 ? 1 : -1,
     level,
@@ -381,7 +407,7 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
       f.id === 'irisOpen'
         ? progress * 5
         : f.id === 'eventHorizon'
-          ? progress * 14
+          ? orbitalProgress(f, age) * 10
           : f.id === 'fireWing'
             ? progress * 16
             : 0
@@ -414,6 +440,8 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
 // Show where a descending or returning shape will be at mid-sweep.
 // A full turn has identical start and end positions.
 export function previewPaths(f: Formation) {
+  if (f.id === 'lastLight' && f.level === 'hard' && finalePart(f.cycle) === 1)
+    return formationPaths(f, f.warning + f.active * 0.63)
   const midway = ['escapement', 'rewind', 'goldRing', 'solo', 'current'].includes(f.id)
   return formationPaths(f, f.warning + f.active * (midway ? 0.5 : 1))
 }

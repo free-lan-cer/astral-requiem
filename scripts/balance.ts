@@ -7,7 +7,7 @@ import { stages } from '../src/data/stages'
 import { Barrage } from '../src/game/combat/barrage'
 import { Random, clamp } from '../src/game/core/pool'
 import { laserState, pathDistance, trace } from '../src/game/combat/light'
-import { formationPaths, formationShots, formationState } from '../src/game/combat/formations'
+import { formationPaths, formationShots, formationState, finalePart } from '../src/game/combat/formations'
 import { HIT } from '../src/game/systems/collision'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -58,6 +58,20 @@ function pilot(w: World) {
   )
   const f = w.barrage.formation
   if (f) {
+    if (w.survival && f.id === 'lastLight') {
+      target = 240
+      altitude = 458
+      if (finalePart(f.cycle) === 1) {
+        // Aim at the next break in a shell before it reaches our altitude.
+        const radius = Math.hypot(p.x - 240, p.y - 126)
+        const shell = f.paths.find(path => Math.hypot(path[0].x - 240, path[0].y - 126) < radius + 12)
+        if (shell) {
+          const a = shell[0],
+            b = shell[shell.length - 1]
+          target = 240 + ((a.x + b.x - 480) * (p.y - 126)) / (a.y + b.y - 252)
+        }
+      }
+    }
     if (f.id === 'irisOpen' && f.age < f.warning + f.active) {
       const progress = clamp((f.age + 12 - f.warning) / f.active, 0, 1)
       target = 240 + f.side * 86 * (progress - 0.5)

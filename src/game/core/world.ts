@@ -62,6 +62,7 @@ export class World {
   bonus = 0
   paused = false
   lastSpecial = false
+  lastCharge = false
   shake = 0
   flash = 0
   insufficient = 0
@@ -109,9 +110,13 @@ export class World {
   get finalStage() {
     return this.start.stage === stages.length - 1
   }
+  get survival() {
+    return this.start.level === 'hard' && this.spell.motif === 'lastLight'
+  }
   get exposed() {
     return (
       this.finalStage &&
+      !this.survival &&
       this.phase === this.scene.phases.length - 1 &&
       this.state === 'boss' &&
       this.timer % 540 >= 355
@@ -160,10 +165,11 @@ export class World {
     }
   }
   private finishPhase() {
-    if (this.boss.hp <= 0) {
+    if (!this.survival && this.boss.hp <= 0) {
       this.score += 10000
       this.defeated++
     }
+    if (this.survival) this.score += 10000
     this.score +=
       25000 + this.phase * 5000 + Math.max(0, this.spell.seconds - Math.ceil(this.timer / 60)) * 250
     this.player.gain(12)
@@ -221,31 +227,20 @@ export class World {
       this.fx(p, 'cast', 4)
     }
     this.lastSpecial = input.special
-    if (input.charge && !p.beam) {
-      if (!p.charge) this.sound('charge')
-      p.charge = Math.min(42, p.charge + 1)
-    } else if (p.charge) {
-      let aim = 0
-      if (p.focus) {
-        const target =
-          this.state === 'boss'
-            ? this.boss
-            : this.enemies
-                .filter(e => e.x > 0 && e.x < 480 && e.y < p.y - 40)
-                .sort((a, b) => dist2(a, p) - dist2(b, p))[0]
-        if (target && target.y < p.y - 40)
-          aim = Math.max(-0.52, Math.min(0.52, (target.x - p.x) / (p.y - 13 - target.y)))
-      }
-      if (p.fire(false, aim)) {
-        this.shake = 10
+    if (input.charge && !this.lastCharge) {
+      if (p.mana >= 100) {
+        p.mana = 0
+        for (const side of [-2, -1, 0, 1, 2]) {
+          Object.assign(this.shots.get(), {
+            x: p.x + side * 10, y: p.y - 12, dx: side * 0.8, dy: -14,
+            damage: 150, guide: p.focus,
+          })
+        }
         this.sound('fire')
-        this.sound('bloom')
-        this.fx(p, 'cast', 2)
-      } else {
-        this.insufficient = 55
-        p.charge = 0
-      }
+        this.fx(p, 'cast', 1)
+      } else this.insufficient = 55
     }
+    this.lastCharge = input.charge
     if (input.shoot && p.cool === 0) {
       this.sound('shots')
       p.cool = 5
@@ -291,7 +286,7 @@ export class World {
       if (beam.special) return dist2(p, at) <= (p.blastRadius + r) ** 2
       return paths.some(path => pathDistance(at, path) <= r + beam.width * 0.2)
     }
-    if (inBeam(b, bossRadius) && bossOn && beam) {
+    if (inBeam(b, bossRadius) && bossOn && beam && !this.survival) {
       b.hp -= beam.damage * (this.exposed ? 2 : 1)
       b.hit = 4
       if (this.time % 3 === 0) this.fx(b, 'spark')
@@ -327,8 +322,10 @@ export class World {
           }
         }
       if (!used && bossOn && dist2(s, b) <= (bossRadius + 5) ** 2) {
-        b.hp -= s.damage
-        b.hit = 3
+        if (!this.survival) {
+          b.hp -= s.damage
+          b.hit = 3
+        }
         used = true
       }
       if (used) {
@@ -461,7 +458,10 @@ export class World {
       for (const bullet of this.barrage.pool.live) bullet.life = Math.min(bullet.life, bullet.age + 30)
     }
     this.damage()
-    if (this.state === 'boss' && (this.boss.hp <= 0 || this.timer >= this.spell.seconds * 60))
+    if (
+      this.state === 'boss' &&
+      ((!this.survival && this.boss.hp <= 0) || this.timer >= this.spell.seconds * 60)
+    )
       this.finishPhase()
     this.hazardChecks()
   }
