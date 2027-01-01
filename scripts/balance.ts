@@ -6,7 +6,8 @@ import { levels } from '../src/data/patterns'
 import { stages } from '../src/data/stages'
 import { Barrage } from '../src/game/combat/barrage'
 import { Random, clamp } from '../src/game/core/pool'
-import { rayDistance } from '../src/game/systems/collision'
+import { pathDistance, trace } from '../src/game/combat/light'
+import { formationPaths, formationShots } from '../src/game/combat/formations'
 import assert from 'node:assert/strict'
 
 const dirs = [
@@ -47,6 +48,21 @@ function pilot(w: World) {
     }
     return forecast.pool.live.map(({ x, y, r }) => ({ x, y, r }))
   })
+  const paths = samples.map(t =>
+    w.barrage.lasers
+      .filter(l => l.age + t >= l.warning - 4 && l.age + t < l.warning + l.active)
+      .map(l => trace(l, l.age + t)),
+  )
+  const f = w.barrage.formation
+  if (f) {
+    for (const [i, t] of samples.entries()) {
+      if (f.age + t >= f.warning - 4 && f.age + t < f.warning + f.active) {
+        const geometry = formationPaths(f, f.age + t)
+        if (f.projectile) threats[i].push(...formationShots(f, geometry, f.age + t))
+        else paths[i].push(...geometry)
+      }
+    }
+  }
   let best = 1e8
   const charge = p.mana >= 45 && !p.beam && (p.charge < 42 || Math.abs(p.x - target) > 30)
   for (const focus of [true, false])
@@ -68,10 +84,7 @@ function pilot(w: World) {
           room = Math.min(room, Math.sqrt(dx * dx + dy * dy) - b.r)
         }
         if (w.state === 'boss') room = Math.min(room, Math.hypot(w.boss.x - px, w.boss.y - py) - 30)
-        for (const l of w.barrage.lasers) {
-          if (l.age + t >= l.warning - 4 && l.age + t < l.warning + l.active)
-            room = Math.min(room, rayDistance({ x: px, y: py }, l, l.angle) - 6)
-        }
+        for (const path of paths[i]) room = Math.min(room, pathDistance({ x: px, y: py }, path) - 6)
         risk +=
           ((room < 5 ? 500 : room < 10 ? (10 - room) * 4 : Math.max(0, (22 - room) * 0.22)) * (24 - t)) / 20
         if (risk > best) break
@@ -121,7 +134,7 @@ for (const level of levels) {
     let cmd = controls(),
       peak = 0,
       life = w.player.lives
-    const hits = [0, 0, 0, 0, 0]
+    const hits = Array(w.scene.phases.length + 1).fill(0)
     while (!w.finished && w.time < 60000) {
       if (w.time % (level === 'hard' ? 3 : 5) === 0) cmd = pilot(w)
       w.step(cmd)
@@ -136,7 +149,7 @@ for (const level of levels) {
       stage + 1,
       Math.round(w.time / 60) + 's',
       w.defeated + '/' + w.scene.phases.length + ' phases by damage',
-      w.grazes + ' graze',
+      Math.round(w.player.power) + ' power',
       peak + ' peak',
       hits.join('/'),
       'hits',

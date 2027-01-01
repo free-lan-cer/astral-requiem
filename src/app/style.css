@@ -1075,8 +1075,9 @@ h2 {
 .bomb .star {
   width: 1.12em;
 }
-.glint {
-  color: #71f4ff;
+.resources b.power {
+  font-size: 1.04em;
+  white-space: nowrap;
 }
 .hotkeys {
   display: grid;

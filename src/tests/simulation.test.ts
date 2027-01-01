@@ -1,14 +1,16 @@
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { collide, graze, rayDistance } from '../game/systems/collision'
+import { collide } from '../game/systems/collision'
+import { trace, pathDistance } from '../game/combat/light'
+import { formationState, formationPaths } from '../game/combat/formations'
 import { controls, Keys } from '../game/core/input'
 import { Clock } from '../game/core/loop'
 import { Random } from '../game/core/pool'
 import { Player } from '../game/entities/player'
 import { Barrage, laserState } from '../game/combat/barrage'
 import { World } from '../game/core/world'
-import { stages, totalPhases, validateStages } from '../data/stages'
+import { stages, totalPhases, validateStages, spellIcon } from '../data/stages'
 import {
   patterns,
   tuning,
@@ -24,25 +26,124 @@ import { restore, initial } from '../app/save'
 
 const start = { stage: 0, level: 'normal', practice: false } as const
 const empty = controls()
-test('3 px hitbox and one graze per pooled bullet', () => {
-  const p = { x: 0, y: 0 },
-    b = { x: 7, y: 0, grazed: false }
-  assert.equal(collide(p, b, 4), true)
-  assert.equal(graze(p, b, 4), false)
-  b.x = 21
-  assert.equal(graze(p, b, 4), false)
-  b.x = 20
-  assert.equal(graze(p, b, 4), true)
-  assert.equal(graze(p, b, 4), false)
-  const world = new World(start)
-  for (let i = 0; i < 2; i++) {
-    world.barrage.add(252, 539, 0, 0, 0)
-    world.step(empty)
-    world.step(empty)
-    world.barrage.clear()
+test('Near misses do not award points or power', () => {
+  const w = new World(start)
+  w.barrage.add(252, 539, 0, 0, 0)
+  w.step(empty)
+  assert.equal(w.player.lives, 3)
+  assert.equal(w.player.power, 0)
+  assert.equal(w.score, 0)
+  assert.equal(collide({ x: 0, y: 0 }, { x: 7, y: 0 }, 4), true)
+})
+test('Practice starts at MAX and Shift launches homing shots from both panels', () => {
+  const w = new World({ ...start, practice: true })
+  assert.equal(w.player.power, 100)
+  w.step({ ...empty, shoot: true, focus: true })
+  const guided = w.shots.live.filter(s => s.guide)
+  assert.ok(guided.some(s => s.x < w.player.x) && guided.some(s => s.x > w.player.x))
+  assert.equal(w.shots.live.filter(s => !s.guide).length, 1)
+  const normal = new World(start)
+  normal.step({ ...empty, shoot: true })
+  assert.equal(normal.shots.live.length, 1)
+  assert.equal(normal.shots.live[0].guide, false)
+})
+test('Road attacks leave a break before each new formation', () => {
+  for (const level of levels)
+    for (const stage of stages.keys()) {
+      const w = new World({ ...start, stage, level })
+      w.player.invulnerable = 10000
+      while (w.time < w.roadLength) {
+        w.step(empty)
+        if (w.time % 720 >= 600) assert.equal(w.barrage.pool.live.length, 0)
+      }
+    }
+})
+test('All 33 spells produce a distinct hard encounter and have an icon', () => {
+  const icons = new Set<string>()
+  for (const [stage, scene] of stages.entries()) {
+    for (const phase of scene.phases.keys()) {
+      icons.add(spellIcon(stage, phase))
+      const counts = ['normal', 'hard'].map(level => {
+        const w = new World({ ...start, level: level as 'normal' | 'hard', stage, phase, practice: true })
+        w.player.invulnerable = 10000
+        let shots = 0
+        const add = w.barrage.add.bind(w.barrage)
+        w.barrage.add = (...args) => {
+          shots++
+          add(...args)
+        }
+        while (!w.finished) w.step(empty)
+        return shots
+      })
+      assert.ok(counts[1] > counts[0], scene.phases[phase].name)
+    }
   }
-  assert.equal(world.grazes, 2)
-  assert.ok(world.player.mana > 35)
+  assert.equal(icons.size, 33)
+})
+test('Each boss has a moving projectile pattern and a beam pattern with clean phase resets', () => {
+  for (const [stage, scene] of stages.entries()) {
+    let count = 0
+    let projectiles = 0
+    for (const phase of scene.phases.keys()) {
+      const w = new World({ ...start, stage, phase, practice: true })
+      w.player.invulnerable = 10000
+      while (!w.barrage.formation && w.time < 320) w.step(empty)
+      const f = w.barrage.formation
+      if (!f) continue
+      count++
+      assert.equal(formationState(f), 'warning')
+      const initial = f.paths
+      assert.deepEqual(initial, formationPaths(f, f.warning))
+      while (f.age < f.warning + Math.floor(f.active / 2)) w.step(empty)
+      assert.equal(formationState(f), 'active')
+      if (f.projectile) {
+        projectiles++
+        assert.ok(f.shots.length > 0)
+      } else assert.equal(f.shots.length, 0)
+      assert.notDeepEqual(initial, f.paths)
+      assert.ok(
+        f.paths.every(
+          path => path.length > 1 && path.every(p => Number.isFinite(p.x) && Number.isFinite(p.y)),
+        ),
+      )
+      w.begin(0)
+      assert.equal(w.barrage.formation, undefined)
+    }
+    assert.equal(count, 2, scene.name)
+    assert.equal(projectiles, 1, scene.name)
+  }
+})
+test('A gap between star projectiles is safe even on the outline of the shape', () => {
+  const w = new World({ ...start, stage: 4, phase: 2, practice: true })
+  w.player.invulnerable = 10000
+  while (!w.barrage.formation && w.time < 320) w.step(empty)
+  const f = w.barrage.formation!
+  while (f.age < f.warning - 1) w.step(empty)
+  w.barrage.pool.clear()
+  w.player.invulnerable = 0
+  const [a, b] = f.paths[0]
+  Object.assign(w.player, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+  w.step(empty)
+  assert.equal(w.player.lives, 3)
+  Object.assign(w.player, f.shots[0])
+  w.step(empty)
+  assert.equal(w.player.lives, 2)
+})
+test('A moving mirror beam only hits during emission and X cancels the formation', () => {
+  const w = new World({ ...start, stage: 1, phase: 2, practice: true })
+  w.player.invulnerable = 10000
+  while (!w.barrage.formation && w.time < 320) w.step(empty)
+  const f = w.barrage.formation!
+  while (f.age < f.warning - 2) w.step(empty)
+  w.barrage.pool.clear()
+  w.player.invulnerable = 0
+  Object.assign(w.player, f.paths[1][31])
+  w.step(empty)
+  assert.equal(w.player.lives, 3)
+  w.step(empty)
+  assert.equal(w.player.lives, 2)
+  w.step({ ...empty, special: true })
+  assert.equal(w.barrage.formation, undefined)
 })
 test('movement normalized and focus slows movement', () => {
   const p = new Player(3)
@@ -86,7 +187,7 @@ test('0 to MAX increases basic shot damage at every tier', () => {
   }
 })
 test('All enemy types in all difficulties stay in their lanes until they exit', () => {
-  assert.equal(new Set(stages.flatMap(s => s.phases.map(p => p.motif))).size, 25)
+  assert.equal(new Set(stages.flatMap(s => s.phases.map(p => p.motif))).size, 33)
   for (const [i, scene] of stages.entries()) {
     let previous = 0
     for (const level of levels) {
@@ -193,15 +294,44 @@ test('reject unsupported pattern, missing asset, invalid numeric values and exce
   assert.throws(() => validateStages([{ ...stages[0], waves: ['bad' as 'tick'] }]))
   assert.deepEqual(new Set(Object.values(patterns).map(p => p.mode)), new Set(modes))
 })
-test('laser telegraph is not live, fires along the fixed ray, then fades', () => {
+test('A quick upward tap survives until the first tick and does not stick', () => {
+  const keys = new Keys()
+  const p = new Player(3)
+  const press = (type: string, code: string, key = code) =>
+    keys.handle({ type, code, key, preventDefault() {} } as KeyboardEvent)
+  press('keydown', 'ArrowUp')
+  press('keyup', 'ArrowUp')
+  const before = p.y
+  p.move(keys.input)
+  keys.consumed()
+  assert.ok(p.y < before)
+  const after = p.y
+  p.move(keys.input)
+  assert.equal(p.y, after)
+  press('keydown', 'KeyW')
+  press('keydown', 'Numpad8', 'ArrowUp')
+  keys.consumed()
+  press('keyup', 'Numpad8', 'ArrowUp')
+  assert.ok(keys.input.up)
+  press('keyup', 'KeyW')
+  assert.ok(!keys.input.up)
+  press('keydown', '', 'ArrowUp')
+  keys.clear()
+  assert.ok(!keys.input.up)
+})
+test('A curved telegraph is harmless until its core lights up, then fades', () => {
   const w = new World(start)
   const { player: p, barrage: b } = w
   p.invulnerable = 0
   b.emit('prism', 0, { x: 240, y: 100 }, p, () => {})
   const ray = b.lasers[0]
   assert.equal(laserState(ray), 'warning')
-  assert.equal(rayDistance({ x: 10, y: 10 }, { x: 10, y: 5 }, Math.PI / 2) < 0.001, true)
   ray.angle = Math.PI / 2
+  const path = trace(ray)
+  const point = path[14]
+  assert.ok(pathDistance({ x: ray.x, y: point.y }, path) > 25)
+  assert.ok(pathDistance(point, path) < 0.001)
+  Object.assign(p, point)
   for (let i = 1; i < ray.warning; i++) w.step(empty)
   assert.equal(p.lives, 3)
   w.step(empty)
@@ -209,7 +339,37 @@ test('laser telegraph is not live, fires along the fixed ray, then fades', () =>
   assert.equal(laserState(ray), 'active')
   for (let i = 0; i < ray.active; i++) w.step(empty)
   assert.equal(laserState(ray), 'fading')
-  assert.ok(rayDistance({ x: 10, y: 5 }, { x: 10, y: 100 }, Math.PI / 2) > 90)
+  assert.ok(pathDistance({ x: 240, y: 5 }, path) > 90)
+})
+test('Moving arcs preview their starting and ending positions and leave an opening', () => {
+  const b = new Barrage('normal', new Random(23))
+  b.emit('corona', 0, { x: 240, y: 140 }, { x: 240, y: 539 }, () => {})
+  const ring = b.lasers[0]
+  const initial = trace(ring)
+  assert.deepEqual(initial, trace(ring, ring.warning))
+  assert.ok(pathDistance({ x: 240, y: ring.y + 212 }, initial) > 90)
+  assert.ok(pathDistance({ x: 240, y: ring.y - 212 }, initial) < 1)
+  assert.notDeepEqual(initial, trace(ring, ring.warning + ring.active))
+  b.clear()
+  b.emit('glass', 0, { x: 240, y: 140 }, { x: 240, y: 539 }, () => {})
+  assert.ok(b.lasers.every(ray => trace(ray).every(p => p.x >= 0 && p.x <= 480)))
+})
+test('Shift aims both strands at the boss and X replaces them with a growing burst', () => {
+  const w = new World({ ...start, practice: true, phase: 0 })
+  for (let i = 0; i < 175; i++) w.step(empty)
+  w.player.x = 125
+  w.step({ ...empty, charge: true, focus: true })
+  w.step({ ...empty, focus: true })
+  const p = w.player
+  assert.ok(p.beam!.aim > 0)
+  assert.equal(p.beamPaths.length, 2)
+  assert.notDeepEqual(p.beamPaths[0], p.beamPaths[1])
+  assert.ok(p.beamPaths.some(path => pathDistance(w.boss, path) < 40))
+  w.step({ ...empty, special: true })
+  const radius = p.blastRadius
+  w.step(empty)
+  assert.ok(p.blastRadius > radius)
+  assert.equal(p.beamPaths.length, 0)
 })
 test('seeded random streams and random meteor positions repeat', () => {
   const sample = (seed: number) => {
@@ -283,14 +443,14 @@ test('every practice entry ends after the selected phase', () => {
       assert.equal(w.state, 'clear')
     }
 })
-test('eight connected stages and 25 phases with natural timeout, road and clear timing', () => {
+test('eight connected stages and 33 phases with natural timeout, road and clear timing', () => {
   const cues: Record<string, number> = {}
   let w = new World(start),
     frames = 0,
     seen = 0
   for (const [stage, scene] of stages.entries()) {
     assert.equal(w.start.stage, stage)
-    assert.ok(timeline(scene, stage).length > 35)
+    assert.ok(timeline(scene, stage).length > 20)
     if (!stage) assert.equal(w.roadLength, 2880)
     w.player.invulnerable = 1e7
     const phases = new Set<number>()
@@ -314,9 +474,9 @@ test('eight connected stages and 25 phases with natural timeout, road and clear 
     }
   }
   assert.equal(seen, totalPhases)
-  assert.equal(seen, 25)
+  assert.equal(seen, 33)
   assert.deepEqual(cues, JSON.parse(readFileSync('scripts/score.json', 'utf8')))
-  assert.equal(frames, 96864)
+  assert.equal(frames, 116832)
   console.log('Timeout route incl. transitions (minutes)', frames / 3600)
 })
 test('versioned data, corruption recovery, bounds and disabled storage', () => {

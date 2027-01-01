@@ -142,7 +142,7 @@ function materials() {
       c.stroke()
     }),
   }
-  for (const [i, col] of [...inks, '#25dfff'].entries()) {
+  for (const [i, col] of [...inks, '#25dfff', '#789cff'].entries()) {
     assets['orb' + i] = tile(64, 64, c => {
       c.shadowColor = col
       c.shadowBlur = 7
@@ -168,19 +168,36 @@ function materials() {
       c.fill()
       disk(c, 7, '#fff')
     })
+    assets['halo' + i] = tile(64, 128, c => {
+      const across = c.createLinearGradient(0, -64, 0, 64)
+      across.addColorStop(0, col + '00')
+      across.addColorStop(0.5, col)
+      across.addColorStop(1, col + '00')
+      c.fillStyle = across
+      c.fillRect(-32, -64, 64, 128)
+      // Adjacent segments overlap by half. Taper the ends to keep
+      // the glow continuous along the outside of each bend.
+      const along = c.createLinearGradient(-32, 0, 32, 0)
+      along.addColorStop(0, '#0000')
+      along.addColorStop(0.5, '#fff')
+      along.addColorStop(1, '#0000')
+      c.globalCompositeOperation = 'destination-in'
+      c.fillStyle = along
+      c.fillRect(-32, -64, 64, 128)
+    })
     assets['beam' + i] = tile(8, 128, c => {
       const g = c.createLinearGradient(0, -64, 0, 64)
       for (const [x, s] of [
         [0, '00'],
-        [0.18, 'aa'],
-        [0.28, 'ff'],
-        [0.4, 'ff'],
-        [0.6, 'ff'],
-        [0.72, 'ff'],
-        [0.82, 'aa'],
+        [0.18, '40'],
+        [0.28, 'cc'],
+        [0.42, 'ff'],
+        [0.58, 'ff'],
+        [0.72, 'cc'],
+        [0.82, '40'],
         [1, '00'],
       ] as const)
-        g.addColorStop(x, x > 0.3 && x < 0.7 ? '#fff' : col + s)
+        g.addColorStop(x, x > 0.4 && x < 0.6 ? '#fff' : col + s)
       c.fillStyle = g
       c.fillRect(-4, -64, 8, 128)
     })
@@ -198,12 +215,19 @@ export async function textures(scene: Scene, number: number) {
     route: 'stage/route' + number,
     arena: 'stage/arena' + number,
     player: 'sprite/seren',
+    panel: 'sprite/panel',
     boss: 'sprite/' + scene.body,
     small: 'sprite/' + scene.familiar,
     mid: 'sprite/' + scene.champion,
     scout: 'sprite/scout' + number,
     warden: 'sprite/warden' + number,
     sigil: 'vfx/orbit',
+    seal: 'vfx/seal' + number,
+    prism: 'vfx/prism',
+    wing: 'vfx/wing',
+    petal: 'vfx/petal',
+    flare: 'vfx/flare',
+    moon: 'vfx/moon',
   }
   await Promise.all(
     Object.entries(paths).map(async ([key, id]) => {

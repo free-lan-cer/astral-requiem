@@ -1,6 +1,8 @@
 import type { Effect, World } from '../core/world'
 import { clamp, Pool, TAU, Random } from '../core/pool'
-import { laserState } from '../combat/barrage'
+import { laserState, trace } from '../combat/light'
+import { formationState, previewPaths } from '../combat/formations'
+import type { Point } from '../core/pool'
 import { textures, type Source } from './textures'
 import { surface, type Screen, type Draw } from './surface'
 import type { Options } from '../../app/save'
@@ -55,7 +57,7 @@ export class BattleView {
     this.screen.destroy()
   }
   fx = (e: Effect) => {
-    const n = (e.kind === 'spark' ? 2 : e.kind === 'graze' ? 4 : 14) * e.power
+    const n = (e.kind === 'spark' ? 2 : 14) * e.power
     for (let i = 0; i < n && this.particles.live.length < 500; i++) {
       const p = this.particles.get(),
         angle = this.rand.next() * TAU
@@ -65,14 +67,7 @@ export class BattleView {
       p.vx = Math.cos(angle) * v
       p.vy = Math.sin(angle) * v
       p.life = p.max = e.kind === 'spark' ? 10 : 18 + this.rand.next() * 22
-      p.id =
-        i % 3 === 0
-          ? 'star'
-          : e.kind === 'hit'
-            ? 'pink'
-            : e.kind === 'cast' || e.kind === 'graze'
-              ? 'blue'
-              : 'gold'
+      p.id = i % 3 === 0 ? 'star' : e.kind === 'hit' ? 'pink' : e.kind === 'cast' ? 'blue' : 'gold'
       p.size = (e.kind === 'spark' ? 8 : 18) * (0.6 + this.rand.next())
     }
   }
@@ -124,7 +119,8 @@ export class BattleView {
     const final = w.finalStage
     const h = (final ? 204 : 154) * (w.state === 'collapse' ? clamp((87 - w.timer) / 48, 0, 1) : 1)
     if (h <= 1) return
-    d('clock', x, y, h * 1.5, h * 1.5, -t * 0.009, 0.67, true)
+    const kind = ['red', 'magic', 'clock', 'red', 'clock', 'magic', 'clock', 'red'][w.start.stage]
+    d(kind, x, y, h * 1.5, h * 1.5, -t * 0.009, 0.57, true)
     if (final) {
       d('dark', x, y, h * 0.9, h * 0.9, 0, 0.9)
       d(
@@ -137,8 +133,8 @@ export class BattleView {
         0.67,
         true,
       )
-      for (let i = w.phase; i < 6; i++) {
-        const a = (i / 6) * TAU + t * 0.012
+      for (let i = w.phase; i < w.scene.phases.length; i++) {
+        const a = (i / w.scene.phases.length) * TAU + t * 0.012
         this.art('mid', x + Math.cos(a) * 158, y + Math.sin(a) * 86, 38, a + 0.7, 0.79)
       }
       d('crown', x, y + 64, 237, 84, Math.sin(t * 0.021) * 0.06, 0.96)
@@ -159,7 +155,7 @@ export class BattleView {
       p = w.player,
       x = p.x,
       y = p.y
-    const o = p.focus ? 14 : 28
+    const o = p.focus ? 32 : 28
     for (let j = 0; j < p.tier; j++) {
       const a = t * 0.045 + (j * TAU) / p.tier
       d('base', x + Math.cos(a) * (o + 12), y + Math.sin(a) * 14, 7, 7, t * 0.05, 0.9, true)
@@ -169,8 +165,8 @@ export class BattleView {
       const px = x + o * dir,
         py = y + 4 + Math.sin(t * 0.11) * 3
       d('blue', px, py, 26, 26, 0, 0.85, true)
-      d('base', px, py, 10, 10)
-      d('shot', px, py + 18, 6, 36, 0, 0.88, true)
+      this.art('panel', px, py, p.focus ? 29 : 19, dir * 0.24)
+      if (!p.focus) d('shot', px, py + 18, 6, 36, 0, 0.88, true)
     }
     if (p.invulnerable > 0) d('magic', x, y, 71, 71, t * 0.04, 0.72, true)
     this.art('player', x, y - 4, 54, p.vx * 0.14, p.invulnerable > 0 && t % 9 < 4 ? 0.52 : 1)
@@ -182,46 +178,165 @@ export class BattleView {
     }
     if (p.focus) d('magic', x, y, 35, 35, -t * 0.036, 0.94, true)
   }
+  private ribbon(path: Point[], color: number, width: number, alpha: number, warning = false) {
+    const d = this.d
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1],
+        b = path[i]
+      const x = (a.x + b.x) / 2,
+        y = (a.y + b.y) / 2
+      if (x < -38 || x > 518 || y < -38 || y > 678) continue
+      const angle = Math.atan2(b.y - a.y, b.x - a.x)
+      const length = Math.hypot(b.y - a.y, b.x - a.x) + 1.8
+      if (warning) {
+        d('line' + color, x, y, length, 2.6, angle, alpha)
+        d('dot', x, y, length, 0.8, angle, alpha * 0.85)
+      } else {
+        d('halo' + color, x, y, length * 2.4, width * 2.85, angle, alpha * 0.43, true)
+        d('beam' + color, x, y, length, width, angle, alpha)
+      }
+    }
+  }
   private cannon() {
-    const { w, d } = this,
-      p = w.player,
-      t = w.time,
+    const { w, d } = this
+    const p = w.player,
       b = p.beam
     if (!b) return
-    const fade = Math.min(1, b.time / 13),
-      power = b.width * fade,
-      spin = t * 0.051,
-      x = p.x,
-      y = p.y - 13
-    d('beam4', x, y / 2, y + 8, power * 1.9, -Math.PI / 2, 0.83 * fade)
-    for (const s of [-1, 1])
-      d('beam4', x + s * power * 0.42, y / 2, y + 6, 6 + Math.sin(t) * 2, -Math.PI / 2, 0.96, true)
-    d('sigil', x, y, power + 61, power + 61, spin, 0.83 * fade, true)
-    d('magic', x, y, power + 86, power + 86, -spin, 0.9 * fade, true)
-    d('blue', x, y, power + 70, power + 70, 0, fade, true)
+    const age = b.max - b.time
+    const fade = Math.min(1, b.time / 13)
+    const x = p.x,
+      y = b.special ? p.y : p.y - 13,
+      spin = age * 0.064
+    if (b.special) {
+      const radius = p.blastRadius
+      const pulse = Math.max(0, 1 - age / 68)
+      d('gold', x, y, Math.min(850, radius * 2.3), Math.min(850, radius * 2.3), 0, 0.65 * pulse, true)
+      d('clock', x, y, radius * 2, radius * 2, spin, 0.92 * pulse, true)
+      d('red', x, y, radius * 1.56, radius * 1.56, -spin, pulse, true)
+      d('sigil', x, y, 236, 236, -spin, fade * 0.83, true)
+      for (let i = 0; i < 16; i++) {
+        const angle = (TAU * i) / 16 + spin * 0.24
+        const r = radius * (i % 2 ? 0.74 : 0.96)
+        const px = x + Math.cos(angle) * r,
+          py = y + Math.sin(angle) * r
+        this.art(i % 2 ? 'petal' : 'flare', px, py, 34 + 18 * pulse, angle + spin, pulse)
+        d('star', px, py, 36, 36, angle, pulse, true)
+      }
+      this.art('flare', x, y, 110 + 20 * Math.sin(spin * 3), spin, fade)
+      return
+    }
+    for (const [index, path] of p.beamPaths.entries()) {
+      this.ribbon(path, 4 + index, b.width * 0.75, fade)
+      for (let i = 0; i < 5; i++) {
+        const point = path[(age * 2 + i * 10 + index * 4) % path.length]
+        this.art(
+          'wing',
+          point.x,
+          point.y,
+          26 + 6 * Math.sin(spin * 4 + i),
+          spin + index * Math.PI,
+          fade * 0.84,
+        )
+        d('star', point.x, point.y, 17, 17, -spin, fade, true)
+      }
+    }
+    d('blue', x, y, b.width * 2, b.width * 2, 0, fade * 0.7, true)
+    d('sigil', x, y, b.width + 61, b.width + 61, spin, 0.83 * fade, true)
+    d('magic', x, y, b.width + 86, b.width + 86, -spin, 0.9 * fade, true)
+    this.art('prism', x, y, 48, spin, fade)
   }
   private danger() {
     const { w, d } = this,
       t = w.time
+    for (const cue of w.barrage.cues) {
+      const size = 28 + cue.age * 2.4
+      d('clock', cue.x, cue.y, size, size, -cue.age * 0.13, 1 - cue.age / 23, true)
+      d('orb' + cue.color, cue.x, cue.y, 22, 22, 0, 1 - cue.age / 23, true)
+    }
+    const f = w.barrage.formation
+    if (f) {
+      const state = formationState(f)
+      const warning = state === 'warning'
+      const fade = state === 'fading' ? Math.max(0, 1 - (f.age - f.warning - f.active) / 20) : 1
+      const color = [3, 4, 1, 0, 1, 4, 0, 2][w.start.stage]
+      if (warning && !f.projectile) {
+        for (const path of previewPaths(f)) this.ribbon(path, color, 2, 0.29, true)
+      }
+      for (const shot of f.shots) {
+        const { x, y, r, sprite, angle } = shot
+        if (x < -24 || x > 504 || y < -24 || y > 664) continue
+        const size = 2 * r + 5
+        const light = warning ? 0.24 + (0.22 * f.age) / f.warning : fade
+        const ink = sprite === 'bubble' ? 4 : shot.color
+        d('orb' + ink, x, y, size * 1.3, size * 1.3, 0, light)
+        if (sprite === 'gear') this.art('seal', x, y, size * 1.6, angle + t * 0.04, light)
+        else if (sprite === 'wing' || sprite === 'petal' || sprite === 'prism' || sprite === 'flare')
+          this.art(sprite, x, y, size * 1.65, angle + (sprite === 'wing' ? Math.PI / 2 : t * 0.035), light)
+        else if (sprite === 'star') d('star', x, y, size * 1.8, size * 1.8, angle + t * 0.03, light, true)
+        else if (sprite === 'bubble') d('blue', x, y, size * 2.1, size * 2.1, 0, light * 0.63, true)
+      }
+      if (f.projectile && warning) {
+        for (const path of f.paths) this.ribbon(path, color, 1, 0.25, true)
+      }
+      for (const [index, path] of (f.projectile ? [] : f.paths).entries()) {
+        const tone = index % 2 ? f.color : color
+        this.ribbon(
+          path,
+          tone,
+          warning ? 2 : 19 * fade,
+          warning ? 0.68 + 0.26 * Math.sin(t * 0.23) : fade,
+          warning,
+        )
+        const head = path[0]
+        const size = warning ? 16 + (f.age / f.warning) * 14 : 32
+        this.art('seal', head.x, head.y, size, f.side * t * 0.048, fade)
+        for (let i = 1; i < path.length; i += Math.max(1, Math.round(path.length / 4))) {
+          const p = path[i]
+          if (p.x < 0 || p.x > 480 || p.y < 0 || p.y > 640) continue
+          const pulse = 0.7 + 0.3 * Math.sin(t * 0.09 + i)
+          d('star', p.x, p.y, warning ? 8 : 17, warning ? 8 : 17, t * 0.051, pulse * fade, true)
+        }
+      }
+    }
     for (const l of w.barrage.lasers) {
-      const x = l.x + Math.cos(l.angle) * 420,
-        y = l.y + Math.sin(l.angle) * 420
       const state = laserState(l)
-      if (state === 'warning') {
-        d('line' + l.color, x, y, 840, 1.5, l.angle, 0.81)
-        d('dot', x, y, 840, 0.7, l.angle, 0.5 + 0.39 * Math.sin(t * 0.3))
-        const r = 8 + (22 * l.age) / l.warning
-        d('pink', l.x, l.y, r * 2, r * 2, 0, 0.86, true)
-        d('red', l.x, l.y, r, r, t * 0.042, 1, true)
+      const path = trace(l)
+      const warning = state === 'warning'
+      const fade = state === 'fading' ? Math.max(0, (l.active + l.warning + 20 - l.age) / 20) : 1
+      const symbol =
+        l.id === 'silk'
+          ? 'petal'
+          : l.id === 'corona' || l.id === 'crescent'
+            ? 'moon'
+            : l.id === 'zenith' || l.id === 'constellation' || l.id === 'stopHand' || l.id === 'rewind'
+              ? 'flare'
+              : 'prism'
+      if (warning) {
+        if (['zenith', 'spires', 'rewind', 'floodlight', 'stopHand', 'corona'].includes(l.id))
+          this.ribbon(trace(l, l.warning + l.active), l.color, 2, 0.34, true)
+        this.ribbon(path, l.color, 2, 0.77 + 0.2 * Math.sin(t * 0.28), true)
       } else {
-        const fade = state === 'fading' ? Math.max(0, (l.active + l.warning + 20 - l.age) / 20) : 1
-        d('beam' + l.color, x, y, 840, 24 * fade, l.angle, fade)
+        this.ribbon(path, l.color, 25 * fade, fade)
+      }
+      const head = path[0]
+      const size = warning ? 22 + (15 * l.age) / l.warning : 37
+      d('pink', head.x, head.y, size * 2.1, size * 2.1, 0, 0.65 * fade, true)
+      this.art(symbol, head.x, head.y, size, t * 0.045, fade)
+      for (let i = 6; i < path.length; i += 12) {
+        const a = path[i]
+        if (a.x < 0 || a.x > 480 || a.y > 640) continue
+        if (warning) d('star', a.x, a.y, 10, 10, t * 0.067, 0.76, true)
+        else {
+          this.art(symbol, a.x, a.y, 20, t * 0.076 + i, fade * 0.82)
+          d('star', a.x, a.y, 13, 13, t * 0.045, fade, true)
+        }
       }
     }
     for (const b of w.barrage.pool.live) {
       const s = (b.r + 2) * 2.64
-      if (b.form === 'needle') d('orb' + b.color, b.x, b.y, 27, 12, b.angle)
-      else d((b.form === 'heart' ? 'heart' : 'orb') + b.color, b.x, b.y, s, s)
+      const fade = Math.min(1, (b.life - b.age) / 30)
+      if (b.form === 'needle') d('orb' + b.color, b.x, b.y, 27, 12, b.angle, fade)
+      else d((b.form === 'heart' ? 'heart' : 'orb') + b.color, b.x, b.y, s, s, 0, fade)
     }
   }
   draw(options: Options) {
@@ -257,7 +372,16 @@ export class BattleView {
     }
     if (w.state !== 'road' && w.state !== 'lost') this.witch()
     for (const s of w.shots.live)
-      d('shot', s.x, s.y, s.damage > 5 ? 12 : 8, 33, Math.atan2(s.dx, -s.dy), 0.68, true)
+      d(
+        s.guide ? 'orb2' : 'shot',
+        s.x,
+        s.y,
+        s.guide ? 15 : s.damage > 5 ? 12 : 8,
+        s.guide ? 19 : 33,
+        Math.atan2(s.dx, -s.dy),
+        s.guide ? 1 : 0.68,
+        !s.guide,
+      )
     this.cannon()
     this.hero()
     for (let i = this.particles.live.length - 1; i >= 0; i--) {

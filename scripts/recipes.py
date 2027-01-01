@@ -98,6 +98,33 @@ for i,(key,kind,duration,brief) in enumerate([
     jobs['sfx/'+key]=dict(type='sfx',spec=dict(kind=kind,prompt=brief+', isolated video game sound effect, no music',ai=False,duration=duration,sound='ogg',seed=673412+311*i))
 
 image('vfx/orbit',621655,jobs['vfx/sigil']['prompt'].split(', masterpiece')[0],(896,896),'key',768,'white background, people, landscape, cropped, objects, frame',False,28)
+for i,(name,subject) in enumerate([
+    ('prism','single luminous floating faceted diamond crystal orb with sharp cyan and violet facets and gold corners'),
+    ('petal','one single luminous pink lotus blossom with gold accents, seen from directly above, isolated'),
+    ('flare','single brilliant golden eight-pointed celestial star, sharp symmetrical points, burning orange core'),
+    ('wing','one single iridescent blue white feather with a gold spine, angled upward, swirling cyan light, delicate cutout'),
+    ('moon','a single thin silver crescent moon, sharp curved tips, violet nebula inside, gold filigree')]):
+    image('vfx/'+name,685111+i*151,'one magic projectile, fantasy arcade game sprite, '+subject+
+          ', visually distinct silhouette, (pure white background:1.55), isolated object on white, centered, saturated colors, dark outline',
+          (640,640),'key',256,'shadows, ground, fog, multiple objects, gradient background, characters, cropped',False,20)
+for i,subject in enumerate([
+    'a single watchful scarlet eye, vivid purple iris, narrow black pupil, two gold eyelids with spikes',
+    'ornate ice blue diamond shaped silver mirror with a cyan crystal center and small spiky icicles',
+    'a single symmetrical brass clock gear with twelve teeth and a glowing orange center viewed from above',
+    'a single crimson and gold four pointed marionette cross, small red silk ribbons, shiny ruby jewel in its center',
+    'a single faceted golden five pointed star with bright blue diamond core, two small white wings',
+    'one luminous turquoise jellyfish, rounded bell, blue translucent rippling tentacles',
+    'a single burning red sun with an intense gold corona and a dark red center, round silhouette',
+    'an isolated black hole, a dark central sphere surrounded by a swirling galaxy of violet and crimson stars']):
+    image('vfx/seal'+str(i+1),710152+i*383,'single magical emblem, '+subject+
+          ', centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows',
+          (640,640),'key',192,'people, hands, landscape, shadows, text, multiple objects, border, ground, cropped',False,20)
+for i,(name,kind,duration,brief) in enumerate([
+    ('chime','magic',.58,'a single clear glass bell chime with a rising high shimmering crystal overtone, light and short'),
+    ('arc','attack',.74,'a single bright electronic zap with fast sweeping pitch, sparkling laser whoosh and a short tail'),
+    ('bloom','magic',1.06,'a single magical burst of radiant light, soft explosive wind with shimmering cascading crystal sparks')]):
+    jobs['sfx/'+name]=dict(type='sfx',spec=dict(kind=kind,prompt=brief+', isolated video game sound effect, no music',
+        ai=False,duration=duration,sound='ogg',seed=501462+257*i))
 image('stage/ruin',871752,'no humans, scenery, from above, ruined city, abandoned gothic cityscape at night, broken towers, shattered gothic cathedral, empty street, glowing blue magic and fireflies, distant lights, dark silhouettes, moon in the night sky, purple clouds, blue fog, magical realism, deep indigo, highly detailed beautiful fantasy anime illustration',(896,1216),negative='girl, people, figure')
 image('title/dawn',387625,hero+'from behind, back view, standing on rooftop, facing away, distant view, wind, glowing golden sky at sunrise, clouds, butterflies, vast gothic city and cathedral spires below, sun rays, warm lighting, scenic fantasy vista, atmospheric anime illustration',(1344,768),steps=30)
 image('sprite/eclipsecore',73153,'no humans, single colossal (inverted golden spiked crown:1.3) around a black hole with a red corona, round, many downward spikes, gothic cathedral spires, black mechanical clockwork sphere, glowing crimson center, shattered halo, occult, ornate antique gold, symmetry, JRPG final boss, dark fantasy digital painting'+white,(1088,960),'key',720,'wings, head, person, human, woman, girl, landscape, shadow, base, floor',False,32)

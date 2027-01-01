@@ -14,7 +14,7 @@ SCORE=ROOT/'.local'/'ost8'
 SCORE.mkdir(parents=True,exist_ok=True)
 BRIEFS={name:(i,bpm,key,brief) for i,(name,bpm,key,brief) in enumerate(tracks)}
 # Selected performances for the distributed audio. Unlisted tracks use variation zero.
-SELECTED={'witch4':3,'witch6':1,'road8':1,'witch8':3}
+SELECTED={'witch1':1,'witch4':3,'witch5':2,'witch6':3,'road8':1,'witch8':3}
 def picks():
     path=SCORE/'takes.json'
     return json.loads(path.read_text()) if path.exists() else {}

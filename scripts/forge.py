@@ -36,7 +36,7 @@ def run(id, task):
             img = assets.cutout(img,task['cut']=='light')
             # The Forge border matte leaves enclosed white areas inside rings,
             # joints and wings. Keep the skin and hair of the guide opaque.
-            if id.startswith(('sprite/scout','sprite/warden')) or id in ('sprite/iris','sprite/dial','sprite/doll','sprite/void','title/guardian1',
+            if id.startswith(('sprite/scout','sprite/warden','sprite/panel','vfx/seal')) or id in ('vfx/prism','vfx/petal','vfx/flare','vfx/wing','vfx/moon','sprite/iris','sprite/dial','sprite/doll','sprite/void','title/guardian1',
                       'sprite/abyss','sprite/gryphon','sprite/scarab','sprite/reaper','sprite/sol','sprite/fenrir'):
                 rgba = np.array(img)
                 floor = rgba[:,:,:3].min(axis=2).astype('float32')

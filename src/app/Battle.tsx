@@ -5,7 +5,7 @@ import type { World } from '../game/core/world'
 import { type Orchestra } from '../game/systems/sound'
 import { createView, type BattleView } from '../game/render/battle'
 import { difficulties } from '../data/patterns'
-import { musicTitle, replies } from '../data/stages'
+import { spellIcon, musicTitle, replies } from '../data/stages'
 import { picture, background } from '../data/files'
 import type { Profile } from './save'
 import { Icon, Star } from './Ornaments'
@@ -15,22 +15,20 @@ export const stageNo = (n: number) => String(n + 1).padStart(2, '0')
 export const formatTime = (n: number) =>
   Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 export const skills = [
-  ['salvo', 'Z', '마력탄', '0단계 단발부터 최대 7줄까지'],
-  ['lumen', 'Ctrl', '마력 포격', '누른 뒤 떼면 발사 · 마력 25 이상'],
-  ['novaheart', 'X', '폭탄', '탄막 소거 · 무적 포격'],
+  ['salvo', 'Z', '마력탄', '일반 사격은 부채꼴 · Shift는 유도탄'],
+  ['lumen', 'Ctrl', '마력 포격', '떼면 쌍광선 · 마력 25 이상 · Shift로 조준'],
+  ['novaheart', 'X', '폭탄', '탄막 소거 · 별빛 폭발'],
 ]
 function FieldText({ w }: { w: World }) {
   const p = w.player
-  const badge = (
-    <img className="spell-art" src={picture('skill/spell' + (w.start.stage + 1) + (w.phase + 1))} alt="" />
-  )
+  const badge = <img className="spell-art" src={picture(spellIcon(w.start.stage, w.phase))} alt="" />
   const tip =
     w.elapsed < 350
       ? '방향키로 이동  ·  Z로 연사'
       : w.elapsed < 720
         ? 'Shift를 누르면 저속 이동'
         : w.elapsed < 1120
-          ? '탄에 스치면 마력 충전'
+          ? 'Z + Shift로 양쪽 패널에서 유도탄 발사'
           : w.elapsed < 1500
             ? 'Ctrl을 모았다 떼면 포격  ·  X로 탄막 소거'
             : ''
@@ -163,7 +161,10 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
         id = requestAnimationFrame(frame)
         return
       }
-      clock.run(now, false, () => w.step(keys.input))
+      clock.run(now, false, () => {
+        w.step(keys.input)
+        keys.consumed()
+      })
       view.draw(latest.current.profile.options)
       if (!w.finished) audio.syncBattle(w.music, w.musicSeconds)
       if (w.state === 'road' && w.time >= w.roadLength - 720) audio.preload('witch' + (w.start.stage + 1))
@@ -293,7 +294,9 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           </div>
           <div>
             <span>기본 화력</span>
-            <b className="power">{p.tier === 4 ? 'MAX' : 'Lv. ' + p.tier}</b>
+            <b className="power">
+              {p.tier === 4 ? 'MAX' : 'Lv. ' + p.tier + ' · ' + Math.floor(p.power) + '%'}
+            </b>
           </div>
           <div className="bar power">
             <i style={{ width: p.power + '%' }} />
@@ -306,10 +309,6 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           </div>
           <div className="bar">
             <i style={{ width: p.mana + '%' }} />
-          </div>
-          <div className={w.grazeFlash ? 'glint' : ''}>
-            <span>그레이즈</span>
-            <b>{w.grazes.toLocaleString()}</b>
           </div>
         </div>
         <div className="hotkeys">
@@ -324,7 +323,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
             </div>
           ))}
           <div>
-            <span>저속 이동</span>
+            <span>저속 · 유도탄</span>
             <kbd>Shift</kbd>
           </div>
         </div>

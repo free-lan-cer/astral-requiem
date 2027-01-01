@@ -34,6 +34,14 @@ def export(name,variation=0):
         if saved['take']==stem and saved['metrics']['seconds']==target:return saved
     x,rate=sf.read(source,dtype='float32',always_2d=True)
     if rate%60 or x.shape[1]!=2:raise ValueError('Unexpected input format')
+    # One silent measure between phrases in the local 190 BPM take.
+    if stem=='witch6-3' and spec['music_seconds']==210:
+        left=round(112.28*rate)
+        bar=round(240*rate/spec['bpm'])
+        fade=round(.16*rate)
+        blend=np.linspace(0,1,fade,dtype='float32')[:,None]
+        x[left:left+fade]=x[left:left+fade]*(1-blend)+x[left+bar:left+bar+fade]*blend
+        x=np.concatenate((x[:left+fade],x[left+bar+fade:]))
     active=energy(x,rate)
     time=clean_window(active,target)
     if time is None:
@@ -63,6 +71,8 @@ def export(name,variation=0):
         fallback='silence',loop=False,metrics=dict(seconds=target,gameTicks=TICKS[name],
         sampleRate=s,frames=len(out),renderSeconds=spec['music_seconds'],startSeconds=float(time),
         peak=round(peak,4),rms=round(rms,4),fadeOutMs=700))
+    if stem=='witch6-3' and spec['music_seconds']==210:
+        row['metrics']['cut']={'at':112.28,'beats':4,'crossfadeMs':160}
     temp.replace(dest)
     note.write_text(json.dumps(row,ensure_ascii=False,indent=2),encoding='utf8')
     print('ready',name,stem,time,target,round(peak,3),round(rms,3))

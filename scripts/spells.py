@@ -30,6 +30,17 @@ def register(image,white):
         ['inverted black crown with a crimson jewel','dark planet breaking into glowing fragments','black hole with red orbital rings','violet and gold supernova in a field of stars']]
     icons=[('spell'+str(i+1)+str(j+1),s) for i,row in enumerate(spells) for j,s in enumerate(row)]
     icons.extend([('salvo','three brilliant blue energy bolts streaking upwards'),('lumen','massive white cyan laser from an arcane cannon'),('novaheart','burning pink star exploding in a golden ring')])
+    extra=[
+        'three luminous violet tears falling from a red eye',
+        'an endless hallway of turquoise mirrors reflecting a silver star',
+        'a golden clock with two luminous hands moving backwards',
+        'an ornate red and gold marionette control cross with four threads',
+        'a golden constellation of six stars connected by white lightning',
+        'a blue green jellyfish with luminous trailing tentacles',
+        'two crescent moons facing each other across a crimson sun',
+        'a dark star tearing a violet rift in space']
+    icons.extend(('veil'+str(i+1),s) for i,s in enumerate(extra))
+    image('sprite/panel',651643,'one small blue crystal floating magic satellite with a golden crescent frame, centered, symmetrical, bright cyan core, sharply defined outline, isolated on pure white background'+white,(640,640),'key',160,'text, people, landscape, shadows, multiple',steps=18)
     for i,(name,subject) in enumerate(icons):
         image('skill/'+name,4195026+103*i,'fantasy video game ability icon, '+subject+', strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting',(640,640),limit=192,negative='people, text, borders, ui, panels, grid, sheet',anime=False,steps=18)
 

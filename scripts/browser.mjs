@@ -204,16 +204,27 @@ try {
     await page.waitForFunction(() => !!window.world)
   }
   await page.keyboard.down('z')
+  if (mode === 'dev') {
+    const y = await page.evaluate(() => window.world.player.y)
+    await key('ArrowUp')
+    await page.waitForFunction(start => window.world.player.y < start, y)
+  }
   await page.keyboard.down('ArrowLeft')
   await page.waitForTimeout(280)
   await page.keyboard.up('ArrowLeft')
   await page.keyboard.down('Shift')
+  await page.keyboard.down('ArrowUp')
   await page.keyboard.down('Control')
   await page.waitForTimeout(610)
   await page.keyboard.up('Control')
+  await page.keyboard.up('ArrowUp')
   await shot('cannon')
   if (mode === 'dev')
-    assert.ok(await page.evaluate(() => window.world.player.x < 240 && window.world.player.mana < 25))
+    assert.ok(
+      await page.evaluate(
+        () => window.world.player.x < 240 && window.world.player.y < 530 && window.world.player.mana < 25,
+      ),
+    )
   await page.keyboard.up('Shift')
   await page.keyboard.up('z')
   await page.waitForFunction(() => window.cue?.audible())
@@ -297,7 +308,7 @@ try {
       await page.evaluate(() => {
         window.current = window.cue.source
       })
-      for (let phase = 0; phase < (stage === 7 ? 4 : 3); phase++) {
+      for (let phase = 0; phase < (stage === 7 ? 5 : 4); phase++) {
         await page.evaluate(() => {
           const w = window.world
           w.timer = 190
@@ -326,6 +337,11 @@ try {
   await text('난이도 선택').waitFor()
   await page.locator('.difficulties button').last().click()
   await text('연습 구간 선택').waitFor()
+  assert.equal(await page.locator('.phase-grid button').count(), 6)
+  await page.locator('.phase-grid img').evaluateAll(images => Promise.all(images.map(img => img.decode())))
+  assert.ok(
+    await page.locator('.phase-grid img').evaluateAll(images => images.every(img => img.naturalWidth > 0)),
+  )
   await key('Escape')
   await text('난이도 선택').waitFor()
   await key('Enter')
@@ -334,6 +350,8 @@ try {
   await page.locator('.phase-grid button').last().click()
   await page.waitForSelector('canvas')
   await text('생명력').waitFor()
+  await text('MAX').waitFor()
+  assert.equal(await text('그레이즈').count(), 0)
   assert.equal(await page.locator('.life span').count(), 3)
   if (mode === 'dev')
     await page.waitForFunction(() => window.world.start.level === 'hard' && window.world.start.stage === 7)
@@ -344,7 +362,7 @@ try {
   await verifyResume(bossPause, () => key('Escape'))
   console.log('16 battle durations, pause menu, settings, blur and boss resume checked')
   if (mode === 'dev') {
-    assert.equal(await page.evaluate(() => window.world.phase), 3)
+    assert.equal(await page.evaluate(() => window.world.phase), 4)
     await page.evaluate(() => {
       const w = window.world
       w.timer = w.spell.seconds * 60 - 1

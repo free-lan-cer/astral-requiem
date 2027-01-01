@@ -63,6 +63,7 @@ export const stages: Scene[] = [
     phases: [
       phase('깨어나는 홍채', 'irisOpen', 40, 9800, ['halo', 'gaze'], ['halo', 'tears'], 'spark'),
       phase('나선의 시선', 'lashSpiral', 40, 10000, ['helix', 'lashes'], ['helix', 'gaze']),
+      phase('눈물의 삼중주', 'teardrop', 40, 10100, ['tears'], ['gaze']),
       phase('망각을 꿰뚫는 빛', 'blindspot', 40, 10200, ['prism', 'pupil'], ['pupil', 'gaze'], 'tears'),
     ],
   },
@@ -87,6 +88,7 @@ export const stages: Scene[] = [
     phases: [
       phase('좌우가 바뀐 세계', 'twoWay', 40, 10000, ['echo', 'shard'], ['glint', 'echo'], 'tears'),
       phase('수면 위의 분신', 'twinRays', 40, 10300, ['mirrors', 'facet'], ['mirrors', 'gaze', 'glint']),
+      phase('무한 반사의 회랑', 'hall', 40, 10500, ['shard'], ['echo']),
       phase(
         '천 개의 파편',
         'fracture',
@@ -119,6 +121,7 @@ export const stages: Scene[] = [
     phases: [
       phase('박제된 순간', 'stopHand', 40, 10500, ['pendulum', 'tick'], ['hour', 'gaze']),
       phase('황금 톱니의 공전', 'escapement', 40, 10800, ['cog', 'gear'], ['cog', 'chime'], 'spark'),
+      phase('거꾸로 도는 초침', 'rewind', 40, 10850, ['tick'], ['hour']),
       phase('열세 번째 타종', 'toll', 40, 10900, ['hour', 'chime'], ['pendulum', 'gear'], 'tick'),
     ],
   },
@@ -143,6 +146,7 @@ export const stages: Scene[] = [
     phases: [
       phase('빈 객석의 환호', 'applause', 40, 10700, ['troupe', 'dance'], ['troupe', 'waltz'], 'tears'),
       phase('붉은 실의 무대', 'redThread', 40, 11000, ['silk', 'lace'], ['silk', 'dance']),
+      phase('인형사의 십자대', 'crossbar', 40, 11100, ['dance'], ['waltz']),
       phase('꼭두각시의 독무', 'solo', 40, 11200, ['waltz', 'rose'], ['troupe', 'rose', 'tears']),
     ],
   },
@@ -167,6 +171,7 @@ export const stages: Scene[] = [
     phases: [
       phase('성역을 덮은 유성', 'firefall', 40, 10900, ['shower', 'comet'], ['shower', 'gaze'], 'tears'),
       phase('부서진 광륜', 'brokenHalo', 40, 11200, ['wings', 'zenith'], ['wings', 'shard']),
+      phase('별자리를 잇는 번개', 'constellation', 40, 11400, ['feather'], ['wings']),
       phase('낙성의 이중주', 'twinStars', 40, 11500, ['lilac', 'amber'], ['amber', 'zenith', 'gaze']),
     ],
   },
@@ -199,6 +204,7 @@ export const stages: Scene[] = [
         ['surf', 'maelstrom'],
         'tide',
       ),
+      phase('해파리의 긴 잠', 'jellying', 40, 11600, ['foam'], ['spray']),
       phase(
         '바다가 삼킨 별',
         'drowned',
@@ -231,6 +237,7 @@ export const stages: Scene[] = [
     phases: [
       phase('홍련의 날갯짓', 'fireWing', 40, 11400, ['plume', 'lantern'], ['pyre', 'torch'], 'cinder'),
       phase('금환의 통로', 'goldRing', 40, 11700, ['corona', 'sunburst'], ['lantern', 'pyre'], 'willow'),
+      phase('두 초승달의 포옹', 'crescent', 40, 11900, ['cinder'], ['plume']),
       phase(
         '달을 태우는 불새',
         'rebirth',
@@ -278,6 +285,7 @@ export const stages: Scene[] = [
         ['spires', 'vortex'],
         ['choir', 'vortex', 'thorn'],
       ),
+      phase('밤하늘의 균열', 'rift', 40, 12600, ['thorn'], ['debris']),
       phase(
         '별의 기억, 최후의 포격',
         'lastLight',
@@ -290,6 +298,11 @@ export const stages: Scene[] = [
     ],
   },
 ]
+export function spellIcon(stage: number, index: number) {
+  const added = stages[stage].phases.length - 2
+  if (index === added) return 'skill/veil' + (stage + 1)
+  return 'skill/spell' + (stage + 1) + (index < added ? index + 1 : index)
+}
 export const totalPhases = stages.reduce((sum, s) => sum + s.phases.length, 0)
 // Adapted from the local dialogue drafts in scripts/lore.py.
 export const replies = [

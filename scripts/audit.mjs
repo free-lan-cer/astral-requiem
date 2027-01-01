@@ -66,13 +66,21 @@ for (const key of [
 for (let i = 1; i <= 8; i++) {
   for (const kind of ['scout', 'warden']) assert.ok(ids.has('sprite/' + kind + i))
   for (let j = 1; j <= (i === 8 ? 4 : 3); j++) assert.ok(ids.has('skill/spell' + i + j))
+  assert.ok(ids.has('skill/veil' + i))
+  assert.ok(ids.has('vfx/seal' + i))
 }
 for (const key of ['salvo', 'lumen', 'novaheart', 'volley', 'cannon', 'requiem'])
   assert.ok(ids.has('skill/' + key))
 for (const key of [
   'sprite/seren',
+  'sprite/panel',
   'sprite/sentinel',
   'vfx/orbit',
+  'vfx/prism',
+  'vfx/wing',
+  'vfx/petal',
+  'vfx/flare',
+  'vfx/moon',
   'title/sidera',
   'title/dawn',
   'title/guardian1',
@@ -93,6 +101,9 @@ for (const name of [
   'decide',
   'nova',
   'alert',
+  'chime',
+  'arc',
+  'bloom',
 ])
   assert.ok(ids.has('sfx/' + name))
 console.log('OK', ids.size, 'local assets,', catalog.filter(x => x.type === 'bgm').length, 'music tracks')

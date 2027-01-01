@@ -1122,6 +1122,23 @@
     }
   },
   {
+    "id": "sprite/panel",
+    "type": "image",
+    "relativePath": "assets/sprite/panel.webp",
+    "source": "local-llm-asset",
+    "model": "animagine-xl-4.0-opt.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one small blue crystal floating magic satellite with a golden crescent frame, centered, symmetrical, bright cyan core, sharply defined outline, isolated on pure white background, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 651643,
+    "take": "panel",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 146,
+      "height": 160
+    }
+  },
+  {
     "id": "skill/spell11",
     "type": "image",
     "relativePath": "assets/skill/spell11.webp",
@@ -1598,6 +1615,142 @@
     }
   },
   {
+    "id": "skill/veil1",
+    "type": "image",
+    "relativePath": "assets/skill/veil1.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "fantasy video game ability icon, three luminous violet tears falling from a red eye, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 4197910,
+    "take": "veil1",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/veil2",
+    "type": "image",
+    "relativePath": "assets/skill/veil2.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "fantasy video game ability icon, an endless hallway of turquoise mirrors reflecting a silver star, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 4198013,
+    "take": "veil2",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/veil3",
+    "type": "image",
+    "relativePath": "assets/skill/veil3.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "fantasy video game ability icon, a golden clock with two luminous hands moving backwards, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 4198116,
+    "take": "veil3",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/veil4",
+    "type": "image",
+    "relativePath": "assets/skill/veil4.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "fantasy video game ability icon, an ornate red and gold marionette control cross with four threads, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 4198219,
+    "take": "veil4",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/veil5",
+    "type": "image",
+    "relativePath": "assets/skill/veil5.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "fantasy video game ability icon, a golden constellation of six stars connected by white lightning, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 4198322,
+    "take": "veil5",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/veil6",
+    "type": "image",
+    "relativePath": "assets/skill/veil6.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "fantasy video game ability icon, a blue green jellyfish with luminous trailing tentacles, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 4198425,
+    "take": "veil6",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/veil7",
+    "type": "image",
+    "relativePath": "assets/skill/veil7.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "fantasy video game ability icon, two crescent moons facing each other across a crimson sun, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 4198528,
+    "take": "veil7",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "skill/veil8",
+    "type": "image",
+    "relativePath": "assets/skill/veil8.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "fantasy video game ability icon, a dark star tearing a violet rift in space, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 4198631,
+    "take": "veil8",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
     "id": "bgm/title",
     "type": "bgm",
     "relativePath": "assets/bgm/title.ogg",
@@ -1915,6 +2068,287 @@
     }
   },
   {
+    "id": "vfx/prism",
+    "type": "image",
+    "relativePath": "assets/vfx/prism.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one magic projectile, fantasy arcade game sprite, single luminous floating faceted diamond crystal orb with sharp cyan and violet facets and gold corners, visually distinct silhouette, (pure white background:1.55), isolated object on white, centered, saturated colors, dark outline, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 685111,
+    "take": "prism",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 240
+    }
+  },
+  {
+    "id": "vfx/petal",
+    "type": "image",
+    "relativePath": "assets/vfx/petal.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one magic projectile, fantasy arcade game sprite, one single luminous pink lotus blossom with gold accents, seen from directly above, isolated, visually distinct silhouette, (pure white background:1.55), isolated object on white, centered, saturated colors, dark outline, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 685262,
+    "take": "petal",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 240
+    }
+  },
+  {
+    "id": "vfx/flare",
+    "type": "image",
+    "relativePath": "assets/vfx/flare.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one magic projectile, fantasy arcade game sprite, single brilliant golden eight-pointed celestial star, sharp symmetrical points, burning orange core, visually distinct silhouette, (pure white background:1.55), isolated object on white, centered, saturated colors, dark outline, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 685413,
+    "take": "flare",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 253,
+      "height": 256
+    }
+  },
+  {
+    "id": "vfx/wing",
+    "type": "image",
+    "relativePath": "assets/vfx/wing.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one magic projectile, fantasy arcade game sprite, one single iridescent blue white feather with a gold spine, angled upward, swirling cyan light, delicate cutout, visually distinct silhouette, (pure white background:1.55), isolated object on white, centered, saturated colors, dark outline, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 685564,
+    "take": "wing",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 254,
+      "height": 256
+    }
+  },
+  {
+    "id": "vfx/moon",
+    "type": "image",
+    "relativePath": "assets/vfx/moon.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one magic projectile, fantasy arcade game sprite, a single thin silver crescent moon, sharp curved tips, violet nebula inside, gold filigree, visually distinct silhouette, (pure white background:1.55), isolated object on white, centered, saturated colors, dark outline, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 685715,
+    "take": "moon",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 256
+    }
+  },
+  {
+    "id": "vfx/seal1",
+    "type": "image",
+    "relativePath": "assets/vfx/seal1.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "single magical emblem, a single watchful scarlet eye, vivid purple iris, narrow black pupil, two gold eyelids with spikes, centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 710152,
+    "take": "seal1",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 179,
+      "height": 192
+    }
+  },
+  {
+    "id": "vfx/seal2",
+    "type": "image",
+    "relativePath": "assets/vfx/seal2.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "single magical emblem, ornate ice blue diamond shaped silver mirror with a cyan crystal center and small spiky icicles, centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 710535,
+    "take": "seal2",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 183,
+      "height": 192
+    }
+  },
+  {
+    "id": "vfx/seal3",
+    "type": "image",
+    "relativePath": "assets/vfx/seal3.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "single magical emblem, a single symmetrical brass clock gear with twelve teeth and a glowing orange center viewed from above, centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 710918,
+    "take": "seal3",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "vfx/seal4",
+    "type": "image",
+    "relativePath": "assets/vfx/seal4.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "single magical emblem, a single crimson and gold four pointed marionette cross, small red silk ribbons, shiny ruby jewel in its center, centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 711301,
+    "take": "seal4",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 184
+    }
+  },
+  {
+    "id": "vfx/seal5",
+    "type": "image",
+    "relativePath": "assets/vfx/seal5.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "single magical emblem, a single faceted golden five pointed star with bright blue diamond core, two small white wings, centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 711684,
+    "take": "seal5",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 188
+    }
+  },
+  {
+    "id": "vfx/seal6",
+    "type": "image",
+    "relativePath": "assets/vfx/seal6.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "single magical emblem, one luminous turquoise jellyfish, rounded bell, blue translucent rippling tentacles, centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 712067,
+    "take": "seal6",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 179,
+      "height": 192
+    }
+  },
+  {
+    "id": "vfx/seal7",
+    "type": "image",
+    "relativePath": "assets/vfx/seal7.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "single magical emblem, a single burning red sun with an intense gold corona and a dark red center, round silhouette, centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 712450,
+    "take": "seal7",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "vfx/seal8",
+    "type": "image",
+    "relativePath": "assets/vfx/seal8.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "single magical emblem, an isolated black hole, a dark central sphere surrounded by a swirling galaxy of violet and crimson stars, centered isolated game sprite, clean black outline, high contrast, (pure white background:1.55), no shadows, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 712833,
+    "take": "seal8",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 192,
+      "height": 192
+    }
+  },
+  {
+    "id": "sfx/chime",
+    "type": "sfx",
+    "relativePath": "assets/sfx/chime.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "a single clear glass bell chime with a rising high shimmering crystal overtone, light and short, isolated video game sound effect, no music",
+    "seed": 501462,
+    "take": "chime",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.58,
+      "rms": 0.1805,
+      "peak": 0.9288,
+      "edgeDelta": 0.00533,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/arc",
+    "type": "sfx",
+    "relativePath": "assets/sfx/arc.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "a single bright electronic zap with fast sweeping pitch, sparkling laser whoosh and a short tail, isolated video game sound effect, no music",
+    "seed": 501719,
+    "take": "arc",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 0.74,
+      "rms": 0.0733,
+      "peak": 0.9368,
+      "edgeDelta": 0.00066,
+      "crossfadeMs": 0
+    }
+  },
+  {
+    "id": "sfx/bloom",
+    "type": "sfx",
+    "relativePath": "assets/sfx/bloom.ogg",
+    "source": "local-llm-asset",
+    "model": "stable_audio_3_small_sfx.safetensors",
+    "license": "Stable Audio 3 / Stability AI Community License · commercial clearance pending",
+    "prompt": "a single magical burst of radiant light, soft explosive wind with shimmering cascading crystal sparks, isolated video game sound effect, no music",
+    "seed": 501976,
+    "take": "bloom",
+    "fallback": "silence",
+    "loop": false,
+    "metrics": {
+      "seconds": 1.06,
+      "rms": 0.1289,
+      "peak": 0.9945,
+      "edgeDelta": 0.00316,
+      "crossfadeMs": 0
+    }
+  },
+  {
     "id": "stage/ruin",
     "type": "image",
     "relativePath": "assets/stage/ruin.webp",
@@ -2050,21 +2484,21 @@
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
     "prompt": "180 BPM, full throttle instrumental Japanese arcade soundtrack, virtuosic melodic speed rock and driving drum and bass. Baroque harpsichord against high staccato strings, vicious symphonic metal drums, a haunting dancing violin hook over low organ chords, dangerous and agile. Heartfelt soaring lead melody, aching minor-key harmonies, powerful syncopated bass, crisp fast live drums from the first bar, brilliant stereo mix. Intense boss battle, rising counterpoint and dazzling solo climax. Nonstop rhythmic energy and full arrangement throughout, original composition, instrumental only.",
-    "seed": 9623291,
-    "take": "witch1-0",
+    "seed": 9623908,
+    "take": "witch1-1",
     "bpm": 180,
     "key": "D minor",
     "fallback": "silence",
     "loop": false,
     "metrics": {
-      "seconds": 128.1,
-      "gameTicks": 7686,
+      "seconds": 169.7,
+      "gameTicks": 10182,
       "sampleRate": 48000,
-      "frames": 6148800,
-      "renderSeconds": 162.0,
+      "frames": 8145600,
+      "renderSeconds": 210.0,
       "startSeconds": 0.0,
-      "peak": 0.7887,
-      "rms": 0.1331,
+      "peak": 0.802,
+      "rms": 0.1336,
       "fadeOutMs": 700
     }
   },
@@ -2109,14 +2543,14 @@
     "fallback": "silence",
     "loop": false,
     "metrics": {
-      "seconds": 128.1,
-      "gameTicks": 7686,
+      "seconds": 169.7,
+      "gameTicks": 10182,
       "sampleRate": 48000,
-      "frames": 6148800,
-      "renderSeconds": 162.0,
+      "frames": 8145600,
+      "renderSeconds": 210.0,
       "startSeconds": 0.0,
-      "peak": 0.7,
-      "rms": 0.1337,
+      "peak": 0.7472,
+      "rms": 0.1334,
       "fadeOutMs": 700
     }
   },
@@ -2161,14 +2595,14 @@
     "fallback": "silence",
     "loop": false,
     "metrics": {
-      "seconds": 128.1,
-      "gameTicks": 7686,
+      "seconds": 169.7,
+      "gameTicks": 10182,
       "sampleRate": 48000,
-      "frames": 6148800,
-      "renderSeconds": 162.0,
-      "startSeconds": 4.9,
-      "peak": 0.782,
-      "rms": 0.1332,
+      "frames": 8145600,
+      "renderSeconds": 210.0,
+      "startSeconds": 9.0,
+      "peak": 0.742,
+      "rms": 0.1337,
       "fadeOutMs": 700
     }
   },
@@ -2213,14 +2647,14 @@
     "fallback": "silence",
     "loop": false,
     "metrics": {
-      "seconds": 128.1,
-      "gameTicks": 7686,
+      "seconds": 169.7,
+      "gameTicks": 10182,
       "sampleRate": 48000,
-      "frames": 6148800,
-      "renderSeconds": 162.0,
+      "frames": 8145600,
+      "renderSeconds": 210.0,
       "startSeconds": 0.0,
-      "peak": 0.872,
-      "rms": 0.1227,
+      "peak": 0.8663,
+      "rms": 0.1117,
       "fadeOutMs": 700
     }
   },
@@ -2258,21 +2692,21 @@
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
     "prompt": "188 BPM, full throttle instrumental Japanese arcade soundtrack, virtuosic melodic speed rock and driving drum and bass. Melodic power metal with angelic sweeping orchestral backing, piercing trumpet theme, double bass drums, blazing electric guitar solo and crashing cymbals, falling stars. Heartfelt soaring lead melody, aching minor-key harmonies, powerful syncopated bass, crisp fast live drums from the first bar, brilliant stereo mix. Intense boss battle, rising counterpoint and dazzling solo climax. Nonstop rhythmic energy and full arrangement throughout, original composition, instrumental only.",
-    "seed": 9666259,
-    "take": "witch5-0",
+    "seed": 9667493,
+    "take": "witch5-2",
     "bpm": 188,
     "key": "F# minor",
     "fallback": "silence",
     "loop": false,
     "metrics": {
-      "seconds": 128.1,
-      "gameTicks": 7686,
+      "seconds": 169.7,
+      "gameTicks": 10182,
       "sampleRate": 48000,
-      "frames": 6148800,
-      "renderSeconds": 162.0,
+      "frames": 8145600,
+      "renderSeconds": 210.0,
       "startSeconds": 0.0,
-      "peak": 0.7958,
-      "rms": 0.1254,
+      "peak": 0.7137,
+      "rms": 0.1331,
       "fadeOutMs": 700
     }
   },
@@ -2310,22 +2744,27 @@
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
     "prompt": "190 BPM, full throttle instrumental Japanese arcade soundtrack, virtuosic melodic speed rock and driving drum and bass. Tempestuous virtuoso cello and electric guitar in dramatic dialogue, rushing arpeggios and breakneck melodic metal drums, tidal waves of brass. Heartfelt soaring lead melody, aching minor-key harmonies, powerful syncopated bass, crisp fast live drums from the first bar, brilliant stereo mix. Intense boss battle, rising counterpoint and dazzling solo climax. Nonstop rhythmic energy and full arrangement throughout, original composition, instrumental only.",
-    "seed": 9677618,
-    "take": "witch6-1",
+    "seed": 9678852,
+    "take": "witch6-3",
     "bpm": 190,
     "key": "G minor",
     "fallback": "silence",
     "loop": false,
     "metrics": {
-      "seconds": 128.1,
-      "gameTicks": 7686,
+      "seconds": 169.7,
+      "gameTicks": 10182,
       "sampleRate": 48000,
-      "frames": 6148800,
-      "renderSeconds": 162.0,
-      "startSeconds": 12.6,
-      "peak": 0.8804,
-      "rms": 0.1314,
-      "fadeOutMs": 700
+      "frames": 8145600,
+      "renderSeconds": 210.0,
+      "startSeconds": 0.0,
+      "peak": 0.9032,
+      "rms": 0.1222,
+      "fadeOutMs": 700,
+      "cut": {
+        "at": 112.28,
+        "beats": 4,
+        "crossfadeMs": 160
+      }
     }
   },
   {
@@ -2369,13 +2808,13 @@
     "fallback": "silence",
     "loop": false,
     "metrics": {
-      "seconds": 128.1,
-      "gameTicks": 7686,
+      "seconds": 169.7,
+      "gameTicks": 10182,
       "sampleRate": 48000,
-      "frames": 6148800,
-      "renderSeconds": 162.0,
-      "startSeconds": 1.8,
-      "peak": 0.7531,
+      "frames": 8145600,
+      "renderSeconds": 210.0,
+      "startSeconds": 1.2,
+      "peak": 0.6871,
       "rms": 0.1331,
       "fadeOutMs": 700
     }
@@ -2421,14 +2860,14 @@
     "fallback": "silence",
     "loop": false,
     "metrics": {
-      "seconds": 189.7,
-      "gameTicks": 11382,
+      "seconds": 231.3,
+      "gameTicks": 13878,
       "sampleRate": 48000,
-      "frames": 9105600,
-      "renderSeconds": 234.0,
-      "startSeconds": 15.3,
-      "peak": 0.8064,
-      "rms": 0.1311,
+      "frames": 11102400,
+      "renderSeconds": 282.0,
+      "startSeconds": 21.6,
+      "peak": 0.7207,
+      "rms": 0.1335,
       "fadeOutMs": 700
     }
   }

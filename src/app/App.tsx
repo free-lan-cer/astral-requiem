@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef, useLayoutEffect, type ReactNode } from 'react'
 import { levels, difficulties, type Level } from '../data/patterns'
 import { picture, background } from '../data/files'
-import { stages, tracks, musicTitle } from '../data/stages'
+import { spellIcon, stages, tracks, musicTitle } from '../data/stages'
 import { World, type Start } from '../game/core/world'
+import { keyCode } from '../game/core/input'
 import { Orchestra } from '../game/systems/sound'
 import { restore, save, type Options, type Profile } from './save'
 import { Battle, skills, scoreText, stageNo, formatTime } from './Battle'
@@ -59,7 +60,7 @@ function Help() {
           <kbd>방향키 / WASD</kbd>
         </div>
         <div>
-          <b>저속 이동 · 집중 사격 · 피격점 표시</b>
+          <b>저속 이동 · Z와 함께 누르면 유도탄</b>
           <kbd>Shift</kbd>
         </div>
         <div>
@@ -67,7 +68,7 @@ function Help() {
           <kbd>Esc</kbd>
         </div>
         <p>
-          마력은 자동으로 회복됩니다. 적을 처치하거나 탄에 스치면 기본탄도 강해집니다.
+          마력은 자동으로 회복됩니다. 적을 처치하고 스펠을 돌파하면 기본탄이 강해집니다.
           <br />
           X로 폭탄을 쓰면 적탄이 사라집니다. 다음 면에서 생명력이 3으로 회복됩니다.
         </p>
@@ -194,7 +195,7 @@ function PracticeSpells({
   return (
     <Panel title="연습 구간 선택" sub="Practice · 03 / 03" wide>
       <p className="route-label">
-        {stageNo(stage)}　{s.name}　·　{difficulties[level].label}　·　생명력 3
+        {stageNo(stage)}　{s.name}　·　{difficulties[level].label}　·　생명력 3　·　화력 MAX
       </p>
       <div className="phase-grid">
         <div className="witch-preview">
@@ -212,7 +213,7 @@ function PracticeSpells({
               key={phase.name}
               onClick={() => start({ stage, level, practice: true, phase: i })}
             >
-              <img className="spell-art" src={picture('skill/spell' + (stage + 1) + (i + 1))} alt="" />
+              <img className="spell-art" src={picture(spellIcon(stage, i))} alt="" />
               {phase.name}
             </button>
           ))}
@@ -339,12 +340,13 @@ export function App() {
           all.findIndex(el => el.classList.contains('selected')),
         )
       const el = all[idx]
-      const dir = ['ArrowDown', 'KeyS', 'ArrowRight', 'KeyD'].includes(e.code)
+      const code = keyCode(e)
+      const dir = ['ArrowDown', 'KeyS', 'ArrowRight', 'KeyD', 'Numpad2', 'Numpad6'].includes(code)
         ? 1
-        : ['ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA'].includes(e.code)
+        : ['ArrowUp', 'KeyW', 'ArrowLeft', 'KeyA', 'Numpad8', 'Numpad4'].includes(code)
           ? -1
           : 0
-      const sideways = ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(e.code)
+      const sideways = ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'Numpad4', 'Numpad6'].includes(code)
       if (dir) {
         e.preventDefault()
         if (page === 'practice' && idx < stages.length) {
@@ -529,7 +531,7 @@ export function App() {
                   </p>
                   <strong>{scoreText(world.score)}</strong>
                   <div>
-                    격파 {world.kills}　그레이즈 {world.grazes}　피격 {world.misses}
+                    격파 {world.kills}　피격 {world.misses}
                   </div>
                   {win && (
                     <div>
@@ -598,7 +600,7 @@ export function App() {
               )}
             </div>
             {storageError && <span>기록 저장 불가</span>}
-            {main && <small>Ver. 1.2.0　·　{stages.length} STAGES</small>}
+            {main && <small>Ver. 1.5.1　·　{stages.length} STAGES</small>}
           </footer>
         </div>
       )}

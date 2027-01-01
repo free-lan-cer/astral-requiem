@@ -7,7 +7,6 @@ const levels: Record<Sfx, number> = {
   fire: 0.8,
   stream: 0.2,
   fade: 0.42,
-  graze: 0.3,
   hurt: 0.86,
   burst: 0.32,
   shift: 0.7,
@@ -15,6 +14,9 @@ const levels: Record<Sfx, number> = {
   decide: 0.53,
   nova: 0.88,
   alert: 0.74,
+  chime: 0.43,
+  arc: 0.72,
+  bloom: 0.65,
 }
 export class Orchestra {
   private ctx?: AudioContext
