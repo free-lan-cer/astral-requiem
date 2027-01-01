@@ -13,7 +13,8 @@ function survival(barrage: Barrage, time: number, boss: Point, player: Point) {
   const cycle = Math.floor(time / finaleCycle)
   const beat = time % finaleCycle
   const part = finalePart(cycle)
-  const formation = newFormation('lastLight', 'hard', beat, cycle, barrage.specs.lastLight.color)
+  const hard = barrage.level === 'hard'
+  const formation = newFormation('lastLight', barrage.level, beat, cycle, barrage.specs.lastLight.color)
   if (formation) barrage.formation = formation
   const f = barrage.formation
   if (!f || f.cycle !== cycle) return
@@ -24,21 +25,23 @@ function survival(barrage: Barrage, time: number, boss: Point, player: Point) {
       if (tick !== i * 58 - 24) continue
       const side = f.side * (i === 1 ? -1 : 1)
       barrage.cues.push({ x: 240, y: 126, age: 0, color: 2 })
-      for (let j = -12; j <= 12; j++) {
-        const a = j * 0.105
-        if (Math.abs(a - side * 0.235) < 0.23) continue
+      const half = hard ? 16 : 12
+      for (let j = -half; j <= half; j++) {
+        const a = j * 1.26 / half
+        if (Math.abs(a - side * 0.235) < (hard ? 0.185 : 0.23)) continue
         barrage.add(240, 126, Math.PI / 2 + a, 151, 2, 'orb')
       }
     }
     return
   }
-  if (tick >= -46 && tick < 174 && (tick + 46) % (part === 2 ? 55 : 69) === 0) {
+  const period = part === 2 ? (hard ? 42 : 55) : (hard ? 51 : 69)
+  if (tick >= -46 && tick < 174 && (tick + 46) % period === 0) {
     const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
     barrage.cues.push({ ...boss, age: 0, color: 1 })
     for (const offset of [-0.21, 0, 0.21]) barrage.add(boss.x, boss.y, angle + offset, 148, 1, 'pearl')
   }
   if (tick === -32 || tick === 62 || (part === 2 && tick === 128)) {
-    const teeth = part === 2 ? 32 : 24
+    const teeth = (part === 2 ? 32 : 24) + (hard ? 8 : 0)
     for (let j = 0; j < teeth; j++) {
       if ((j + cycle) % 4 === 0) continue
       const a = ((j + (tick > 0 ? 0.5 : 0)) * Math.PI * 2) / teeth
@@ -114,8 +117,9 @@ export function cast(
 ) {
   const [duration, first, answer, counter] = scores[spell.motif]
   const hard = barrage.level === 'hard'
-  if (hard && spell.motif === 'lastLight') return survival(barrage, time, boss, player)
-  const length = hard ? duration - 24 : duration
+  const counterattacks = barrage.level !== 'easy'
+  if (counterattacks && spell.motif === 'lastLight') return survival(barrage, time, boss, player)
+  const length = counterattacks ? duration - 24 : duration
   const cycle = Math.floor(time / length)
   const beat = time % length
   const side = cycle % 2 === 0 ? 1 : -1
@@ -123,6 +127,27 @@ export function cast(
   const origin = { x: boss.x, y: boss.y }
   const formation = newFormation(id, barrage.level, beat, cycle, barrage.specs[id].color)
   if (formation) barrage.formation = formation
+  // Hard: bait a shot from one flank, then move before the crossing volley
+  // arrives. Aim is fixed at launch. Leave the moving beam corridors clear.
+  if (hard) {
+    const contact = barrage.formation
+    const open = contact && contact.cycle === cycle
+    const puppet = id === 'crossbar' || id === 'solo'
+    const cue = open ? contact.warning + contact.active - (puppet ? 44 : 68) : Math.floor(first * 0.47)
+    const clock = open ? contact.age : beat
+    if (clock === cue || clock === cue + 37) {
+      const echo = clock !== cue
+      const x = 240 + side * (echo ? -166 : 166)
+      const y = echo ? 122 : 81
+      const angle = Math.atan2(player.y - y, player.x - x)
+      const color = (barrage.specs[id].color + (echo ? 1 : 2)) % 4
+      barrage.cues.push({ x, y, age: 0, color })
+      const spread = echo ? 0.137 : 0.204
+      for (let i = -2; i <= 2; i++) {
+        barrage.add(x, y, angle + spread * i, echo ? 197 : 163, color, echo ? 'needle' : 'orb')
+      }
+    }
+  }
   // The crystal packets take the place of the old twin ray volley.
   if (id === 'twinRays' && beat < first) return
   const display = barrage.formation
@@ -194,7 +219,7 @@ export function cast(
     if (id === 'eventHorizon' && beat > 0) return
     emit(id, beat)
     // A second pulse comes from the reflected position on hard.
-    if (hard && beat === Math.floor(first / 2) && !display) {
+    if (counterattacks && beat === Math.floor(first / 2) && !display) {
       const echo = { x: 480 - origin.x, y: Math.max(55, origin.y - 38) }
       const spec = barrage.specs[id]
       if (spec.mode !== 'laser') barrage.cues.push({ ...echo, age: 0, color: spec.color })
@@ -211,7 +236,7 @@ export function cast(
     if (barrage.level !== 'easy' || clock < 70) emit(key, clock + start, boss)
     return
   }
-  if (hard) {
+  if (counterattacks) {
     // Open a flank before the next movement. The counter has its own
     // telegraph and fires from the opposite side on every other cycle.
     const from = { x: 240 + side * 138, y: 96 }

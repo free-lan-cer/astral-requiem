@@ -46,7 +46,7 @@ function Help() {
   return (
     <Panel title="조작 방법" sub="How to Play" wide>
       <div className="manual">
-        <p>세렌과 함께 별의 기억을 빼앗은 여덟 마녀의 결계를 해방하세요.</p>
+        <p>별빛이 모두 사라지기 전에 여덟 결계를 깨고 검은 별을 막으세요.</p>
         {skills.map(([key, hot, label, desc]) => (
           <div key={key}>
             <img src={picture('skill/' + key)} alt="" />
@@ -553,7 +553,7 @@ export function App() {
                 <p>
                   긴 밤이 끝나고 도시 위로 별빛이 스며들었다.
                   <br />
-                  소녀는 마력포를 내려놓고 첫 아침을 기억에 새겼다.
+                  검은 별이 사라진 자리에서 첫 새벽이 밝아 왔다.
                 </p>
                 <small>ALL CLEAR · {difficulties[level].label}</small>
                 <strong>{scoreText(world.score)}</strong>
@@ -600,7 +600,7 @@ export function App() {
               )}
             </div>
             {storageError && <span>기록 저장 불가</span>}
-            {main && <small>Ver. 1.8.0　·　{stages.length} STAGES</small>}
+            {main && <small>Ver. 1.9.0　·　{stages.length} STAGES</small>}
           </footer>
         </div>
       )}

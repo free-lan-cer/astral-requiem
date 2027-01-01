@@ -88,6 +88,23 @@ function materials() {
       c.quadraticCurveTo(-2, -2, 0, -24)
       c.fill()
     }),
+    guide: tile(32, 88, c => {
+      // Open turquoise chevron, never the round filled shape of enemy shots.
+      const trail = c.createLinearGradient(0, -32, 0, 44)
+      trail.addColorStop(0, '#bafff1')
+      trail.addColorStop(0.25, '#32ffd2')
+      trail.addColorStop(1, '#00d7bd00')
+      c.fillStyle = trail
+      c.beginPath()
+      c.moveTo(0, -40)
+      c.lineTo(15, 4)
+      c.lineTo(5, -6)
+      c.lineTo(0, 44)
+      c.lineTo(-5, -6)
+      c.lineTo(-15, 4)
+      c.closePath()
+      c.fill()
+    }),
     shot: tile(20, 72, c => {
       const g = c.createLinearGradient(0, -36, 0, 36)
       g.addColorStop(0, '#fff')

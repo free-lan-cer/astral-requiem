@@ -106,16 +106,16 @@
     "type": "image",
     "relativePath": "assets/title/sidera.webp",
     "source": "local-llm-asset",
-    "model": "animagine-xl-4.0-opt.safetensors",
+    "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "1girl, solo, original, adult, (silvery white hair:1.25), very long flowing hair blowing to the right, bangs, blue eyes, golden star hair ornament, black hair bow, elegant ornate black and dark blue gothic military dress, gold embroidery, high collar, white frills, sapphire brooch, long sleeves, upper body, looking over shoulder at viewer, serious, from side, facing left, beautiful face, dynamic angle, holding a gold staff with a glowing blue crystal, night, huge luminous full moon behind head, sparkling starry night sky, night city lights, fantasy gothic city, towers in distance, dark blue sky, glowing blue butterflies, purple nebula, rim lighting, backlighting, detailed background, detailed anime fantasy illustration, dramatic lighting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 8191574,
+    "prompt": "scenery, no humans, vast cosmic night, a shattered moon surrounded by a huge luminous golden elliptical ring and floating debris, radiant amber light bursting through fissures, above dark sapphire mountains and a still reflective lake, meteor shower, deep space, distant stars, panoramic cinematic matte painting, atmospheric perspective, intricate textures, dramatic lighting, high contrast, midnight blue shadows, fine art fantasy environment concept art, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 5397541,
     "take": "sidera",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 1216,
-      "height": 896
+      "width": 1344,
+      "height": 800
     }
   },
   {
@@ -1757,9 +1757,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "124 BPM. Cinematic electronic score. Cinematic analogue electronica, wide granular string pads, a low bowed cello theme answered by a distant bell over a warm pulsing kick, bittersweet anticipation. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1793121,
-    "take": "title-0",
+    "prompt": "124 BPM, F# minor, cinematic electronic instrumental game soundtrack. Cinematic electronic score. Cinematic analogue electronica, wide granular string pads, a low bowed cello theme answered by a distant bell over a warm pulsing kick, bittersweet anticipation. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1795589,
+    "take": "title-4",
     "bpm": 124,
     "key": "F# minor",
     "fallback": "silence",
@@ -1769,19 +1769,22 @@
       "sampleRate": 48000,
       "frames": 2972800,
       "renderSeconds": 100.0,
-      "peak": 0.4272,
+      "peak": 0.558,
       "rms": 0.113,
-      "introRms": 0.1108,
+      "introRms": 0.1187,
       "crossfadeMs": 968
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "title-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 15.54,
+      "trimmedRests": [
+        [
+          96.4,
+          100.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/ending",
@@ -1790,9 +1793,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "118 BPM. Cinematic electronic score. Warm post-rock and analogue electronica, long lyrical cello lines, luminous reversed guitar chords over a soft heartbeat groove, bittersweet sunrise. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1884428,
-    "take": "ending-0",
+    "prompt": "118 BPM, A major, cinematic electronic instrumental game soundtrack. Cinematic electronic score. Warm post-rock and analogue electronica, long lyrical cello lines, luminous reversed guitar chords over a soft heartbeat groove, bittersweet sunrise. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1886896,
+    "take": "ending-4",
     "bpm": 118,
     "key": "A major",
     "fallback": "silence",
@@ -1802,19 +1805,22 @@
       "sampleRate": 48000,
       "frames": 3124000,
       "renderSeconds": 100.0,
-      "peak": 0.4124,
-      "rms": 0.1125,
-      "introRms": 0.111,
+      "peak": 0.6342,
+      "rms": 0.113,
+      "introRms": 0.1104,
       "crossfadeMs": 1017
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "ending-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 15.98,
+      "trimmedRests": [
+        [
+          93.6,
+          100.0
+        ]
+      ]
+    }
   },
   {
     "id": "sfx/shots",
@@ -2483,9 +2489,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "162 BPM. Cinematic electronic score. Nocturnal breakbeat, muted electric guitar chops and sequenced analogue bass under a fragile bowed cello melody, shimmering city lights. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1798492,
-    "take": "road1-0",
+    "prompt": "162 BPM, A minor, cinematic electronic instrumental game soundtrack. Cinematic electronic score. Nocturnal breakbeat, muted electric guitar chops and sequenced analogue bass under a fragile bowed cello melody, shimmering city lights. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1800960,
+    "take": "road1-4",
     "bpm": 162,
     "key": "A minor",
     "fallback": "silence",
@@ -2495,20 +2501,23 @@
       "sampleRate": 48000,
       "frames": 2304000,
       "renderSeconds": 72.0,
-      "peak": 0.4486,
-      "rms": 0.1332,
-      "introRms": 0.1353,
+      "peak": 0.735,
+      "rms": 0.134,
+      "introRms": 0.1217,
       "gameTicks": 2880,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "road1-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 0.74,
+      "trimmedRests": [
+        [
+          68.5,
+          72.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/witch1",
@@ -2517,9 +2526,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "172 BPM, full throttle instrumental cinematic industrial rock, live double kick drums, hard driving electronic metal, fast drum and bass. Dark electro breakbeat, crushing kick and snarling bass riff, syncopated string stabs, an obsessive three note bell figure dissolves into a bold cello hook. Huge melodic electric guitar and bowed strings over pounding breakbeats, dramatic minor key climax, nonstop full arrangement, powerful instrumental only.",
-    "seed": 1805714,
-    "take": "witch1-3",
+    "prompt": "172 BPM, D minor, cinematic electronic instrumental game soundtrack. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Dark electro breakbeat, crushing kick and snarling bass riff, syncopated string stabs, an obsessive three note bell figure dissolves into a bold cello hook. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1806331,
+    "take": "witch1-4",
     "bpm": 172,
     "key": "D minor",
     "fallback": "silence",
@@ -2529,20 +2538,23 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4408,
-      "rms": 0.1337,
-      "introRms": 0.1349,
+      "peak": 0.8049,
+      "rms": 0.1334,
+      "introRms": 0.1413,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "witch1-3",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 27.28,
+      "trimmedRests": [
+        [
+          202.7,
+          213.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/road2",
@@ -2551,9 +2563,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "166 BPM. Cinematic electronic score. Liquid two step, glacial glass mallets with stereo echoes, rippling sub bass, short haunting phrases from a breathy reed synth. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1809234,
-    "take": "road2-0",
+    "prompt": "166 BPM, E minor, cinematic electronic instrumental game soundtrack. Cinematic electronic score. Liquid two step, glacial glass mallets with stereo echoes, rippling sub bass, short haunting phrases from a breathy reed synth. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1811702,
+    "take": "road2-4",
     "bpm": 166,
     "key": "E minor",
     "fallback": "silence",
@@ -2563,20 +2575,23 @@
       "sampleRate": 48000,
       "frames": 2304000,
       "renderSeconds": 72.0,
-      "peak": 0.4744,
-      "rms": 0.1334,
-      "introRms": 0.134,
+      "peak": 0.6748,
+      "rms": 0.1333,
+      "introRms": 0.1381,
       "gameTicks": 2880,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "road2-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 11.9,
+      "trimmedRests": [
+        [
+          66.2,
+          72.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/witch2",
@@ -2585,9 +2600,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "174 BPM. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Neurofunk, razor sharp snare and mirrored distorted bass calls, crystalline struck glass hook answering in alternating channels. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1814605,
-    "take": "witch2-0",
+    "prompt": "174 BPM, B minor, cinematic electronic instrumental game soundtrack. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Neurofunk, razor sharp snare and mirrored distorted bass calls, crystalline struck glass hook answering in alternating channels. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1817073,
+    "take": "witch2-4",
     "bpm": 174,
     "key": "B minor",
     "fallback": "silence",
@@ -2597,19 +2612,43 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4191,
-      "rms": 0.1337,
-      "introRms": 0.1306,
+      "peak": 0.7718,
+      "rms": 0.1331,
+      "introRms": 0.1428,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 21.72,
+      "trimmedRests": [
+        [
+          67.8,
+          69.0
+        ],
+        [
+          78.9,
+          80.0
+        ],
+        [
+          134.1,
+          135.2
+        ],
+        [
+          145.1,
+          146.2
+        ],
+        [
+          201.8,
+          203.3
+        ],
+        [
+          203.4,
+          213.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/road3",
@@ -2618,9 +2657,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "164 BPM. Cinematic electronic score. Mechanical electro, ticking found percussion and prepared strings, angular bass ostinato shifting against tight broken beats. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1819976,
-    "take": "road3-0",
+    "prompt": "164 BPM, G minor, cinematic electronic instrumental game soundtrack. Cinematic electronic score. Mechanical electro, ticking found percussion and prepared strings, angular bass ostinato shifting against tight broken beats. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1822444,
+    "take": "road3-4",
     "bpm": 164,
     "key": "G minor",
     "fallback": "silence",
@@ -2630,20 +2669,23 @@
       "sampleRate": 48000,
       "frames": 2880000,
       "renderSeconds": 86.0,
-      "peak": 0.4433,
-      "rms": 0.1333,
-      "introRms": 0.1324,
+      "peak": 0.7864,
+      "rms": 0.1335,
+      "introRms": 0.123,
       "gameTicks": 3600,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "road3-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 3.04,
+      "trimmedRests": [
+        [
+          84.4,
+          86.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/witch3",
@@ -2652,9 +2694,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "170 BPM, full throttle instrumental cinematic industrial rock, live double kick drums, hard driving electronic metal, fast drum and bass. Industrial techno, huge gated kick, clattering metal and syncopated modular bass sequence, tense stop time accents and a low bowed ostinato. Huge melodic electric guitar and bowed strings over pounding breakbeats, dramatic minor key climax, nonstop full arrangement, powerful instrumental only.",
-    "seed": 1827198,
-    "take": "witch3-3",
+    "prompt": "170 BPM, C# minor. Melodic drum and bass, full instrumental mix, continuous rolling drums and a soaring synthesizer theme, driving bass riff and shimmering electric guitars. Industrial techno, huge gated kick, clattering metal and syncopated modular bass sequence, tense stop time accents and a low bowed ostinato. High energy from start to finish, dense full band, no vocals.",
+    "seed": 1828432,
+    "take": "witch3-5",
     "bpm": 170,
     "key": "C# minor",
     "fallback": "silence",
@@ -2664,19 +2706,27 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4181,
-      "rms": 0.1336,
-      "introRms": 0.1366,
+      "peak": 0.8587,
+      "rms": 0.1327,
+      "introRms": 0.1326,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 21.78,
+      "trimmedRests": [
+        [
+          0.0,
+          10.3
+        ],
+        [
+          205.8,
+          213.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/road4",
@@ -2685,9 +2735,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "156 BPM. Cinematic electronic score. Theatrical trip hop in double time, detuned toy keys and plucked viola on a lurching broken drum groove, eerie and elegant. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1830718,
-    "take": "road4-0",
+    "prompt": "156 BPM, C minor, cinematic electronic instrumental game soundtrack. Cinematic electronic score. Theatrical trip hop in double time, detuned toy keys and plucked viola on a lurching broken drum groove, eerie and elegant. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1833186,
+    "take": "road4-4",
     "bpm": 156,
     "key": "C minor",
     "fallback": "silence",
@@ -2697,20 +2747,23 @@
       "sampleRate": 48000,
       "frames": 2880000,
       "renderSeconds": 86.0,
-      "peak": 0.4558,
-      "rms": 0.1336,
-      "introRms": 0.1356,
+      "peak": 0.839,
+      "rms": 0.134,
+      "introRms": 0.1487,
       "gameTicks": 3600,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "road4-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 0.73,
+      "trimmedRests": [
+        [
+          80.1,
+          86.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/witch4",
@@ -2719,9 +2772,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "168 BPM, full throttle instrumental cinematic industrial rock, live double kick drums, hard driving electronic metal, fast drum and bass. Dark cabaret meets distorted breakbeats, biting bass clarinet and clipped string chords over a giant slamming drum kit, dramatic puppet dance. Huge melodic electric guitar and bowed strings over pounding breakbeats, dramatic minor key climax, nonstop full arrangement, powerful instrumental only.",
-    "seed": 1837940,
-    "take": "witch4-3",
+    "prompt": "168 BPM, F minor, cinematic electronic instrumental game soundtrack. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Dark cabaret meets distorted breakbeats, biting bass clarinet and clipped string chords over a giant slamming drum kit, dramatic puppet dance. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1838557,
+    "take": "witch4-4",
     "bpm": 168,
     "key": "F minor",
     "fallback": "silence",
@@ -2731,20 +2784,23 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4319,
-      "rms": 0.1338,
-      "introRms": 0.1306,
+      "peak": 0.6867,
+      "rms": 0.1333,
+      "introRms": 0.1364,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch4-3",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 17.84,
+      "trimmedRests": [
+        [
+          204.1,
+          213.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/road5",
@@ -2753,9 +2809,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "170 BPM. Cinematic electronic score. Atmospheric jungle, radiant expansive granular synth chords over quick rolling drums, soaring slide guitar melody, hope and altitude. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1841460,
-    "take": "road5-0",
+    "prompt": "170 BPM, D major. Melodic drum and bass, full instrumental mix, continuous rolling drums and a soaring synthesizer theme, driving bass riff and shimmering electric guitars. Atmospheric jungle, radiant expansive granular synth chords over quick rolling drums, soaring slide guitar melody, hope and altitude. High energy from start to finish, dense full band, no vocals.",
+    "seed": 1844545,
+    "take": "road5-5",
     "bpm": 170,
     "key": "D major",
     "fallback": "silence",
@@ -2765,20 +2821,35 @@
       "sampleRate": 48000,
       "frames": 3456000,
       "renderSeconds": 100.0,
-      "peak": 0.4277,
-      "rms": 0.1338,
-      "introRms": 0.1369,
+      "peak": 0.9412,
+      "rms": 0.1335,
+      "introRms": 0.1513,
       "gameTicks": 4320,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "road5-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 1.23,
+      "trimmedRests": [
+        [
+          0.0,
+          10.0
+        ],
+        [
+          42.2,
+          43.4
+        ],
+        [
+          72.0,
+          72.9
+        ],
+        [
+          96.0,
+          100.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/witch5",
@@ -2787,9 +2858,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "178 BPM. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Cinematic drum and bass, massive reese bass and drums, two interlocking electric guitar riffs separating into a luminous anthem. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1846831,
-    "take": "witch5-0",
+    "prompt": "178 BPM, F# minor, cinematic electronic instrumental game soundtrack. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Cinematic drum and bass, massive reese bass and drums, two interlocking electric guitar riffs separating into a luminous anthem. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1849299,
+    "take": "witch5-4",
     "bpm": 178,
     "key": "F# minor",
     "fallback": "silence",
@@ -2799,20 +2870,23 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4191,
-      "rms": 0.1337,
-      "introRms": 0.1358,
+      "peak": 0.6816,
+      "rms": 0.1331,
+      "introRms": 0.1461,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch5-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 19.05,
+      "trimmedRests": [
+        [
+          206.7,
+          213.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/road6",
@@ -2821,9 +2895,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "166 BPM. Cinematic electronic score. Deep aquatic dub breaks, rolling low end, echoing kalimba and mournful bowed bass weaving through skittering percussion. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1852202,
-    "take": "road6-0",
+    "prompt": "166 BPM, C minor. Melodic drum and bass, full instrumental mix, continuous rolling drums and a soaring synthesizer theme, driving bass riff and shimmering electric guitars. Deep aquatic dub breaks, rolling low end, echoing kalimba and mournful bowed bass weaving through skittering percussion. High energy from start to finish, dense full band, no vocals.",
+    "seed": 1855287,
+    "take": "road6-5",
     "bpm": 166,
     "key": "C minor",
     "fallback": "silence",
@@ -2833,20 +2907,23 @@
       "sampleRate": 48000,
       "frames": 3456000,
       "renderSeconds": 100.0,
-      "peak": 0.4217,
-      "rms": 0.1336,
-      "introRms": 0.1282,
+      "peak": 0.9545,
+      "rms": 0.1329,
+      "introRms": 0.0523,
       "gameTicks": 4320,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "road6-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 5.81,
+      "trimmedRests": [
+        [
+          92.7,
+          100.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/witch6",
@@ -2855,9 +2932,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "174 BPM. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Heavy jungle, crashing toms and turbulent filtered bass swells, rhythmic reversed cymbals and a piercing electric cello lament. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1857573,
-    "take": "witch6-0",
+    "prompt": "174 BPM, G minor. Melodic drum and bass, full instrumental mix, continuous rolling drums and a soaring synthesizer theme, driving bass riff and shimmering electric guitars. Heavy jungle, crashing toms and turbulent filtered bass swells, rhythmic reversed cymbals and a piercing electric cello lament. High energy from start to finish, dense full band, no vocals.",
+    "seed": 1860658,
+    "take": "witch6-5",
     "bpm": 174,
     "key": "G minor",
     "fallback": "silence",
@@ -2867,20 +2944,23 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4296,
-      "rms": 0.1335,
-      "introRms": 0.1321,
+      "peak": 0.9394,
+      "rms": 0.1334,
+      "introRms": 0.125,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch6-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 18.84,
+      "trimmedRests": [
+        [
+          208.6,
+          213.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/road7",
@@ -2889,9 +2969,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "172 BPM. Cinematic electronic score. Driving desert electronica, hand drums under churning synth bass and gritty electric oud riffs, glowing ember textures. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1862944,
-    "take": "road7-0",
+    "prompt": "172 BPM, E minor, cinematic electronic instrumental game soundtrack. Cinematic electronic score. Driving desert electronica, hand drums under churning synth bass and gritty electric oud riffs, glowing ember textures. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1865412,
+    "take": "road7-4",
     "bpm": 172,
     "key": "E minor",
     "fallback": "silence",
@@ -2901,20 +2981,27 @@
       "sampleRate": 48000,
       "frames": 4032000,
       "renderSeconds": 114.0,
-      "peak": 0.4525,
-      "rms": 0.1336,
-      "introRms": 0.1366,
+      "peak": 0.7279,
+      "rms": 0.1334,
+      "introRms": 0.1269,
       "gameTicks": 5040,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "road7-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 12.88,
+      "trimmedRests": [
+        [
+          0.0,
+          5.6
+        ],
+        [
+          106.2,
+          114.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/witch7",
@@ -2923,9 +3010,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "180 BPM, full throttle instrumental cinematic industrial rock, live double kick drums, hard driving electronic metal, fast drum and bass. Fierce industrial metal, down tuned baritone guitar riff against pounding double kicks, burning distorted synth bends and a defiant string refrain. Huge melodic electric guitar and bowed strings over pounding breakbeats, dramatic minor key climax, nonstop full arrangement, powerful instrumental only.",
-    "seed": 1870166,
-    "take": "witch7-3",
+    "prompt": "180 BPM, B minor, cinematic electronic instrumental game soundtrack. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Fierce industrial metal, down tuned baritone guitar riff against pounding double kicks, burning distorted synth bends and a defiant string refrain. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1870783,
+    "take": "witch7-4",
     "bpm": 180,
     "key": "B minor",
     "fallback": "silence",
@@ -2935,19 +3022,23 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4114,
-      "rms": 0.1336,
-      "introRms": 0.1329,
+      "peak": 0.7437,
+      "rms": 0.1329,
+      "introRms": 0.1403,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 10.71,
+      "trimmedRests": [
+        [
+          210.1,
+          213.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/road8",
@@ -2956,9 +3047,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "176 BPM. Cinematic electronic score. Dystopian cinematic bass music, marching low drums and tense overdriven string pulses, distant glass bells tolling against a relentless breakbeat. Original instrumental, emotionally charged recurring motif, deep punchy low end, clear transients and wide stereo, continuous evolving arrangement, instrumental only.",
-    "seed": 1873686,
-    "take": "road8-0",
+    "prompt": "176 BPM, G# minor, cinematic electronic instrumental game soundtrack. Cinematic electronic score. Dystopian cinematic bass music, marching low drums and tense overdriven string pulses, distant glass bells tolling against a relentless breakbeat. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1876154,
+    "take": "road8-4",
     "bpm": 176,
     "key": "G# minor",
     "fallback": "silence",
@@ -2968,20 +3059,23 @@
       "sampleRate": 48000,
       "frames": 4032000,
       "renderSeconds": 114.0,
-      "peak": 0.424,
-      "rms": 0.1337,
-      "introRms": 0.1329,
+      "peak": 0.595,
+      "rms": 0.1336,
+      "introRms": 0.1153,
       "gameTicks": 5040,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "road8-0",
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 11.2,
+      "trimmedRests": [
+        [
+          111.0,
+          114.0
+        ]
+      ]
+    }
   },
   {
     "id": "bgm/witch8",
@@ -2990,9 +3084,9 @@
     "source": "local-llm-asset",
     "model": "acestep_v1.5_turbo.safetensors",
     "license": "ACE-Step 1.5 · commercial clearance pending",
-    "prompt": "182 BPM, full throttle instrumental cinematic industrial rock, live double kick drums, hard driving electronic metal, fast drum and bass. Cataclysmic hybrid industrial drum and bass, crushing first beat, huge half time bass hits under rapid live breakbeats, growling baritone guitar and an anguished cello anthem, rising final movement. Huge melodic electric guitar and bowed strings over pounding breakbeats, dramatic minor key climax, nonstop full arrangement, powerful instrumental only.",
-    "seed": 1880908,
-    "take": "witch8-3",
+    "prompt": "182 BPM, D minor, cinematic electronic instrumental game soundtrack. Immediate full band drop, hard drums and bass hook on beat one, relentless boss combat. Cataclysmic hybrid industrial drum and bass, crushing first beat, huge half time bass hits under rapid live breakbeats, growling baritone guitar and an anguished cello anthem, rising final movement. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, wide stereo, clean punchy modern production, seamless energy, no vocals.",
+    "seed": 1881525,
+    "take": "witch8-4",
     "bpm": 182,
     "key": "D minor",
     "fallback": "silence",
@@ -3002,19 +3096,46 @@
       "sampleRate": 48000,
       "frames": 11102400,
       "renderSeconds": 285.0,
-      "peak": 0.4029,
-      "rms": 0.1338,
-      "introRms": 0.126,
+      "peak": 0.7388,
+      "rms": 0.1334,
+      "introRms": 0.1425,
       "gameTicks": 13878,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-2",
-    "instrumentTakes": [
-      "witch2-0",
-      "witch3-3",
-      "witch4-0",
-      "witch7-3",
-      "witch8-3"
-    ]
+    "arrangement": "ace-planner-1",
+    "planner": true,
+    "edit": {
+      "startSeconds": 13.49,
+      "trimmedRests": [
+        [
+          1.6,
+          5.3
+        ],
+        [
+          6.8,
+          10.6
+        ],
+        [
+          12.1,
+          15.8
+        ],
+        [
+          17.4,
+          21.1
+        ],
+        [
+          81.9,
+          84.2
+        ],
+        [
+          124.5,
+          125.8
+        ],
+        [
+          280.6,
+          285.0
+        ]
+      ]
+    }
   }
 ]

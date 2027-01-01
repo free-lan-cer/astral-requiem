@@ -39,7 +39,7 @@ export type Sfx =
   | 'chime'
   | 'bloom'
 export type Effect = Point & { kind: 'spark' | 'break' | 'hit' | 'cast' | 'burst'; power: number }
-type Shot = Point & { guide: boolean; dx: number; dy: number; damage: number; bossDamage: number }
+type Shot = Point & { guide: boolean; dx: number; dy: number; damage: number; bossDamage: number; volley: number }
 export class World {
   readonly scene
   readonly d
@@ -47,7 +47,8 @@ export class World {
   readonly barrage
   readonly spawns
   readonly player
-  readonly shots = new Pool<Shot>(() => ({ guide: false, x: 0, y: 0, dx: 0, dy: 0, damage: 0, bossDamage: 0 }))
+  readonly shots = new Pool<Shot>(() => ({ guide: false, x: 0, y: 0, dx: 0, dy: 0, damage: 0, bossDamage: 0, volley: 0 }))
+  private lastFanHit = 0
   enemies: Enemy[] = []
   state: State = 'road'
   private bossStart?: number
@@ -111,7 +112,7 @@ export class World {
     return this.start.stage === stages.length - 1
   }
   get survival() {
-    return this.start.level === 'hard' && this.spell.motif === 'lastLight'
+    return this.start.level !== 'easy' && this.spell.motif === 'lastLight'
   }
   get exposed() {
     return (
@@ -234,7 +235,7 @@ export class World {
         for (const side of [-2, -1, 0, 1, 2]) {
           Object.assign(this.shots.get(), {
             x: p.x + side * 15, y: p.y - 12, dx: side * 3, dy: -9,
-            damage: 150, bossDamage: 150, guide: true,
+            damage: 150, bossDamage: 150, guide: true, volley: 0,
           })
         }
         this.sound('fire')
@@ -246,21 +247,28 @@ export class World {
       this.sound('shots')
       p.cool = 5
       const tier = p.tier
-      // Transfer tracking to the panels once they can sustain it on their own.
+      // At low power aim the central bolt once. Only focused shots steer in flight.
       const trackCore = this.state === 'boss' && tier < 2
+      const lead = trackCore && !p.focus
+        ? bossMotion(this.start.stage, this.phase, this.timer + Math.round((p.y - this.boss.y) / 16))
+        : undefined
       // At tier one, the two focused satellites already contribute 13.75 per volley.
       const coreDamage = tier === 0 ? 28 : p.focus ? 16.25 : 30
       const fire = (lateral: number, damage: number, guide = false) => {
         const side = Math.sign(lateral)
         const offset = guide ? side * 32 : (p.focus ? 10 : 13) * lateral
+        const aim = lead && !lateral
+          ? Math.atan2(lead.x - p.x, p.y - 12 - lead.y)
+          : 0
         Object.assign(this.shots.get(), {
           x: p.x + offset,
           y: p.y + (guide ? (Math.abs(lateral) === 1 ? 2 : 11) : -12),
-          dx: guide ? side * (2 + Math.abs(lateral)) : p.focus ? 0 : lateral * 1.32,
-          dy: guide ? -12 : -16,
+          dx: guide ? side * (2 + Math.abs(lateral)) : p.focus ? 0 : lateral * 2.25 + 16 * Math.sin(aim),
+          dy: guide ? -12 : -16 * Math.cos(aim),
           damage,
           bossDamage: trackCore && lateral === 0 ? coreDamage : damage * (guide ? 2.5 : 1.15),
-          guide: guide || (trackCore && lateral === 0),
+          guide: guide || (p.focus && trackCore && lateral === 0),
+          volley: !p.focus && tier >= 2 ? this.time : 0,
         })
       }
       fire(0, 14 + 2 * tier)
@@ -272,9 +280,9 @@ export class World {
           if (tier >= 2) fire(sign * 2, 2 + tier * 0.25, true)
           continue
         }
-        if (tier >= 1) fire(sign, 4 + tier * 0.5)
-        if (tier >= 2) fire(sign * 2, tier < 4 ? 5 + tier * 0.5 : 3 + tier * 0.5, tier < 4)
-        if (tier === 4) fire(sign * 3, 6.5, true)
+        if (tier >= 1) fire(sign, 5 + tier)
+        if (tier >= 2) fire(sign * 2, 5 + tier)
+        if (tier === 4) fire(sign * 3, 9)
       }
     }
     if (p.beam?.time === 1) this.sound('fade')
@@ -331,6 +339,11 @@ export class World {
       if (!used && bossOn && dist2(s, b) <= (bossRadius + 5) ** 2) {
         if (!this.survival) {
           b.hp -= s.bossDamage * (s.damage >= 100 && this.exposed ? 2 : 1)
+          // Award the primary impact once per spread, even on an outer hit.
+          if (s.volley > this.lastFanHit) {
+            this.lastFanHit = s.volley
+            b.hp -= 30
+          }
           b.hit = 3
         }
         used = true
@@ -448,7 +461,7 @@ export class World {
           ? spec.repeat
           : Math.min(
               spec.repeat,
-              rank === 1 || this.start.level === 'hard' ? 4 : this.start.level === 'easy' ? 2 : 3,
+              rank === 1 || this.start.level !== 'easy' ? 4 : 3,
             )
       const t = ++e.fireClock - 14
       if (t < 0 || t % spec.interval) continue

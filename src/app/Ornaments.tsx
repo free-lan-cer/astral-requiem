@@ -103,7 +103,7 @@ export function Logo() {
       </h1>
       <div className="subtitle">
         <i />
-        마녀의 종언
+        별의 종언
         <i />
       </div>
     </div>

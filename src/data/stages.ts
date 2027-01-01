@@ -251,7 +251,7 @@ export const stages: Scene[] = [
   },
   {
     name: '종말의 밤',
-    witch: '재앙의 마녀',
+    witch: '종언의 검은 별',
     art: 'storm',
     body: 'void',
     familiar: 'night',
@@ -352,7 +352,7 @@ export function validateStages(scenes: Scene[]) {
 }
 validateStages(stages)
 export function musicTitle(track: string) {
-  if (track === 'title') return '별을 잇는 서곡'
+  if (track === 'title') return '별의 종언'
   if (track === 'ending') return '다시 찾아온 새벽'
   const s = stages[Number(track.slice(-1)) - 1]
   return track.startsWith('road') ? s.road : s.boss

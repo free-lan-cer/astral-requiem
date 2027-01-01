@@ -14,7 +14,8 @@ SCORE=ROOT/'.local'/'ost17'
 SCORE.mkdir(parents=True,exist_ok=True)
 BRIEFS={name:(i,bpm,key,brief) for i,(name,bpm,key,brief) in enumerate(tracks)}
 # Selected performances for the distributed audio. Unlisted tracks use variation zero.
-SELECTED={'witch1':3,'witch3':3,'witch4':3,'witch7':3,'witch8':3}
+SELECTED={name:4 for name in BRIEFS}
+SELECTED.update(witch3=5,road5=5,witch6=5,road6=5)
 def picks():
     path=SCORE/'takes.json'
     return json.loads(path.read_text()) if path.exists() else {}
@@ -56,6 +57,17 @@ def compose(id,variation=0,seconds=None,planner=False):
                 'dramatic minor key climax, nonstop full arrangement, powerful instrumental only.')
         structure=('[Main Theme - heavy riff and double kick drums][Response - synth lead and live drums]'
                    '[Bridge - electric guitar solo][Climax - full drums and strings]')
+    if variation>=4:
+        planner=True
+        prompt=(f'{bpm} BPM, {key}, cinematic electronic instrumental game soundtrack. '+opening+brief+
+                '. Expressive harmonic progression, strong memorable original melody, lush atmospheric layers, '
+                'wide stereo, clean punchy modern production, seamless energy, no vocals.')
+        structure=('[Instrumental]\n[Main theme]\n[Development]\n[Climax]\n[Instrumental]')
+    if variation>=5:
+        prompt=(f'{bpm} BPM, {key}. Melodic drum and bass, full instrumental mix, continuous rolling '
+                'drums and a soaring synthesizer theme, driving bass riff and shimmering electric guitars. '
+                +brief+'. High energy from start to finish, dense full band, no vocals.')
+        structure='[Instrumental]\n[Drop]\n[Instrumental solo]\n[Drop]\n[Climax]'
     spec=assets.Spec(kind='music',prompt=prompt,ai=False,seed=1793121+i*5371+variation*617,structure=structure,
         music_model='ace_step_15',music_seconds=render,music_planner=planner,
         music_variation=variation+1,bpm=bpm,keyscale=key,meter='4',loop_mode='off',music_master=True,sound='wav').model_dump()

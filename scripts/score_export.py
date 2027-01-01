@@ -9,14 +9,50 @@ from battle_music import TICKS, SCORE, energy, quiet_regions, selection, BRIEFS
 from forge import ROOT, LIVE
 from neural_audio import write_audio
 from music_quality import export_section
-from ensemble import arrange, KIT, RATE
+from scipy.ndimage import gaussian_filter1d
 
 EXPORT=SCORE/'exports'
 EXPORT.mkdir(exist_ok=True)
 MANIFEST=ROOT/'assets-manifest.json'
 ALL={**TICKS, **{name:round(32*240*60/BRIEFS[name][1]) for name in ('title','ending')}}
-INSTRUMENTS=sorted({take for take,_,_ in KIT}|{'witch7-3'})
-ARRANGEMENT='ensemble-2'
+RATE=48000
+ARRANGEMENT='ace-planner-1'
+
+def performance(x, samples, boss, loop):
+    """Keep the ACE performance. Crossfade rests longer than a beat and
+    choose a clean downbeat with enough continuous material after it."""
+    cuts=quiet_regions(energy(x,RATE),.011)
+    for a,b in reversed(cuts):
+        left,right=round(a*RATE),round(b*RATE)
+        if a<.6:
+            x=x[right:]
+        elif len(x)-right<RATE//2:
+            x=x[:left]
+        else:
+            n=RATE//6
+            fade=np.linspace(0,np.pi/2,n,dtype='float32')[:,None]
+            bridge=x[left-n:left]*np.cos(fade)+x[right:right+n]*np.sin(fade)
+            x=np.concatenate([x[:left-n],bridge,x[right+n:]])
+    room=len(x)-samples-(2 if loop else 1)*RATE
+    if room<0:raise ValueError('Not enough continuous material in take')
+    hop=RATE//100
+    power=(x[:len(x)//hop*hop].reshape(-1,2*hop)**2).mean(1)
+    avg=np.sqrt(gaussian_filter1d(power,90))
+    # Slow ride on the bus, preserving the dynamics inside each bar.
+    gains=np.clip((.135/np.maximum(.02,avg))**.63,.56,2.1)
+    for j in range(0,len(x),RATE*5):
+        segment=x[j:j+RATE*5]
+        segment*=np.interp((j+np.arange(len(segment)))/hop,np.arange(len(gains)),gains)[:,None]
+    loud=power*gains**2
+    idx=np.arange(room//hop+1)
+    attack=np.sqrt(loud[idx+2])-np.sqrt(loud[np.maximum(0,idx-1)])
+    intro=np.sqrt(np.convolve(loud,np.ones(400)/400,'valid')[idx])
+    score=attack*.14+intro*(1 if boss else .47)-idx*(.000003 if boss else .000018)
+    start=max(0,int(np.argmax(score))-1)*hop
+    data=x[start:start+samples+2*RATE]
+    data=np.tanh(data*(.148/np.sqrt(np.mean(data**2)))/.84)*.84
+    return data,dict(startSeconds=start/RATE,trimmedRests=cuts)
+
 def export(name,variation=0):
     stem=f'{name}-{variation}'
     meta=json.loads((SCORE/(stem+'.json')).read_text(encoding='utf8'))
@@ -27,7 +63,7 @@ def export(name,variation=0):
     source=SCORE/(stem+'.wav')
     dest=EXPORT/(name+'.ogg')
     note=dest.with_suffix('.json')
-    if dest.exists() and note.exists() and note.stat().st_mtime>max(source.stat().st_mtime, Path(__file__).with_name('ensemble.py').stat().st_mtime):
+    if dest.exists() and note.exists() and note.stat().st_mtime>max(source.stat().st_mtime, Path(__file__).stat().st_mtime):
         saved=json.loads(note.read_text(encoding='utf8'))
         if saved.get('arrangement')==ARRANGEMENT and saved['take']==stem and saved['metrics']['seconds']==target:return saved
     x,rate=sf.read(source,dtype='float32',always_2d=True)
@@ -35,7 +71,7 @@ def export(name,variation=0):
     if rate!=RATE:raise ValueError('Expected 48 kHz instrument banks')
     samples=ALL[name]*(rate//60)
     # The menu cues wrap after 32 complete bars. Reserve two beats for the seam.
-    data=arrange(name,spec,x,target+1.5 if loop else target)
+    data,edit=performance(x,samples,name.startswith('witch'),loop)
     del x
     data,join=export_section(data,rate,target,dict(loop=loop,bpm=spec['bpm']))
     assert len(data)==samples
@@ -63,7 +99,9 @@ def export(name,variation=0):
         peak=round(peak,4),rms=round(rms,4),introRms=round(float(np.sqrt(np.mean(out[:s*4]**2))),4)))
     if loop:row['metrics'].update(crossfadeMs=join['crossfade_ms'])
     else:row['metrics'].update(gameTicks=TICKS[name],fadeOutMs=700)
-    row.update(arrangement=ARRANGEMENT,instrumentTakes=sorted(set(INSTRUMENTS+[stem])))
+    if name.startswith('witch') and row['metrics']['introRms']<.9*rms:
+        raise ValueError('Weak opening: '+name)
+    row.update(arrangement=ARRANGEMENT,planner=spec['music_planner'],edit=edit)
     temp.replace(dest)
     note.write_text(json.dumps(row,ensure_ascii=False,indent=2),encoding='utf8')
     print('ready',name,stem,target,round(peak,3),round(rms,3))

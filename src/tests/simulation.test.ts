@@ -49,6 +49,25 @@ test('Practice starts at MAX and Shift launches homing shots from both panels', 
   assert.equal(normal.shots.live.length, 1)
   assert.equal(normal.shots.live[0].guide, false)
 })
+test('Unfocused volleys keep their launch angles while focused panel shots turn', () => {
+  for (const power of [0, 25, 50, 75, 100]) {
+    const w = new World({ ...start, stage: 4, phase: 0, power })
+    while (w.state === 'arrival') w.step(empty)
+    w.player.x = 100
+    w.step({ ...empty, shoot: true })
+    const vectors = w.shots.live.map(s => [s.dx, s.dy])
+    assert.ok(w.shots.live.every(s => !s.guide))
+    if (power === 100) assert.deepEqual(vectors.map(v => v[0]), [0, -2.25, -4.5, -6.75, 2.25, 4.5, 6.75])
+    for (let i = 0; i < 6; i++) w.step(empty)
+    assert.deepEqual(w.shots.live.map(s => [s.dx, s.dy]), vectors)
+    w.step({ ...empty, shoot: true, focus: true })
+    const missile = w.shots.live.find(s => s.guide)
+    assert.ok(missile)
+    const dx = missile.dx
+    w.step(empty)
+    assert.notEqual(missile.dx, dx)
+  }
+})
 test('Road attacks leave a break before each new formation', () => {
   for (const level of levels)
     for (const stage of stages.keys()) {
@@ -509,13 +528,13 @@ test('Hard last light lasts sixty seconds under full fire with three different m
     assert.equal(w.boss.hp, w.boss.max)
     assert.equal(w.exposed, false)
   }
-  assert.deepEqual(geometries, [12, 3, 28])
+  assert.deepEqual(geometries, [14, 3, 34])
   assert.equal(w.state, 'boss')
   w.step(empty)
   assert.equal(w.state, 'collapse')
   assert.equal(w.defeated, 0)
-  for (const level of ['easy', 'normal'] as const)
-    assert.equal(new World({ ...start, level, stage: 7, phase: 4 }).survival, false)
+  assert.equal(new World({ ...start, stage: 7, phase: 4 }).survival, true)
+  assert.equal(new World({ ...start, level: 'easy', stage: 7, phase: 4 }).survival, false)
 })
 test('Final spell cannot be survived motionless in either bottom corner', () => {
   for (const x of [11, 469]) {
@@ -586,7 +605,7 @@ test('seeded random streams and random meteor positions repeat', () => {
 test('difficulty scales patterns and HP with three lives throughout', () => {
   assert.deepEqual(
     levels.map(l => tuning(patterns.halo, l).count),
-    [26, 31, 35],
+    [31, 35, 38],
   )
   assert.deepEqual(
     levels.map(l => new World({ ...start, level: l }).player.lives),
@@ -641,7 +660,8 @@ test('every practice entry ends after the selected phase', () => {
       const w = new World({ ...start, practice: true, stage, phase })
       assert.equal(w.spell, scene.phases[phase])
       for (let i = 0; i < 171; i++) w.step(empty)
-      w.boss.hp = 0
+      if (w.survival) w.timer = w.spell.seconds * 60 - 1
+      else w.boss.hp = 0
       for (let i = 0; i < 130; i++) w.step(empty)
       assert.equal(w.state, 'clear')
     }

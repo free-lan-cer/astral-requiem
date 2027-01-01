@@ -1,33 +1,12 @@
 export const difficulties = {
   easy: {
-    label: '쉬움',
-    density: 1,
-    speed: 0.9,
-    hp: 0.93,
-    lives: 3,
-    gain: 1.3,
-    cap: 950,
-    minInterval: 11,
+    label: '쉬움', density: 1.18, speed: 1, hp: 0.96, lives: 3, gain: 1.2, cap: 1500, minInterval: 8,
   },
   normal: {
-    label: '보통',
-    density: 1.18,
-    speed: 1,
-    hp: 1,
-    lives: 3,
-    gain: 1,
-    cap: 1500,
-    minInterval: 8,
+    label: '보통', density: 1.36, speed: 1.11, hp: 1.03, lives: 3, gain: 0.85, cap: 2100, minInterval: 5,
   },
   hard: {
-    label: '어려움',
-    density: 1.36,
-    speed: 1.11,
-    hp: 1.03,
-    lives: 3,
-    gain: 0.85,
-    cap: 2100,
-    minInterval: 5,
+    label: '어려움', density: 1.47, speed: 1.16, hp: 1.06, lives: 3, gain: 0.8, cap: 2450, minInterval: 5,
   },
 }
 export type Level = keyof typeof difficulties
@@ -292,8 +271,8 @@ export function tuning(pattern: Pattern, level: Level) {
   // Preserve the spacing of volleys that cross moving beam corridors.
   const corridor = [patterns.crossbar, patterns.dance, patterns.waltz, patterns.rose, patterns.sunburst, patterns.lantern, patterns.pyre].includes(pattern)
   const interleaved = [patterns.jellying, patterns.foam, patterns.spray, patterns.fireWing, patterns.plume, patterns.torch, patterns.cinder].includes(pattern)
-  const density = corridor ? { easy: 0.92, normal: 1.08, hard: 1.25 }[level] :
-    interleaved ? { easy: 0.97, normal: 1.14, hard: 1.32 }[level] : d.density
+  const density = corridor ? { easy: 1.08, normal: 1.25, hard: 1.25 }[level] :
+    interleaved ? { easy: 1.14, normal: 1.32, hard: 1.32 }[level] : d.density
   // Preserve the stagger between interleaved curtains, the waves and their gaps.
   const staggered =
     ['cross', 'sine', 'wave', 'laser', 'summon', 'split', 'bend', 'spiralFan', 'accel', 'orbit'].includes(
@@ -301,31 +280,23 @@ export function tuning(pattern: Pattern, level: Level) {
     ) || pattern === patterns.spray
   return {
     count: fixed
-      ? Math.max(1, pattern.count - (level === 'easy' ? 1 : 0))
+      ? pattern.count
       : Math.min(64, Math.max(1, Math.round(pattern.count * density))),
     interval: Math.max(
       d.minInterval,
       Math.round(
         pattern.interval *
-          (staggered ? 1 : level === 'hard' ? 0.95 : level === 'normal' ? 0.96 : 0.98) *
+          (staggered ? 1 : level === 'hard' ? 0.93 : level === 'normal' ? 0.95 : 0.96) *
           (pattern.mode === 'laser'
-            ? level === 'easy'
-              ? 0.94
-              : level === 'normal'
-                ? 0.85
-                : 0.76
-            : level === 'easy'
-              ? 0.96
-              : level === 'normal'
-                ? 0.83
-                : 0.71),
+            ? level === 'easy' ? 0.85 : 0.76
+            : level === 'easy' ? 0.83 : level === 'normal' || staggered ? 0.71 : 0.66),
       ),
     ),
     warning:
       pattern.mode === 'laser'
         ? Math.max(
             50,
-            Math.round(pattern.warning * (level === 'easy' ? 0.92 : level === 'normal' ? 0.78 : 0.68)),
+            Math.round(pattern.warning * (level === 'easy' ? 0.78 : 0.68)),
           )
         : pattern.warning,
     speed: pattern.speed * d.speed,

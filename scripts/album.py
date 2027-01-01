@@ -1,11 +1,9 @@
-"""Generate the selected local instrument banks and master all 18 cues."""
+"""Generate and master all 18 local ACE performances."""
 import sys
 from battle_music import compose, selection
-from score_export import ALL, INSTRUMENTS, export
+from score_export import ALL, export
 
 if __name__ == '__main__':
-    for source in INSTRUMENTS:
-        compose(*selection(source))
     for name in sys.argv[1:] or ALL:
         take=selection(name)
         compose(*take)

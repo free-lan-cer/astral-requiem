@@ -81,9 +81,10 @@ export function timeline(scene: Scene, index: number, level: Level = 'normal') {
       if (
         key !== '-' &&
         key !== 'g' &&
-        (level === 'hard' ? i % 2 === 0 : level === 'normal' ? i === 1 : i === 2 && a % 2 === 0)
+        (level === 'hard' ? i < 3 : level === 'normal' ? i % 2 === 0 : i === 1)
       ) {
-        send(58, 240 - dir * 123, 0, native[index], scene.escort, 4, -dir)
+        const flanker = level === 'hard' && i === 1
+        send(flanker ? 76 : 58, 240 - dir * 123, 0, native[index], flanker ? scene.accent : scene.escort, 4, -dir)
       }
       if (key === 'g') send(0, 240, -48, 'guard', scene.guard, 2)
       if ((key === 'n' || key === 'd' || key === 'm') && index > 0) {

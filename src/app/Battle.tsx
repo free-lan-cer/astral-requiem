@@ -17,7 +17,7 @@ export const stageNo = (n: number) => String(n + 1).padStart(2, '0')
 export const formatTime = (n: number) =>
   Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 export const skills = [
-  ['salvo', 'Z', '마력탄', 'V 자동 연사 전환 · Shift 집중 사격'],
+  ['salvo', 'Z', '마력탄', '확산 사격 · Shift 집중 유도 · V 자동 연사'],
   ['lumen', 'Ctrl', '마력 포격', '마력 100에서 대형 유도탄 발사'],
   ['novaheart', 'X', '폭탄', '탄막 소거 · 별빛 폭발'],
 ]
@@ -31,7 +31,7 @@ function FieldText({ w }: { w: World }) {
       : w.elapsed < 720
         ? 'Shift를 누르면 저속 이동'
         : w.elapsed < 1120
-          ? 'Z + Shift로 직선탄 집중 · 패널 유도탄 발사'
+          ? 'Z 확산 사격 · Shift 집중 사격과 청록색 유도탄'
           : w.elapsed < 1500
             ? '마력 100에서 Ctrl로 포격  ·  X로 탄막 소거'
             : ''

@@ -388,17 +388,22 @@ export class BattleView {
     }
     if (w.state !== 'road' && w.state !== 'lost') this.witch()
     for (const s of w.shots.live) {
+      if (s.guide && s.damage < 100) {
+        const alpha = Math.hypot(s.x - p.x, s.y - p.y) < 95 ? 0.38 : 0.7
+        d('guide', s.x, s.y, 10, 31, Math.atan2(s.dx, -s.dy), alpha)
+        continue
+      }
       if (s.damage >= 100) {
         const a = Math.atan2(s.dx, -s.dy)
         d('shot', s.x-s.dx*2, s.y-s.dy*2, 14, 66, a, 0.40)
         this.art('flare', s.x, s.y, 44, a, 0.86)
       }
       d(
-        s.damage >= 100 ? 'orb1' : s.guide ? 'orb2' : 'shot',
+        s.damage >= 100 ? 'orb1' : 'shot',
         s.x,
         s.y,
-        s.damage >= 100 ? 36 : s.guide ? 15 : s.damage > 5 ? 12 : 8,
-        s.damage >= 100 ? 44 : s.guide ? 19 : 33,
+        s.damage >= 100 ? 36 : s.damage > 10 ? 12 : 8,
+        s.damage >= 100 ? 44 : 33,
         Math.atan2(s.dx, -s.dy),
         s.guide ? 1 : 0.68,
         !s.guide,
