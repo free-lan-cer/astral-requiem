@@ -1,6 +1,8 @@
 import type { Spawn } from '../stages/waves'
 export class Enemy {
   age = 0
+  fireClock = 0
+  withdrawing = false
   x: number
   y: number
   hp: number
@@ -20,6 +22,10 @@ export class Enemy {
   move() {
     const { x, dir, path } = this.spawn
     const a = ++this.age
+    if (this.withdrawing) {
+      this.x += (this.x < 240 ? -1 : 1) * 6
+      return this.x < -64 || this.x > 544
+    }
     // Fixed altitude. All entries, attacks and retreats are horizontal.
     if (path === 'familiar') {
       this.x = x + Math.sin(a * 0.047) * 29 + Math.max(0, a - 195) * dir * 6

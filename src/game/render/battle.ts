@@ -185,7 +185,13 @@ export class BattleView {
         b = path[i]
       const x = (a.x + b.x) / 2,
         y = (a.y + b.y) / 2
-      if (x < -38 || x > 518 || y < -38 || y > 678) continue
+      if (
+        Math.max(a.x, b.x) < -38 ||
+        Math.min(a.x, b.x) > 518 ||
+        Math.max(a.y, b.y) < -38 ||
+        Math.min(a.y, b.y) > 678
+      )
+        continue
       const angle = Math.atan2(b.y - a.y, b.x - a.x)
       const length = Math.hypot(b.y - a.y, b.x - a.x) + 1.8
       if (warning) {
@@ -353,7 +359,7 @@ export class BattleView {
     for (const e of w.enemies) {
       const { x, y, spawn } = e
       const r = spawn.rank
-      if (r > 0 && r !== 4) d('red', x, y, e.r * 3.3, e.r * 3.3, -w.time * 0.014, 0.7, true)
+      if (r === 2 && !e.withdrawing) d('magic', x, y, e.r * 3.3, e.r * 3.3, 0, 0.45, true)
       this.art(
         r === 2
           ? 'warden'

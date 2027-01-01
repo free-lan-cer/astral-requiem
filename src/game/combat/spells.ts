@@ -82,6 +82,17 @@ export function cast(
   // The crystal packets take the place of the old twin ray volley.
   if (id === 'twinRays' && beat < first) return
   const display = barrage.formation
+  // Aim once on each pulse. The player can sidestep within the rotating sector.
+  // Fire before the formation's early return, including when its beams are live.
+  if (id === 'lastLight' && display && formationState(display) === 'active') {
+    const tick = display.age - display.warning
+    if (tick % (hard ? 64 : barrage.level === 'easy' ? 150 : 96) === 0) {
+      const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
+      barrage.cues.push({ ...origin, age: 0, color: 1 })
+      for (const offset of hard ? [-0.20, 0, 0.20] : [0])
+        barrage.add(boss.x, boss.y, angle + offset, 147, 1, 'pearl')
+    }
+  }
   // Let the current attack finish moving before the next pattern begins.
   if (
     display &&
@@ -128,10 +139,6 @@ export function cast(
   if (id === 'twinStars') origin.x = 240 + side * 62
   if (id === 'inverted') origin.y = 210
   if (id === 'lastLight') origin.x = 240
-  if (id === 'lastLight' && beat >= 150 && beat < 350 && beat % 64 === 0) {
-    const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
-    for (const offset of [-0.14, 0, 0.14]) barrage.add(boss.x, boss.y, angle + offset, 155, 1, 'pearl')
-  }
 
   const emit = (key: PatternId, clock: number, from: Point = origin) => {
     const spec = barrage.specs[key]

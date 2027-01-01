@@ -353,6 +353,39 @@ try {
   await key('Enter')
   await text('연습 구간 선택').waitFor()
   await shot('spells')
+  // Reproduce stage 8 from the lower boundary with concentrated fire held.
+  await page.locator('.phase-grid button').first().click()
+  await page.waitForSelector('canvas')
+  await page.keyboard.down('z')
+  await page.keyboard.down('Shift')
+  await page.keyboard.down('ArrowDown')
+  await page.waitForSelector('.directions[data-y="622"]')
+  await page.keyboard.up('ArrowDown')
+  for (const code of ['ArrowUp', 'Space']) {
+    const y = Number(await page.locator('.directions').getAttribute('data-y'))
+    await page.keyboard.down(code)
+    await page.waitForFunction(
+      before => Number(document.querySelector('.directions')?.dataset.y) < before - 15,
+      y,
+    )
+    await page.keyboard.up(code)
+  }
+  await page.keyboard.up('z')
+  await key('v')
+  await text('자동 연사').waitFor()
+  const autoY = Number(await page.locator('.directions').getAttribute('data-y'))
+  await page.keyboard.down('ArrowUp')
+  await page.waitForSelector('.directions.up')
+  await page.waitForFunction(
+    before => Number(document.querySelector('.directions')?.dataset.y) < before - 15,
+    autoY,
+  )
+  await page.keyboard.up('ArrowUp')
+  await page.keyboard.up('Shift')
+  await key('Escape')
+  await click('연습 선택')
+  await text('연습 구간 선택').waitFor()
+  console.log('Stage 8: up and Space from the lower boundary with Z + Shift and V verified')
   await page.locator('.phase-grid button').last().click()
   await page.waitForSelector('canvas')
   await text('생명력').waitFor()

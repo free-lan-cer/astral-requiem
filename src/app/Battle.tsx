@@ -15,7 +15,7 @@ export const stageNo = (n: number) => String(n + 1).padStart(2, '0')
 export const formatTime = (n: number) =>
   Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 export const skills = [
-  ['salvo', 'Z', '마력탄', 'Shift로 직선탄 집중 · 패널 유도탄'],
+  ['salvo', 'Z', '마력탄', 'V 자동 연사 전환 · Shift 집중 사격'],
   ['lumen', 'Ctrl', '마력 포격', '떼면 쌍광선 · 마력 25 이상 · Shift로 조준'],
   ['novaheart', 'X', '폭탄', '탄막 소거 · 별빛 폭발'],
 ]
@@ -24,7 +24,7 @@ function FieldText({ w }: { w: World }) {
   const badge = <img className="spell-art" src={picture(spellIcon(w.start.stage, w.phase))} alt="" />
   const tip =
     w.elapsed < 350
-      ? '방향키로 이동  ·  Z로 연사'
+      ? '방향키 이동  ·  Space 상승  ·  V 자동 연사'
       : w.elapsed < 720
         ? 'Shift를 누르면 저속 이동'
         : w.elapsed < 1120
@@ -322,9 +322,9 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           </div>
         </div>
         <div className="hotkeys">
-          <div className="directions" ref={directions} aria-label="이동 입력">
+          <div className="directions" ref={directions} aria-label="이동 입력" data-y={Math.round(p.y)}>
             <kbd>←</kbd>
-            <kbd>↑</kbd>
+            <kbd title="↑ / W / Space / 숫자패드 8">↑</kbd>
             <kbd>↓</kbd>
             <kbd>→</kbd>
           </div>
@@ -334,8 +334,8 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
               className={(key === 'Ctrl' && p.mana < 25) || (key === 'X' && !p.bombs) ? 'empty' : ''}
             >
               <img src={picture('skill/' + id)} alt="" />
-              <span>{label}</span>
-              <kbd>{key}</kbd>
+              <span>{key === 'Z' && held.current.autoFire ? '자동 연사' : label}</span>
+              <kbd>{key === 'Z' ? 'Z / V' : key}</kbd>
             </div>
           ))}
           <div>

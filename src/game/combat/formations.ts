@@ -5,21 +5,21 @@ import type { Level, PatternId } from '../../data/patterns'
 // spell's regular volley, leaving the player room to follow the opening.
 const timings = {
   irisOpen: [38, 76, 105],
-  lashSpiral: [15, 72, 124],
+  lashSpiral: [15, 72, 158],
   twinRays: [35, 84, 122],
-  hall: [14, 86, 136],
+  hall: [14, 86, 164],
   escapement: [16, 80, 162],
-  rewind: [18, 82, 146],
-  crossbar: [26, 76, 126],
+  rewind: [18, 82, 188],
+  crossbar: [26, 76, 156],
   solo: [16, 78, 132],
   constellation: [18, 92, 176],
-  twinStars: [12, 77, 146],
+  twinStars: [12, 77, 166],
   current: [20, 78, 166],
   drowned: [29, 86, 176],
   fireWing: [22, 80, 130],
   goldRing: [20, 90, 160],
   eventHorizon: [12, 86, 204],
-  lastLight: [24, 94, 215],
+  lastLight: [24, 94, 238],
 } as const
 type FormationId = keyof typeof timings
 export type FormationShot = Point & { r: number; color: number; angle: number; sprite: string }
@@ -67,31 +67,43 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
   switch (f.id) {
     case 'irisOpen': {
       // The pupil opens and closes as it descends.
-      const height = 66 + 74 * Math.sin(u * Math.PI)
+      const height = 54 + 68 * Math.sin(u * Math.PI)
       for (const lid of [-1, 1])
         paths.push(
           sample(36, t => ({
-            x: 240 + 190 * Math.cos(t * Math.PI),
-            y: 207 + 250 * u + lid * height * Math.sin(t * Math.PI) + phase * 54 * Math.cos(t * Math.PI),
+            x: 240 + 254 * Math.cos(t * Math.PI),
+            y: 234 + 435 * u + lid * height * Math.sin(t * Math.PI) + phase * 54 * Math.cos(t * Math.PI),
           })),
         )
       break
     }
     case 'lashSpiral': {
-      const arms = hard ? 4 : easy ? 2 : 3
+      // Curved lashes sweep through the bottom edge as well as the center.
+      const arms = hard ? 10 : easy ? 5 : 7
       for (let i = 0; i < arms; i++)
         paths.push(
-          sample(40, t => polar(240, 163, 54 + 400 * t, (TAU * i) / arms + phase * 1.32 + 1.55 * t)),
+          sample(40, t =>
+            polar(
+              240,
+              163,
+              54 + 498 * t,
+              (TAU * i) / arms + phase * (hard ? 0.83 : 0.66) + 1.36 * t + f.cycle * 0.32,
+            ),
+          ),
         )
       break
     }
     case 'twinRays': {
       // The reflected fans open and close a central lane.
       for (const mirror of [-1, 1]) {
-        for (let i = 0; i < (easy ? 2 : hard ? 4 : 3); i++)
+        for (let i = 0; i < (easy ? 3 : hard ? 6 : 4); i++)
           paths.push(
             sample(40, t => {
-              const x = 240 + mirror * (150 - 62 * t + 43 * Math.sin(TAU * t + phase * 2) + (i - 1) * 45)
+              const x =
+                240 +
+                side * 69 * Math.cos(u * Math.PI) +
+                mirror *
+                  ((easy ? 76 : hard ? 32 : 49) + (hard ? 41 : 56) * i + 14 * Math.sin(TAU * t + phase * 4))
               return { x, y: 105 + 555 * t }
             }),
           )
@@ -101,16 +113,14 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     case 'hall': {
       // Light bounces off the side walls. A wide central lane travels
       // across the screen with the rest of the mirror corridor.
-      const center = 240 + side * 48 * Math.cos(u * Math.PI)
+      const center = 240 + side * (hard ? 92 : easy ? 49 : 70) * Math.cos(u * Math.PI)
       for (const dir of [-1, 1]) {
-        for (let i = 0; i < (easy ? 2 : hard ? 4 : 3); i++)
+        for (let i = 0; i < (easy ? 3 : hard ? 7 : 5); i++)
           paths.push(
             sample(44, t => {
-              const drift = 12 * Math.sin(TAU * t + u * 2.5)
-              const width = (easy ? 86 : 73) + i * 47 + drift
-              // Fan out the reflection instead of folding a second ray
-              // back over the first one against the edge.
-              const x = 240 + dir * width + (center - 240) * (1 - width / 238)
+              const drift = 19 * Math.sin(TAU * t + u * 2.5)
+              const width = (easy ? 75 : hard ? 35 : 52) + i * (easy ? 84 : hard ? 46 : 62)
+              const x = center + dir * width + drift
               return { x, y: 76 + 584 * t }
             }),
           )
@@ -119,40 +129,41 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     }
     case 'escapement': {
       const teeth = hard ? 12 : easy ? 6 : 9
-      const center = 173 + 245 * Math.sin(u * Math.PI)
+      const center = 280 + 216 * Math.sin(u * Math.PI)
       for (let i = 0; i < teeth; i++) {
-        const a = (TAU * i) / teeth + phase * TAU
+        const a = (TAU * i) / teeth + phase * (hard ? 2.48 : 2.0)
         paths.push([
           polar(240, center, 70, a),
-          polar(240, center, 142, a),
-          polar(240, center, 167, a + 0.13),
+          polar(240, center, 161, a),
+          polar(240, center, 224, a + 0.13),
         ])
       }
       break
     }
     case 'rewind': {
       // The minute hand runs backwards, then briefly winds forward again.
-      const turn = side * (u < 0.72 ? -u * 1.58 : -1.14 + (u - 0.72) * 1.9)
-      const a = Math.PI / 2 + turn + side * 0.45
-      paths.push([polar(240, 146, 42, a), polar(240, 146, 464, a)])
-      const short = Math.PI / 2 - turn * 0.42 - side * 0.86
-      paths.push([polar(240, 146, 42, short), polar(240, 146, 258, short)])
+      const turn = side * (hard ? 0.63 : 0.48) * (u < 0.58 ? 0.5 - u / 0.58 : (u - 0.58) / 0.42 - 0.5)
+      const spacing = easy ? 0.55 : hard ? 0.24 : 0.35
+      const hands = hard ? 5 : easy ? 2 : 3
+      for (let i = -hands; i < hands; i++) {
+        const a = Math.PI / 2 + turn + (i + 0.5) * spacing
+        paths.push([polar(240, 146, 78, a), polar(240, 146, 566, a)])
+      }
+      const short = Math.PI / 2 - turn * 2
+      paths.push([polar(240, 146, 42, short), polar(240, 146, 248, short)])
       break
     }
     case 'crossbar': {
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 2 + phase * 1.52
-        const pin = polar(240, 152, 103, a)
-        const end = polar(240, 152, 374, a + 0.34 * side)
-        paths.push([pin, end])
-        if (!easy)
-          paths.push(
-            sample(24, t => ({
-              x: pin.x + (end.x - pin.x) * t + 38 * Math.sin(Math.PI * t) * Math.cos(a),
-              y: pin.y + (end.y - pin.y) * t + 38 * Math.sin(Math.PI * t) * Math.sin(a),
-            })),
-          )
-      }
+      // Marionette strings share one translation, so each diamond stays open.
+      const span = easy ? 180 : hard ? 99 : 137
+      const dx = phase * (hard ? 130 : 96)
+      const dy = (hard ? 52 : 33) * Math.sin(u * Math.PI)
+      for (const slope of [-0.67, 0.67])
+        for (let i = -6; i <= 6; i++) {
+          const x = 240 + dx + (i + 0.5) * span
+          const at = (y: number) => ({ x: x + slope * (y - 493 - dy), y })
+          paths.push(sample(24, t => at(40 + t * 635)))
+        }
       break
     }
     case 'solo': {
@@ -163,8 +174,8 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
           sample(40, t =>
             polar(
               240,
-              188 + 135 * Math.sin(u * Math.PI),
-              42 + 255 * Math.sin(Math.PI * t),
+              254 + 190 * Math.sin(u * Math.PI),
+              42 + 301 * Math.sin(Math.PI * t),
               a + 0.78 * (t - 0.5),
             ),
           ),
@@ -175,38 +186,48 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     case 'constellation': {
       // A falling star turns as it crosses the field.
       const vertices = Array.from({ length: 5 }, (_, i) =>
-        polar(240, 198 + 310 * u, 180, (TAU * i) / 5 + phase * 2.35 - Math.PI / 2),
+        polar(240 + 40 * phase, 238 + 364 * u, 247, (TAU * i) / 5 + phase * 1.82 - Math.PI / 2),
       )
       for (let i = 0; i < 5; i++) paths.push([vertices[i], vertices[(i + 2) % 5]])
       break
     }
     case 'twinStars': {
+      // A binary pair carries two safe interiors. Their radii never overlap.
       for (const dir of [-1, 1]) {
-        const center = polar(240, 225 + 63 * Math.sin(u * Math.PI), 118, phase * 2.75 + (dir * Math.PI) / 2)
-        paths.push(sample(38, t => polar(center.x, center.y, 32 + 154 * t, dir * (t * 1.86 + u * 1.1))))
-        paths.push(arc(center.x, center.y, 44, phase * 3, TAU))
+        const center = polar(
+          240,
+          446 + 65 * Math.sin(u * Math.PI),
+          117,
+          phase * 1.48 + (dir < 0 ? Math.PI : 0),
+        )
+        const radius = (hard ? 51 : easy ? 94 : 72) + 10 * Math.cos(u * TAU)
+        paths.push(arc(center.x, center.y, radius, 0, TAU))
+        paths.push(arc(center.x, center.y, 110, 0, TAU))
       }
+      paths.push(arc(240, 446 + 65 * Math.sin(u * Math.PI), 241, 0, TAU))
       break
     }
     case 'current': {
       // A crest passes from top to bottom. The opening drifts with it.
-      const gap = 240 + side * 102 * Math.sin(u * TAU)
-      for (const dir of [-1, 1]) {
-        const start = gap + dir * (easy ? 84 : 66)
-        paths.push(
-          sample(28, t => {
-            const x = start + ((dir < 0 ? -5 : 485) - start) * t
-            return { x, y: 115 + 490 * u + 33 * Math.sin(x * 0.022 - u * TAU) }
-          }),
-        )
+      for (let row = 0; row < (easy ? 2 : hard ? 4 : 3); row++) {
+        const gap = 240 + side * (hard ? 75 : easy ? 48 : 62) * Math.sin(1.9 * u + row * 1.03)
+        for (const dir of [-1, 1]) {
+          const start = gap + dir * (easy ? 82 : hard ? 45 : 61)
+          paths.push(
+            sample(26, t => {
+              const x = start + ((dir < 0 ? -8 : 488) - start) * t
+              return { x, y: 497 - row * 126 + 547 * u + 24 * Math.sin(x * 0.022 - u * TAU) }
+            }),
+          )
+        }
       }
       break
     }
     case 'drowned': {
-      const arms = hard ? 4 : 3
+      const arms = hard ? 7 : easy ? 4 : 5
       for (let i = 0; i < arms; i++)
         paths.push(
-          sample(54, t => polar(240, 232, 45 + 326 * t, (TAU * i) / arms + phase * 1.53 + side * 3.9 * t)),
+          sample(64, t => polar(240, 303, 50 + 391 * t, (TAU * i) / arms + phase * 1.48 + side * 3.4 * t)),
         )
       break
     }
@@ -215,37 +236,43 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
         for (let i = 0; i < (easy ? 2 : hard ? 5 : 4); i++)
           paths.push(
             sample(32, t => ({
-              x: 240 + wing * (43 + (76 + 34 * i) * t + 62 * Math.sin(t * Math.PI + phase * 1.2)),
-              y: 119 + 415 * t + 38 * Math.sin(t * TAU + i * 0.35 + u * 2),
+              x:
+                240 +
+                side * 88 * Math.cos(u * Math.PI) +
+                wing *
+                  ((easy ? 85 : hard ? 35 : 55) + 55 * i * t + 22 * Math.sin(t * Math.PI + phase * 3.2)),
+              y: 119 + 565 * t + 23 * Math.sin(t * TAU + i * 0.35 + u * 2),
             })),
           )
       }
       break
     }
     case 'goldRing': {
-      const gap = 1.62
-      for (const radius of [142, 234]) {
-        const a = Math.PI / 2 + phase * (radius === 142 ? 2.3 : -1.65)
-        paths.push(arc(240, 253 + 100 * Math.sin(Math.PI * u), radius, a + gap / 2, TAU - gap))
+      const gap = easy ? 1.5 : hard ? 0.55 : 0.95
+      for (let i = 0; i < (hard ? 5 : easy ? 3 : 4); i++) {
+        const radius = 80 + i * (hard ? 63 : 89)
+        const a = Math.PI / 2 + phase * (i % 2 ? 1.65 : -1.65)
+        paths.push(
+          arc(240 + 108 * phase, 345 + 146 * Math.sin(Math.PI * u), radius, a + gap / 2, TAU - gap),
+        )
       }
       break
     }
     case 'eventHorizon': {
-      for (let i = 0; i < (hard ? 5 : 4); i++)
+      const arms = hard ? 7 : easy ? 5 : 6
+      for (let i = 0; i < arms; i++)
         paths.push(
-          sample(58, t =>
-            polar(240, 190, 62 + 386 * t, (TAU * i) / (hard ? 5 : 4) + phase * 1.72 + 1.78 * t),
-          ),
+          sample(72, t => polar(240, 260, 62 + 408 * t, (TAU * i) / arms + phase * 1.3 + 1.56 * t)),
         )
       break
     }
     case 'lastLight': {
       // The outer tips turn into the next gap. The center stays open.
-      const arms = easy ? 4 : hard ? 6 : 5
+      const arms = easy ? 6 : hard ? 12 : 9
       for (let i = 0; i < arms; i++) {
-        const angle = (TAU * i) / arms + phase * (hard ? 1.16 : 0.92) + f.cycle * 0.37
+        const angle = (TAU * i) / arms + phase * (hard ? 1.14 : 0.9) + f.cycle * 0.37
         paths.push(
-          sample(48, t => polar(240, 168, 80 + 379 * t, angle + side * 0.43 * Math.sin(t * Math.PI))),
+          sample(48, t => polar(240, 231, 80 + 405 * t, angle + side * 0.34 * Math.sin(t * Math.PI))),
         )
       }
       break
@@ -299,7 +326,7 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
         b = path[1]
       const angle = Math.atan2(b.y - a.y, b.x - a.x)
       add(a, angle, 8)
-      const steps = f.level === 'hard' ? 12 : f.level === 'easy' ? 8 : 10
+      const steps = f.level === 'hard' ? 22 : f.level === 'easy' ? 12 : 18
       for (let j = 1; j < steps; j++) {
         if (j === Math.floor(steps * 0.5 + Math.sin(progress * TAU + index) * 2)) continue
         const t = j / steps
@@ -308,19 +335,20 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
       continue
     }
     if (f.id === 'escapement') {
-      // The teeth carry three clockwork pieces that spread apart on descent.
+      // Each rotating tooth has an inner and outer band with an open notch.
       const a = path[0],
         b = path[1],
         c = path[2]
       const angle = Math.atan2(b.y - a.y, b.x - a.x)
       add(a, angle, 7)
-      add({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, angle)
+      for (const t of [0.3, 0.6, 0.9]) add({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, angle)
+      if (f.level !== 'easy') add({ x: 0.3 * b.x + 0.7 * c.x, y: 0.3 * b.y + 0.7 * c.y }, angle)
       add(c, angle, 6)
       continue
     }
     if (f.id === 'twinRays') {
       // Crystals travel down the mirror rails in staggered packets.
-      const spacing = f.level === 'hard' ? 8 : 10
+      const spacing = f.level === 'hard' ? 3 : f.level === 'easy' ? 7 : 5
       const head = progress * 56 - (index % 3) * 2
       for (let pos = head; pos >= 0; pos -= spacing) {
         if (pos >= path.length - 1) continue
@@ -335,18 +363,44 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
       }
       continue
     }
-    const gap = f.id === 'current' ? 3 : stride
-    const travel = f.id === 'eventHorizon' ? progress * 12 : 0
+    const gap =
+      f.id === 'irisOpen'
+        ? f.level === 'easy'
+          ? 3
+          : f.level === 'hard'
+            ? 1
+            : 2
+        : f.id === 'current'
+          ? f.level === 'easy'
+            ? 2
+            : 1
+          : f.id === 'eventHorizon' || f.id === 'fireWing'
+            ? stride - 1
+            : stride
+    const travel =
+      f.id === 'irisOpen'
+        ? progress * 5
+        : f.id === 'eventHorizon'
+          ? progress * 14
+          : f.id === 'fireWing'
+            ? progress * 16
+            : 0
     const offset = travel % gap
     for (let pos = offset; pos < path.length; pos += gap) {
       const i = Math.floor(pos)
       const a = path[i],
         b = path[Math.min(i + 1, path.length - 1)]
+      if (f.id === 'irisOpen') {
+        // The two lids share a moving pupil. Follow its horizontal drift
+        // to cross both rows without having to outrun the descending eye.
+        const pupil = 240 + f.side * 86 * (progress - 0.5)
+        if (Math.abs(a.x + (b.x - a.x) * (pos - i) - pupil) < (f.level === 'hard' ? 35 : 55)) continue
+      }
       const angle = Math.atan2(b.y - a.y, b.x - a.x)
       const pulse = Math.sin(progress * TAU + i * 0.6 + index)
       const radius = f.id === 'irisOpen' ? 5 + 1.5 * pulse : f.id === 'current' ? 5 + 1.2 * pulse : 5
       const flutter = f.id === 'fireWing' ? Math.sin(progress * TAU * 2 + i * 0.55) * 8 : 0
-      const wave = f.id === 'current' ? 10 * pulse : 0
+      const wave = f.id === 'current' ? 3 * pulse : 0
       add(
         { x: a.x + (b.x - a.x) * (pos - i) + flutter, y: a.y + (b.y - a.y) * (pos - i) + wave },
         angle,
@@ -360,6 +414,6 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
 // Show where a descending or returning shape will be at mid-sweep.
 // A full turn has identical start and end positions.
 export function previewPaths(f: Formation) {
-  const midway = ['escapement', 'rewind', 'goldRing', 'solo', 'twinStars', 'current'].includes(f.id)
+  const midway = ['escapement', 'rewind', 'goldRing', 'solo', 'current'].includes(f.id)
   return formationPaths(f, f.warning + f.active * (midway ? 0.5 : 1))
 }

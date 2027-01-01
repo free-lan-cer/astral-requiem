@@ -56,7 +56,7 @@ function Help() {
           </div>
         ))}
         <div>
-          <b>이동</b>
+          <b>이동 · Space로도 상승</b>
           <kbd>방향키 / WASD</kbd>
         </div>
         <div>
@@ -600,7 +600,7 @@ export function App() {
               )}
             </div>
             {storageError && <span>기록 저장 불가</span>}
-            {main && <small>Ver. 1.5.3　·　{stages.length} STAGES</small>}
+            {main && <small>Ver. 1.6.0　·　{stages.length} STAGES</small>}
           </footer>
         </div>
       )}

@@ -13,6 +13,7 @@ export function controls() {
 export type Controls = ReturnType<typeof controls>
 const codes: Record<string, keyof Controls> = {
   ArrowUp: 'up',
+  Space: 'up',
   ArrowDown: 'down',
   ArrowLeft: 'left',
   ArrowRight: 'right',
@@ -33,11 +34,14 @@ const codes: Record<string, keyof Controls> = {
 }
 const arrows: Record<number, string> = { 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown' }
 export function keyCode(event: KeyboardEvent) {
-  if (event.code?.startsWith('Arrow') || event.code?.startsWith('Numpad')) return event.code
-  if (event.key?.startsWith('Arrow')) return event.key
+  if (event.code?.startsWith('Numpad') && codes[event.code]) return event.code
+  if (event.key?.startsWith('Arrow') && codes[event.key]) return event.key
+  if (event.code?.startsWith('Arrow') && codes[event.code]) return event.code
   if (['Up', 'Down', 'Left', 'Right'].includes(event.key)) return 'Arrow' + event.key
-  const arrow = arrows[event.keyCode] ?? arrows[event.which]
+  const arrow = arrows[event.keyCode] ?? arrows[event.which] ?? arrows[event.charCode]
   if (arrow) return arrow
+  if (event.key === '↑' || event.key === 'UIKeyInputUpArrow') return 'ArrowUp'
+  if (event.key === ' ' || event.key === 'Spacebar') return 'Space'
   if (event.code && event.code !== 'Unidentified') return event.code
   return event.key
 }
@@ -51,14 +55,25 @@ export class Keys {
   private held = new Set<string>()
   private pending = new Set<keyof Controls>()
   private newest = new Set<keyof Controls>()
+  autoFire = false
   input = controls()
   handle(ev: KeyboardEvent) {
     const code = keyCode(ev)
+    if (code === 'KeyV') {
+      ev.preventDefault()
+      if (ev.type === 'keydown' && !ev.repeat) {
+        this.autoFire = !this.autoFire
+        this.update('shoot')
+      }
+      return
+    }
     const key = codes[code]
     if (!key) return
     ev.preventDefault()
     if (ev.type === 'keydown') {
-      if (!this.held.has(code)) {
+      // A fresh physical press can follow a lost keyup (e.g. focus or IME
+      // changes). Only actual repeats should retain the old direction order.
+      if (!this.held.has(code) || (ev.repeat === false && opposite[key])) {
         if (opposite[key] || key === 'special' || key === 'charge') this.pending.add(key)
         if (opposite[key]) {
           this.newest.delete(key)
@@ -75,7 +90,7 @@ export class Keys {
   }
   private update(key: keyof Controls) {
     const other = opposite[key]
-    this.input[key] = this.pending.has(key) || this.isHeld(key)
+    this.input[key] = this.pending.has(key) || this.isHeld(key) || (key === 'shoot' && this.autoFire)
     if (!other) return
     this.input[other] = this.pending.has(other) || this.isHeld(other)
     if (this.input[key] && this.input[other]) {
@@ -96,5 +111,6 @@ export class Keys {
     this.newest.clear()
     this.held.clear()
     this.input = controls()
+    this.input.shoot = this.autoFire
   }
 }

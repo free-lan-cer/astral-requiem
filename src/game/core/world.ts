@@ -425,23 +425,28 @@ export class World {
     else this.bossTick()
     for (let i = this.enemies.length - 1; i >= 0; i--) {
       const e = this.enemies[i]
+      if (this.state === 'road' && (this.time % 720 >= 450 || this.warning)) e.withdrawing = true
       if (e.move()) {
         this.enemies.splice(i, 1)
         continue
       }
-      if (this.state === 'road' && (this.time % 720 >= 450 || this.warning)) continue
-      if (e.x > 0 && e.x < 480 && e.y > 0 && e.y < 245 && dist2(e, this.player) > 64 ** 2) {
-        const pattern = e.spawn.pattern
-        const spec = this.barrage.specs[pattern]
-        if (
-          this.state === 'road' &&
-          e.spawn.rank !== 2 &&
-          e.age >=
-            spec.delay + spec.interval * (e.spawn.rank === 1 ? 4 : this.start.level === 'hard' ? 3 : 2)
-        )
-          continue
-        this.barrage.emit(pattern, e.age, e, this.player, this.summon)
-      }
+      // Hold the fire clock outside the field or at point-blank range. Delay-zero
+      // patterns used to spend their first volley before their owner even entered.
+      if (e.withdrawing || e.x < 16 || e.x > 464 || dist2(e, this.player) <= 64 ** 2) continue
+      const { pattern, rank } = e.spawn
+      const spec = this.barrage.specs[pattern]
+      const limit =
+        rank === 2 || rank === 3
+          ? spec.repeat
+          : Math.min(
+              spec.repeat,
+              rank === 1 || this.start.level === 'hard' ? 4 : this.start.level === 'easy' ? 2 : 3,
+            )
+      const t = ++e.fireClock - 14
+      if (t < 0 || t % spec.interval) continue
+      this.barrage.cues.push({ x: e.x, y: e.y, age: 0, color: spec.color })
+      this.barrage.emit(pattern, spec.delay + t, e, this.player, this.summon, true)
+      if (t / spec.interval + 1 >= limit) e.withdrawing = true
     }
     this.barrage.advance(this.player)
     const formation = this.barrage.formation

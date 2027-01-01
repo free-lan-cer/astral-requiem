@@ -31,6 +31,7 @@ function pilot(w: World) {
   const input = controls(),
     p = w.player
   let target = w.state === 'boss' ? w.boss.x : 240
+  let altitude = 520
   if (w.state === 'road' && w.enemies.length) {
     const nearest = w.enemies.reduce((best, e) => (rank(e) < rank(best) ? e : best))
     function rank(e: { x: number; y: number }) {
@@ -57,11 +58,40 @@ function pilot(w: World) {
   )
   const f = w.barrage.formation
   if (f) {
-    if (f.id === 'hall' && f.age < f.warning + f.active) {
+    if (f.id === 'irisOpen' && f.age < f.warning + f.active) {
+      const progress = clamp((f.age + 12 - f.warning) / f.active, 0, 1)
+      target = 240 + f.side * 86 * (progress - 0.5)
+    }
+    // Leave room to follow the next spiral instead of chasing the boss to the wall.
+    if (f.id === 'eventHorizon' && f.age < f.warning + f.active) {
+      target = 240
+      altitude = 472
+    }
+    if ((f.id === 'hall' || f.id === 'twinRays') && f.age < f.warning + f.active) {
       // Aim for the center of the open corridor, not a crossing through a wall.
       const rails = formationPaths(f, f.age + 18)
-      const y = Math.max(0, Math.min(44, Math.round(((p.y - 76) / 584) * 44)))
+      const y = rails[0].reduce(
+        (best, pt, i, line) => (Math.abs(pt.y - p.y) < Math.abs(line[best].y - p.y) ? i : best),
+        0,
+      )
       target = (rails[0][y].x + rails[rails.length / 2][y].x) / 2
+    }
+    if (f.id === 'current' && f.age < f.warning + f.active) {
+      // Read the opening in the closest crest that hasn't passed us.
+      const crests = formationPaths(f)
+      for (let i = 0; i < crests.length; i += 2) {
+        const left = crests[i][0],
+          right = crests[i + 1][0]
+        if (Math.min(left.y, right.y) > p.y + 10) continue
+        target = (left.x + right.x) / 2
+        break
+      }
+    }
+    if (f.id === 'twinStars' && f.age < f.warning + f.active) {
+      const rings = formationPaths(f, f.age + 12)
+      const ring = rings[p.x < 240 ? 0 : 2]
+      target = (Math.min(...ring.map(v => v.x)) + Math.max(...ring.map(v => v.x))) / 2
+      altitude = (Math.min(...ring.map(v => v.y)) + Math.max(...ring.map(v => v.y))) / 2
     }
     for (const [i, t] of samples.entries()) {
       if (f.age + t >= f.warning - 4 && f.age + t < f.warning + f.active) {
@@ -86,7 +116,7 @@ function pilot(w: World) {
           py = clamp(p.y + speed * y * t, 18, 622)
         risk +=
           0.016 * Math.abs(px - target) +
-          0.009 * Math.abs(py - 520) +
+          0.009 * Math.abs(py - altitude) +
           0.03 * Math.max(0, Math.abs(px - 240) - 183)
         if (p.invulnerable > t) continue
         let room = 50

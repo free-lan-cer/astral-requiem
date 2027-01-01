@@ -77,7 +77,14 @@ export class Barrage {
     b.color = color
     b.accel = accel
   }
-  emit(id: PatternId, clock: number, origin: Point, player: Point, summon: (x: number, y: number) => void) {
+  emit(
+    id: PatternId,
+    clock: number,
+    origin: Point,
+    player: Point,
+    summon: (x: number, y: number) => void,
+    enemy = false,
+  ) {
     const p = this.specs[id],
       t = clock - p.delay
     if (t < 0 || t % p.interval !== 0) return
@@ -250,7 +257,11 @@ export class Barrage {
         } else if (mode === 'summon') {
           summon(clamp(origin.x + offset * 2 * p.side, 44, 436), y + 45 + Math.abs(offset) * 45)
         } else {
-          if (mode === 'rain') {
+          if (enemy && mode === 'rain') {
+            // Rain fired by a scout fans out from its muzzle. Boss rain falls from above.
+            a = Math.atan2(player.y - y, player.x - x) + offset * 1.45 + 0.12 * Math.sin(volley * 2)
+            velocity *= 0.86 + 0.26 * Math.abs(offset)
+          } else if (mode === 'rain') {
             // Meteor curtains leave a moving lane wide enough to cross.
             if (id === 'firefall' || id === 'shower') {
               const lane = (j + 0.5) / n
@@ -264,7 +275,7 @@ export class Barrage {
           this.add(
             x,
             y,
-            mode === 'rain' ? angle : a,
+            mode === 'rain' && !enemy ? angle : a,
             mode === 'petals' ? speed * (0.81 + 0.32 * Math.cos((10 * Math.PI * j) / n)) : velocity,
             color,
             form,
@@ -272,7 +283,19 @@ export class Barrage {
             p.accel * this.cfg.speed,
             p.lifetime,
           )
-          if (this.pool.live.length > count) this.pool.live[count].spell = id
+          if (this.pool.live.length > count) {
+            const bullet = this.pool.live[count]
+            bullet.spell = id
+            if (enemy && (mode === 'orbit' || id === 'blight' || id === 'gravity')) {
+              // Release a staggered fan instead of parking a ring near the enemy.
+              bullet.mode = 'line'
+              bullet.angle =
+                Math.atan2(player.y - y, player.x - x) +
+                offset * (id === 'gravity' || id === 'singularity' ? 2.45 : 1.86) +
+                0.16 * Math.sin(volley * 2)
+              bullet.speed *= j % 2 ? 1.06 : 0.79
+            }
+          }
           if (mode === 'rings') this.add(x, y, a + Math.PI / n, speed * 0.74, (color + 2) % 4, 'orb')
         }
       }

@@ -1,9 +1,9 @@
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { collide } from '../game/systems/collision'
+import { collide, HIT } from '../game/systems/collision'
 import { trace, pathDistance } from '../game/combat/light'
-import { formationState, formationPaths } from '../game/combat/formations'
+import { formationState, formationPaths, formationShots, newFormation } from '../game/combat/formations'
 import { controls, Keys } from '../game/core/input'
 import { Clock } from '../game/core/loop'
 import { Random } from '../game/core/pool'
@@ -58,6 +58,30 @@ test('Road attacks leave a break before each new formation', () => {
         w.step(empty)
         if (w.time % 720 >= 600) assert.equal(w.barrage.pool.live.length, 0)
       }
+    }
+})
+test('Every surviving road enemy fires on screen, including zero-delay and curtain patterns', () => {
+  for (const level of levels)
+    for (const stage of stages.keys()) {
+      const w = new World({ ...start, stage, level })
+      const fired = new Set<Enemy>()
+      w.player.invulnerable = 10000
+      const emit = w.barrage.emit.bind(w.barrage)
+      w.barrage.emit = (...args) => {
+        const e = args[2] as Enemy
+        const count = w.barrage.pool.live.length
+        const rays = w.barrage.lasers.length
+        emit(...args)
+        const shots = w.barrage.pool.live.slice(count)
+        assert.ok(shots.length || w.barrage.lasers.length > rays, e.spawn.pattern)
+        assert.ok(e.x >= 16 && e.x <= 464)
+        assert.ok(shots.every(b => b.mode !== 'orbit' && b.y >= 0))
+        if (stage === 7)
+          assert.ok(shots.some(b => Math.abs(b.x - e.x) <= 6 && b.y === e.y && Math.sin(b.angle) > 0.6))
+        fired.add(e)
+      }
+      while (w.time < w.roadLength) w.step(empty)
+      assert.equal(fired.size, timeline(stages[stage], stage, level).length, level + ' ' + (stage + 1))
     }
 })
 test('All 33 spells produce a distinct hard encounter and have an icon', () => {
@@ -130,6 +154,35 @@ test('A gap between star projectiles is safe even on the outline of the shape', 
   Object.assign(w.player, f.shots[0])
   w.step(empty)
   assert.equal(w.player.lives, 2)
+})
+test('Hard formations alone threaten most stationary positions in the lower third', () => {
+  const points = [432, 480, 528, 576, 622].flatMap(y =>
+    Array.from({ length: 21 }, (_, i) => ({ x: 11 + i * 22.9, y })),
+  )
+  let tested = 0
+  for (const scene of stages)
+    for (const phase of scene.phases) {
+      const f = Array.from({ length: 60 }, (_, t) => newFormation(phase.motif, 'hard', t, 0, 0)).find(
+        Boolean,
+      )
+      if (!f) continue
+      tested++
+      let safe = points
+      for (let t = f.warning; t < f.warning + f.active && safe.length; t++) {
+        const paths = formationPaths(f, t)
+        const shots = formationShots(f, paths, t)
+        safe = safe.filter(p =>
+          f.projectile
+            ? shots.every(s => !collide(p, s, s.r))
+            : paths.every(path => pathDistance(p, path) > HIT + 5),
+        )
+      }
+      assert.ok(
+        safe.length < points.length * 0.3,
+        f.id + ' leaves ' + safe.length + ' stationary safe spots',
+      )
+    }
+  assert.equal(tested, 16)
 })
 test('A moving mirror beam only hits during emission and X cancels the formation', () => {
   const w = new World({ ...start, stage: 1, phase: 2, practice: true })
@@ -339,7 +392,7 @@ test('Up overrides a held down key during diagonal movement and Shift fire', () 
   keys.handle({ type: 'keydown', key: 'Up', code: 'Unidentified', preventDefault() {} } as KeyboardEvent)
   assert.ok(keys.input.up)
 })
-test('Orbiting road enemies release their bullets toward the play area', () => {
+test('Standalone orbit patterns release their bullets toward the play area', () => {
   for (const name of ['nautilus', 'singularity'] as const) {
     const b = new Barrage('hard', new Random(8))
     const player = { x: 240, y: 539 }
@@ -348,6 +401,30 @@ test('Orbiting road enemies release their bullets toward the play area', () => {
     for (let i = 0; i < 60; i++) b.advance(player)
     assert.ok(b.pool.live.every(s => s.mode === 'line' && s.y > 120))
   }
+})
+test('Up wins again after a missed keyup and V allows focus movement without holding Z', () => {
+  const keys = new Keys()
+  const send = (code: string, type = 'keydown', repeat = false) =>
+    keys.handle({ code, type, repeat, preventDefault() {} } as KeyboardEvent)
+  const w = new World({ ...start, stage: 7, level: 'hard', practice: true })
+  w.player.y = 622
+  send('KeyV')
+  send('KeyV', 'keydown', true)
+  send('ShiftLeft')
+  send('ArrowUp')
+  send('ArrowDown')
+  send('ArrowUp')
+  for (let i = 0; i < 20; i++) {
+    w.step(keys.input)
+    keys.consumed()
+  }
+  assert.equal(w.player.y, 582)
+  assert.ok(w.shots.live.some(s => s.guide))
+  send('ArrowUp', 'keyup')
+  send('Space')
+  assert.ok(keys.input.up && !keys.input.down)
+  send('KeyV')
+  assert.equal(keys.input.shoot, false)
 })
 test('Final spell cannot be survived motionless in either bottom corner', () => {
   for (const x of [11, 469]) {
