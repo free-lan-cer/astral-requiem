@@ -233,8 +233,8 @@ export class World {
         p.mana = 0
         for (const side of [-2, -1, 0, 1, 2]) {
           Object.assign(this.shots.get(), {
-            x: p.x + side * 10, y: p.y - 12, dx: side * 0.8, dy: -14,
-            damage: 150, guide: p.focus,
+            x: p.x + side * 15, y: p.y - 12, dx: side * 3, dy: -9,
+            damage: 150, guide: true,
           })
         }
         this.sound('fire')
@@ -268,8 +268,8 @@ export class World {
           continue
         }
         if (tier >= 1) fire(sign, 4 + tier * 0.5)
-        if (tier >= 2) fire(sign * 2, 3 + tier * 0.5)
-        if (tier === 4) fire(sign * 3, 4)
+        if (tier >= 2) fire(sign * 2, tier < 4 ? 5 + tier * 0.5 : 3 + tier * 0.5, tier < 4)
+        if (tier === 4) fire(sign * 3, 6.5, true)
       }
     }
     if (p.beam?.time === 1) this.sound('fade')
@@ -307,8 +307,9 @@ export class World {
           const current = Math.atan2(s.dy, s.dx)
           const delta = Math.atan2(Math.sin(angle - current), Math.cos(angle - current))
           const heading = current + Math.max(-0.19, Math.min(0.19, delta))
-          s.dx = Math.cos(heading) * 14
-          s.dy = Math.sin(heading) * 14
+          const speed = s.damage >= 100 ? 10 : 14
+          s.dx = Math.cos(heading) * speed
+          s.dy = Math.sin(heading) * speed
         } else s.dx *= 0.88
       }
       s.x += s.dx
@@ -324,13 +325,17 @@ export class World {
         }
       if (!used && bossOn && dist2(s, b) <= (bossRadius + 5) ** 2) {
         if (!this.survival) {
-          b.hp -= s.damage
+          b.hp -= s.damage * (s.damage >= 100 ? (this.exposed ? 2 : 1) : s.guide ? 2.5 : 1.15)
           b.hit = 3
         }
         used = true
       }
       if (used) {
-        if (s.y >= 0 && i % 2 === 0) this.fx(s, 'spark')
+        if (s.y >= 0 && s.damage >= 100) {
+          this.fx(s, 'burst', 1.5)
+          this.sound('bloom')
+          this.shake = Math.max(this.shake, 2)
+        } else if (s.y >= 0 && i % 2 === 0) this.fx(s, 'spark')
         this.shots.remove(i)
       }
     }

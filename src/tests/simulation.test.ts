@@ -293,6 +293,7 @@ test('Ctrl fires once only when mana is full and X cancels bullets', () => {
   w.player.mana = 100
   w.step({ ...empty, charge: true })
   assert.equal(w.shots.live.length, 5)
+  assert.ok(w.shots.live.every(s => s.guide))
   assert.ok(w.player.mana < 1)
   w.step({ ...empty, charge: true })
   assert.equal(w.shots.live.length, 5)
@@ -339,6 +340,23 @@ test('hit, invulnerability, game over, retry and pause', () => {
   assert.equal(reset.player.lives, 3)
   assert.equal(reset.state, 'road')
   assert.equal(reset.score, 0)
+})
+test('Hard non-final spells die to MAX basic fire while strafing across the field', () => {
+  for (const focus of [false,true]) for (const [stage,scene] of stages.entries()) {
+    for(const phase of scene.phases.keys()) {
+      const w=new World({...start,stage,phase,practice:true,level:'hard'})
+      if(w.spell.motif==='lastLight') continue
+      w.player.invulnerable=10000
+      let ticks=0
+      while(!w.finished) {
+        if(w.state==='boss') ticks++
+        const target=240+160*Math.sin(w.time/105)
+        w.step({...empty,shoot:true,focus,left:w.player.x>target+2,right:w.player.x<target-2})
+      }
+      assert.equal(w.defeated,1,stage+'-'+phase+' focus '+focus)
+      assert.ok(ticks<35*60,stage+'-'+phase+' takes '+ticks/60)
+    }
+  }
 })
 test('reject unsupported pattern, missing asset, invalid numeric values and excess counts', () => {
   for (const bad of [
@@ -550,7 +568,7 @@ test('seeded random streams and random meteor positions repeat', () => {
 test('difficulty scales patterns and HP with three lives throughout', () => {
   assert.deepEqual(
     levels.map(l => tuning(patterns.halo, l).count),
-    [25, 30, 34],
+    [26, 31, 35],
   )
   assert.deepEqual(
     levels.map(l => new World({ ...start, level: l }).player.lives),

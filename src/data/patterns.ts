@@ -1,7 +1,7 @@
 export const difficulties = {
   easy: {
     label: '쉬움',
-    density: 0.97,
+    density: 1,
     speed: 0.9,
     hp: 0.93,
     lives: 3,
@@ -11,7 +11,7 @@ export const difficulties = {
   },
   normal: {
     label: '보통',
-    density: 1.14,
+    density: 1.18,
     speed: 1,
     hp: 1,
     lives: 3,
@@ -21,7 +21,7 @@ export const difficulties = {
   },
   hard: {
     label: '어려움',
-    density: 1.32,
+    density: 1.36,
     speed: 1.11,
     hp: 1.03,
     lives: 3,

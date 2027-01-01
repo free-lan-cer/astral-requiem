@@ -18,7 +18,7 @@ export const formatTime = (n: number) =>
   Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0')
 export const skills = [
   ['salvo', 'Z', '마력탄', 'V 자동 연사 전환 · Shift 집중 사격'],
-  ['lumen', 'Ctrl', '마력 포격', '마력 100에서 발사 · Shift로 유도'],
+  ['lumen', 'Ctrl', '마력 포격', '마력 100에서 대형 유도탄 발사'],
   ['novaheart', 'X', '폭탄', '탄막 소거 · 별빛 폭발'],
 ]
 function FieldText({ w }: { w: World }) {

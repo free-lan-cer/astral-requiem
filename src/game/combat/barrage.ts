@@ -72,7 +72,7 @@ export class Barrage {
     b.form = form
     b.mode = mode
     b.spell = undefined
-    b.r = radius[form]
+    b.r = radius[form] * 0.9
 
     b.color = color
     b.accel = accel
