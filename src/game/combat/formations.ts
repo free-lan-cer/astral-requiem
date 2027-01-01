@@ -424,7 +424,7 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
       }
       const angle = Math.atan2(b.y - a.y, b.x - a.x)
       const pulse = Math.sin(progress * TAU + i * 0.6 + index)
-      const radius = f.id === 'irisOpen' ? 5 + 1.5 * pulse : f.id === 'current' ? 5 + 1.2 * pulse : 5
+      const radius = f.id === 'irisOpen' ? 5 + 1.5 * pulse : f.id === 'current' ? 5 + 1.2 * pulse : f.id === 'eventHorizon' ? 4 : 5
       const flutter = f.id === 'fireWing' ? Math.sin(progress * TAU * 2 + i * 0.55) * 8 : 0
       const wave = f.id === 'current' ? 3 * pulse : 0
       add(

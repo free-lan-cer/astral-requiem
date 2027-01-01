@@ -301,6 +301,23 @@ test('Ctrl fires once only when mana is full and X cancels bullets', () => {
   assert.equal(w.barrage.pool.live.length, 0)
   assert.equal(w.player.bombs, 2)
 })
+test('Both shooting modes start at the same power and Ctrl fires after natural recovery', () => {
+  for (const focus of [false, true]) {
+    const w = new World(start)
+    w.step({ ...empty, shoot: true, focus })
+    assert.equal(w.shots.live.length, 1)
+    assert.equal(w.shots.live[0].guide, false)
+  }
+  const w = new World(start)
+  const keys = new Keys()
+  w.player.mana = 99
+  while (w.player.mana < 100) w.step(empty)
+  keys.handle({ code: 'ControlLeft', type: 'keydown', preventDefault() {} } as KeyboardEvent)
+  w.step(keys.input)
+  keys.consumed()
+  assert.equal(w.shots.live.filter(s => s.damage === 150).length, 5)
+  assert.equal(w.player.mana, 0)
+})
 test('hit, invulnerability, game over, retry and pause', () => {
   const w = new World(start),
     p = w.player
@@ -375,7 +392,7 @@ test('Up overrides a held down key during diagonal movement and Shift fire', () 
   w.step(keys.input)
   keys.consumed()
   assert.ok(w.player.y < 539 && w.player.x > 240 && w.player.focus)
-  assert.equal(w.shots.live.filter(s => !s.guide).length, 3)
+  assert.equal(w.shots.live.filter(s => !s.guide).length, 1)
   press('ArrowDown')
   assert.ok(keys.input.up)
   press('ArrowUp', 'keyup')
@@ -533,7 +550,7 @@ test('seeded random streams and random meteor positions repeat', () => {
 test('difficulty scales patterns and HP with three lives throughout', () => {
   assert.deepEqual(
     levels.map(l => tuning(patterns.halo, l).count),
-    [24, 28, 33],
+    [25, 30, 34],
   )
   assert.deepEqual(
     levels.map(l => new World({ ...start, level: l }).player.lives),

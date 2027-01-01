@@ -139,6 +139,7 @@ export class World {
     if (this.finished) return
     this.paused = value
     this.player.charge = 0
+    if (value) this.lastCharge = false
   }
   private fx(pos: Point, kind: Effect['kind'], power = 1) {
     this.effect({ x: pos.x, y: pos.y, kind, power })
@@ -260,9 +261,9 @@ export class World {
       fire(0, 14 + 2 * tier)
       for (const sign of [-1, 1]) {
         if (p.focus) {
-          fire(sign, 3 + tier * 0.5)
+          if (tier >= 1) fire(sign, 3 + tier * 0.5)
           if (tier >= 3) fire(sign * 2, 3)
-          fire(sign, 2 + tier * 0.75, true)
+          if (tier >= 1) fire(sign, 2 + tier * 0.75, true)
           if (tier >= 2) fire(sign * 2, 2 + tier * 0.25, true)
           continue
         }

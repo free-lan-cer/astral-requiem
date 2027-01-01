@@ -1,7 +1,7 @@
 export const difficulties = {
   easy: {
     label: '쉬움',
-    density: 0.92,
+    density: 0.97,
     speed: 0.9,
     hp: 0.93,
     lives: 3,
@@ -11,7 +11,7 @@ export const difficulties = {
   },
   normal: {
     label: '보통',
-    density: 1.08,
+    density: 1.14,
     speed: 1,
     hp: 1,
     lives: 3,
@@ -21,7 +21,7 @@ export const difficulties = {
   },
   hard: {
     label: '어려움',
-    density: 1.25,
+    density: 1.32,
     speed: 1.11,
     hp: 1.03,
     lives: 3,
@@ -289,6 +289,9 @@ export function validatePattern(pattern: Pattern) {
 export function tuning(pattern: Pattern, level: Level) {
   const d = difficulties[level]
   const fixed = pattern.mode === 'laser' || pattern.mode === 'summon'
+  // Preserve the spacing of volleys that cross moving beam corridors.
+  const corridor = [patterns.crossbar, patterns.dance, patterns.waltz, patterns.rose, patterns.sunburst, patterns.lantern, patterns.pyre].includes(pattern)
+  const density = corridor ? { easy: 0.92, normal: 1.08, hard: 1.25 }[level] : d.density
   // Preserve the stagger between interleaved curtains, the waves and their gaps.
   const staggered =
     ['cross', 'sine', 'wave', 'laser', 'summon', 'split', 'bend', 'spiralFan', 'accel', 'orbit'].includes(
@@ -297,7 +300,7 @@ export function tuning(pattern: Pattern, level: Level) {
   return {
     count: fixed
       ? Math.max(1, pattern.count - (level === 'easy' ? 1 : 0))
-      : Math.min(64, Math.max(1, Math.round(pattern.count * d.density))),
+      : Math.min(64, Math.max(1, Math.round(pattern.count * density))),
     interval: Math.max(
       d.minInterval,
       Math.round(

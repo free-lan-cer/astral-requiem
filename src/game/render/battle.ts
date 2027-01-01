@@ -389,11 +389,11 @@ export class BattleView {
     if (w.state !== 'road' && w.state !== 'lost') this.witch()
     for (const s of w.shots.live)
       d(
-        s.guide ? 'orb2' : 'shot',
+        s.damage >= 100 ? 'orb1' : s.guide ? 'orb2' : 'shot',
         s.x,
         s.y,
-        s.guide ? 15 : s.damage > 5 ? 12 : 8,
-        s.guide ? 19 : 33,
+        s.damage >= 100 ? 25 : s.guide ? 15 : s.damage > 5 ? 12 : 8,
+        s.damage >= 100 ? 30 : s.guide ? 19 : 33,
         Math.atan2(s.dx, -s.dy),
         s.guide ? 1 : 0.68,
         !s.guide,
