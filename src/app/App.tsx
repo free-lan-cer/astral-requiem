@@ -600,7 +600,7 @@ export function App() {
               )}
             </div>
             {storageError && <span>기록 저장 불가</span>}
-            {main && <small>Ver. 1.5.2　·　{stages.length} STAGES</small>}
+            {main && <small>Ver. 1.5.3　·　{stages.length} STAGES</small>}
           </footer>
         </div>
       )}

@@ -128,6 +128,10 @@ export function cast(
   if (id === 'twinStars') origin.x = 240 + side * 62
   if (id === 'inverted') origin.y = 210
   if (id === 'lastLight') origin.x = 240
+  if (id === 'lastLight' && beat >= 150 && beat < 350 && beat % 64 === 0) {
+    const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
+    for (const offset of [-0.14, 0, 0.14]) barrage.add(boss.x, boss.y, angle + offset, 155, 1, 'pearl')
+  }
 
   const emit = (key: PatternId, clock: number, from: Point = origin) => {
     const spec = barrage.specs[key]

@@ -436,7 +436,8 @@ export class World {
         if (
           this.state === 'road' &&
           e.spawn.rank !== 2 &&
-          e.age >= spec.delay + spec.interval * (e.spawn.rank === 1 ? 3 : 1)
+          e.age >=
+            spec.delay + spec.interval * (e.spawn.rank === 1 ? 4 : this.start.level === 'hard' ? 3 : 2)
         )
           continue
         this.barrage.emit(pattern, e.age, e, this.player, this.summon)

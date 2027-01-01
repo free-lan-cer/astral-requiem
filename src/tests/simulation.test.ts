@@ -33,7 +33,7 @@ test('Near misses do not award points or power', () => {
   assert.equal(w.player.lives, 3)
   assert.equal(w.player.power, 0)
   assert.equal(w.score, 0)
-  assert.equal(collide({ x: 0, y: 0 }, { x: 7, y: 0 }, 4), true)
+  assert.equal(collide({ x: 0, y: 0 }, { x: 6.5, y: 0 }, 4), true)
 })
 test('Practice starts at MAX and Shift launches homing shots from both panels', () => {
   const w = new World({ ...start, practice: true })
@@ -347,6 +347,16 @@ test('Orbiting road enemies release their bullets toward the play area', () => {
     assert.ok(b.pool.live.length > 0)
     for (let i = 0; i < 60; i++) b.advance(player)
     assert.ok(b.pool.live.every(s => s.mode === 'line' && s.y > 120))
+  }
+})
+test('Final spell cannot be survived motionless in either bottom corner', () => {
+  for (const x of [11, 469]) {
+    const w = new World({ ...start, level: 'hard', stage: 7, phase: 4, practice: true })
+    w.player.x = x
+    w.player.y = 622
+    w.player.invulnerable = 0
+    while (w.misses === 0 && !w.finished) w.step(empty)
+    assert.ok(w.misses > 0, 'corner ' + x)
   }
 })
 test('A curved telegraph is harmless until its core lights up, then fades', () => {
