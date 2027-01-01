@@ -145,7 +145,7 @@ export const patterns = {
   applause: p('twin', 38, 6, 142, 3, { side: 142, spread: 82, form: 'heart' }),
   redThread: p('needles', 37, 8, 148, 0, { turn: 22, form: 'needle' }),
   solo: p('petals', 44, 18, 156, 3, { turn: 16, form: 'heart' }),
-  firefall: p('rain', 28, 5, 167, 0, { angle: 73, form: 'needle' }),
+  firefall: p('rain', 26, 5, 167, 0, { angle: 73, form: 'needle' }),
   brokenHalo: p('split', 78, 10, 134, 1, { turn: 23 }),
   twinStars: p('twin', 53, 6, 148, 2, { side: 88, spread: 84, form: 'pearl' }),
   current: p('wave', 29, 7, 154, 2, { spread: 118, turn: 24 }),
@@ -291,7 +291,9 @@ export function tuning(pattern: Pattern, level: Level) {
   const fixed = pattern.mode === 'laser' || pattern.mode === 'summon'
   // Preserve the spacing of volleys that cross moving beam corridors.
   const corridor = [patterns.crossbar, patterns.dance, patterns.waltz, patterns.rose, patterns.sunburst, patterns.lantern, patterns.pyre].includes(pattern)
-  const density = corridor ? { easy: 0.92, normal: 1.08, hard: 1.25 }[level] : d.density
+  const interleaved = [patterns.jellying, patterns.foam, patterns.spray, patterns.fireWing, patterns.plume, patterns.torch, patterns.cinder].includes(pattern)
+  const density = corridor ? { easy: 0.92, normal: 1.08, hard: 1.25 }[level] :
+    interleaved ? { easy: 0.97, normal: 1.14, hard: 1.32 }[level] : d.density
   // Preserve the stagger between interleaved curtains, the waves and their gaps.
   const staggered =
     ['cross', 'sine', 'wave', 'laser', 'summon', 'split', 'bend', 'spiralFan', 'accel', 'orbit'].includes(

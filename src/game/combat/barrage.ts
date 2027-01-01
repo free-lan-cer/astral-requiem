@@ -156,7 +156,7 @@ export class Barrage {
           y = 130 + 76 * Math.sin(point)
           a = Math.atan2(player.y - y, player.x - x) + offset * 0.63
         } else if (id === 'jellying') {
-          x = origin.x + offset * 130
+          x = origin.x + offset * 148
           a = Math.PI / 2
           velocity *= 0.85 + Math.abs(offset) * 0.4
         } else if (id === 'crescent') {
@@ -266,7 +266,7 @@ export class Barrage {
             if (id === 'firefall' || id === 'shower') {
               const lane = (j + 0.5) / n
               const gap = 0.5 + 0.24 * Math.sin(volley * 0.22)
-              if (Math.abs(lane - gap) < 0.13) continue
+              if (Math.abs(lane - gap) < 0.14) continue
               x = 480 * lane + (this.rng.next() - 0.5) * 7
             } else x = (480 * (j + this.rng.next())) / n
             y = -10

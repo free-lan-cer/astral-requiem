@@ -39,7 +39,7 @@ export type Sfx =
   | 'chime'
   | 'bloom'
 export type Effect = Point & { kind: 'spark' | 'break' | 'hit' | 'cast' | 'burst'; power: number }
-type Shot = Point & { guide: boolean; dx: number; dy: number; damage: number }
+type Shot = Point & { guide: boolean; dx: number; dy: number; damage: number; bossDamage: number }
 export class World {
   readonly scene
   readonly d
@@ -47,7 +47,7 @@ export class World {
   readonly barrage
   readonly spawns
   readonly player
-  readonly shots = new Pool<Shot>(() => ({ guide: false, x: 0, y: 0, dx: 0, dy: 0, damage: 0 }))
+  readonly shots = new Pool<Shot>(() => ({ guide: false, x: 0, y: 0, dx: 0, dy: 0, damage: 0, bossDamage: 0 }))
   enemies: Enemy[] = []
   state: State = 'road'
   private bossStart?: number
@@ -234,7 +234,7 @@ export class World {
         for (const side of [-2, -1, 0, 1, 2]) {
           Object.assign(this.shots.get(), {
             x: p.x + side * 15, y: p.y - 12, dx: side * 3, dy: -9,
-            damage: 150, guide: true,
+            damage: 150, bossDamage: 150, guide: true,
           })
         }
         this.sound('fire')
@@ -246,6 +246,10 @@ export class World {
       this.sound('shots')
       p.cool = 5
       const tier = p.tier
+      // Transfer tracking to the panels once they can sustain it on their own.
+      const trackCore = this.state === 'boss' && tier < 2
+      // At tier one, the two focused satellites already contribute 13.75 per volley.
+      const coreDamage = tier === 0 ? 28 : p.focus ? 16.25 : 30
       const fire = (lateral: number, damage: number, guide = false) => {
         const side = Math.sign(lateral)
         const offset = guide ? side * 32 : (p.focus ? 10 : 13) * lateral
@@ -255,7 +259,8 @@ export class World {
           dx: guide ? side * (2 + Math.abs(lateral)) : p.focus ? 0 : lateral * 1.32,
           dy: guide ? -12 : -16,
           damage,
-          guide,
+          bossDamage: trackCore && lateral === 0 ? coreDamage : damage * (guide ? 2.5 : 1.15),
+          guide: guide || (trackCore && lateral === 0),
         })
       }
       fire(0, 14 + 2 * tier)
@@ -325,7 +330,7 @@ export class World {
         }
       if (!used && bossOn && dist2(s, b) <= (bossRadius + 5) ** 2) {
         if (!this.survival) {
-          b.hp -= s.damage * (s.damage >= 100 ? (this.exposed ? 2 : 1) : s.guide ? 2.5 : 1.15)
+          b.hp -= s.bossDamage * (s.damage >= 100 && this.exposed ? 2 : 1)
           b.hit = 3
         }
         used = true

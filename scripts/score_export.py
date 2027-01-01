@@ -2,6 +2,7 @@
 frame count. Never fill remaining time by repeating a passage or adding silence.
 """
 import json, shutil, sys
+from pathlib import Path
 import numpy as np
 import soundfile as sf
 from battle_music import TICKS, SCORE, energy, quiet_regions, selection, BRIEFS
@@ -15,7 +16,7 @@ EXPORT.mkdir(exist_ok=True)
 MANIFEST=ROOT/'assets-manifest.json'
 ALL={**TICKS, **{name:round(32*240*60/BRIEFS[name][1]) for name in ('title','ending')}}
 INSTRUMENTS=sorted({take for take,_,_ in KIT}|{'witch7-3'})
-ARRANGEMENT='ensemble-1'
+ARRANGEMENT='ensemble-2'
 def export(name,variation=0):
     stem=f'{name}-{variation}'
     meta=json.loads((SCORE/(stem+'.json')).read_text(encoding='utf8'))
@@ -26,7 +27,7 @@ def export(name,variation=0):
     source=SCORE/(stem+'.wav')
     dest=EXPORT/(name+'.ogg')
     note=dest.with_suffix('.json')
-    if dest.exists() and note.exists() and note.stat().st_mtime>source.stat().st_mtime:
+    if dest.exists() and note.exists() and note.stat().st_mtime>max(source.stat().st_mtime, Path(__file__).with_name('ensemble.py').stat().st_mtime):
         saved=json.loads(note.read_text(encoding='utf8'))
         if saved.get('arrangement')==ARRANGEMENT and saved['take']==stem and saved['metrics']['seconds']==target:return saved
     x,rate=sf.read(source,dtype='float32',always_2d=True)

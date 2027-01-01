@@ -27,6 +27,7 @@ const dirs = [
 // The forecast never sees future spawns and never mutates the actual world.
 const forecast = new Barrage('hard', new Random(1))
 const samples = [1, 3, 5, 8, 11, 14, 17, 20, 24]
+const basicOnly = process.argv.includes('--basic')
 function pilot(w: World) {
   const input = controls(),
     p = w.player
@@ -116,14 +117,9 @@ function pilot(w: World) {
     }
   }
   let best = 1e8
-  const charge =
-    !process.argv.includes('--routes') &&
-    p.mana >= 45 &&
-    !p.beam &&
-    (p.charge < 42 || Math.abs(p.x - target) > 30)
   for (const focus of [true, false])
     for (const [x, y] of dirs) {
-      const speed = ((focus ? 2 : 4.45) * (charge ? 0.84 : 1)) / (Math.hypot(x, y) || 1)
+      const speed = (focus ? 2 : 4.45) / (Math.hypot(x, y) || 1)
       let risk = focus ? 0 : 0.7
       for (const [i, t] of samples.entries()) {
         const px = clamp(p.x + speed * x * t, 11, 469),
@@ -151,8 +147,8 @@ function pilot(w: World) {
       }
     }
   input.shoot = true
-  input.charge = charge
-  input.special = best > 100 && p.invulnerable < 6
+  input.charge = !basicOnly && p.mana >= 100
+  input.special = !basicOnly && best > 100 && p.invulnerable < 6
   return input
 }
 // Do not shorten any encounter. Feed legal movement inputs to the actual
@@ -290,8 +286,14 @@ if (!process.argv.includes('--routes'))
         peak = 0,
         life = w.player.lives
       const hits = Array(w.scene.phases.length + 1).fill(0)
+      const times = Array(w.scene.phases.length).fill(0)
+      let entryPower = 0
       while (!w.finished && w.time < 60000) {
         if (w.time % (level === 'hard' ? 3 : 5) === 0) cmd = pilot(w)
+        if (w.state === 'boss') {
+          if (!w.phase && !times[0]) entryPower = w.player.power
+          times[w.phase]++
+        }
         w.step(cmd)
         peak = Math.max(peak, w.barrage.pool.live.length)
         if (life !== w.player.lives) {
@@ -308,7 +310,9 @@ if (!process.argv.includes('--routes'))
         peak + ' peak',
         hits.join('/'),
         'hits',
+        ...(basicOnly ? ['entry', entryPower, 'seconds', times.map(t => +(t / 60).toFixed(1))] : []),
       )
+      if (basicOnly && w.defeated < w.scene.phases.length - Number(w.survival)) process.exitCode = 1
       total += w.time
       misses += w.misses
       assert.equal(w.state, 'clear', level + ' stage ' + (stage + 1))

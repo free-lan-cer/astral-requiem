@@ -1,12 +1,12 @@
 # astral-requiem
 
-## ASTRAL REQUIEM · 마녀의 종언 v1.7.0
+## ASTRAL REQUIEM · 마녀의 종언 v1.8.0
 
 세렌이 별의 기억을 되찾기 위해 여덟 결계를 돌파하는 세로 스크롤 탄막 슈팅 게임입니다. 세 난이도, 보스 8종과 33개 스펠, 스테이지별 음악과 보스 테마, 연습 모드와 음악실을 포함합니다.
 
 ### 바로 플레이
 
-Windows에서 [release/Astral-Requiem.html](release/Astral-Requiem.html)을 더블클릭해 Chrome에서 여세요. 게임, 글꼴, 이미지, 음악, 효과음이 한 파일에 들어 있습니다. 타이틀 우측 하단에 `Ver. 1.7.0 · 8 STAGES`가 표시됩니다. 첫 클릭이나 키 입력 후 소리가 납니다. 인터넷, 모델, 별도 설치가 필요 없습니다. 이 파일은 로컬 빌드 산출물입니다. 소스만 받은 경우 아래의 `npm run portable`로 다시 만들 수 있습니다.
+Windows에서 [release/Astral-Requiem.html](release/Astral-Requiem.html)을 더블클릭해 Chrome에서 여세요. 게임, 글꼴, 이미지, 음악, 효과음이 한 파일에 들어 있습니다. 타이틀 우측 하단에 `Ver. 1.8.0 · 8 STAGES`가 표시됩니다. 첫 클릭이나 키 입력 후 소리가 납니다. 인터넷, 모델, 별도 설치가 필요 없습니다. 이 파일은 로컬 빌드 산출물입니다. 소스만 받은 경우 아래의 `npm run portable`로 다시 만들 수 있습니다.
 
 | 입력 | 동작 |
 | --- | --- |
@@ -19,7 +19,7 @@ Windows에서 [release/Astral-Requiem.html](release/Astral-Requiem.html)을 더�
 | Esc | 일시정지, 재개, 메뉴에서 뒤로 |
 
 - 마력은 초당 6씩 회복됩니다. 적 처치와 스펠 돌파로 추가 충전됩니다. 마력이 가득 차면 캐릭터 주변에 오라가 나타납니다.
-- 스토리는 화력 0으로 시작합니다. 적 처치와 스펠 돌파로 화력이 오르고 25, 50, 75, 100에서 단계가 올라갑니다. 화력 0에서는 일반 사격과 Shift 사격 모두 중앙탄 한 발입니다. 이후 Shift 사격에 패널의 유도탄이 추가됩니다. 연습은 면 전체와 개별 스펠 모두 화력 MAX로 시작하고 개별 스펠 연습은 마력도 100입니다.
+- 스토리는 화력 0으로 시작합니다. 적 처치와 스펠 돌파로 화력이 오르고 25, 50, 75, 100에서 단계가 올라갑니다. 화력 0에서는 일반 사격과 Shift 사격 모두 중앙탄 한 발입니다. 보스전에서는 화력 50 미만일 때 중앙탄이 보스를 추적합니다. 화력 25부터 Shift 사격에 패널 유도탄이 추가되고 50부터 일반 사격에도 유도탄이 나갑니다. 연습은 면 전체와 개별 스펠 모두 화력 MAX로 시작하고 개별 스펠 연습은 마력도 100입니다.
 - 보스 체력을 모두 깎거나 제한시간까지 생존하면 다음 페이즈로 넘어갑니다. 일찍 격파할수록 점수가 높습니다. 쉬움과 보통에서는 마지막 보스의 핵이 금색으로 변하면 포격이 더 강해집니다.
 - 8면 3스펠 **검은 별의 궤도**는 화살표로 다음 회전 방향을 예고합니다. 별이 밝아지면 판정이 시작되고 잠시 후 가속합니다. 두 나선 사이의 곡선 광선은 예고된 자리에 고정됩니다.
 - 어려움 8면의 **별의 기억, 최후의 포격**은 60초 생존전입니다. 상단 막대는 남은 시간입니다. 첫 20초는 회전하는 광선 사이에서 조준탄을 피하고, 다음 20초는 고리마다 좌우로 바뀌는 틈으로 통과하세요. 마지막 20초는 중심을 향해 좁혀지는 틈을 이용해 옆 구역으로 넘어갈 수 있습니다. [8면 나선과 생존전 화면 보기](release/Finale.png)
@@ -82,6 +82,8 @@ npm run test:browser -- portable
 
 `npm run balance -- --routes --interval=9 --record`는 사격, 폭탄, 무적 없이 일반전과 개별 스펠을 제한시간까지 진행해 첫 피격에서 해당 구간을 중단합니다. 자체 시뮬레이션에서 찾은 한 가지 이동 경로입니다. `scripts/routes.py`는 기록한 8면의 두 스펠을 [회피 경로 그림](release/Dodge.png)으로 만듭니다.
 
+`npm run balance -- --basic`은 화력 0부터 스토리를 진행하며 폭탄·마력탄 없이 기본 사격만으로 격파한 스펠 수와 전투 시간을 기록합니다. 어려움 마지막 생존전은 격파 집계에서 제외합니다.
+
 ### 콘텐츠 구성
 
 - `src/data/stages.ts`에 결계, 악곡, 보스 대사와 페이즈를 정의합니다. `src/game/stages/waves.ts`의 편대 악보 한 글자는 12초입니다.
@@ -105,7 +107,7 @@ npm run build
 npm run portable
 ```
 
-- `scripts/recipes.py`, `scripts/journey.py`, `scripts/spells.py`에 이미지와 오디오 생성 설정을 보관합니다. ComfyUI가 실행 중일 때 별도의 작업이 없는 상태에서 실행하세요. Asset Forge의 설치된 런타임만 사용하려면 별도 터미널에서 `& $python -B -X utf8 scripts/local_runtime.py`로 시작할 수 있습니다. 이 명령으로 열었을 때만 `Set-Content .local/comfy/stop done`으로 종료합니다.
+- `scripts/recipes.py`, `scripts/journey.py`, `scripts/spells.py`, `scripts/bestiary.py`에 이미지와 오디오 생성 설정을 보관합니다. ComfyUI가 실행 중일 때 별도의 작업이 없는 상태에서 실행하세요. Asset Forge의 설치된 런타임만 사용하려면 별도 터미널에서 `& $python -B -X utf8 scripts/local_runtime.py`로 시작할 수 있습니다. 이 명령으로 열었을 때만 `Set-Content .local/comfy/stop done`으로 종료합니다.
 - `score:measure`는 피격과 사격을 끄고 모든 스펠을 시간 초과로 넘겨 `scripts/score.json`에 60Hz 기준 프레임 수를 기록합니다. `album.py`는 로컬 ACE-Step 1.5 Turbo로 음원을 생성하고 `ensemble.py`가 각 연주의 음색, 드럼과 기타를 샘플링해 18곡으로 편곡합니다. `score_export.py`는 무음, 음량, 샘플 수와 반복 연결을 검사합니다. 음원 원본과 출력은 `.local/ost17/`에, 이미지와 효과음 원본은 `.local/originals/`에 보관합니다.
 - 마스터링 후 각 곡의 길이, 시드와 채택한 원본 번호를 `assets-manifest.json`에서 확인할 수 있습니다. 개별 전투곡 재생성은 `scripts/battle_music.py witch1-2`처럼 곡 ID와 번호를 지정합니다. 대사 초안은 설치된 Ollama와 Gemma를 사용하여 `scripts/lore.py`로 생성합니다.
 - 전투용 탄·입자와 UI 선 장식은 코드로 그립니다. 모델 가중치와 생성 도구는 게임에 포함하지 않습니다. 상업 이용 조건과 개별 결과물 유사성은 외부 공개 전 별도로 확인해야 합니다.

@@ -131,3 +131,7 @@ image('sprite/phoenix',360734,'one cute purple phoenix bird, wings spread, flyin
 
 for i in range(2):
     image('title/guardian'+str(i),735726+i,'1girl, solo, original, adult, (full body:1.4), (wide shot:1.2), long silver hair flowing in the wind, bangs, blue eyes, golden star hairclip, navy hair bow, elegant long midnight blue and gold gothic military coat dress, high collar, long sleeves, gold trim, white frills, black tights, high boots, wielding a long ornate golden wand with glowing blue crystal, flying, looking at viewer, dynamic pose'+white,(896,1216),'key',1120,'cropped, out of frame, shadow, scenery, close up, portrait, upper body',True,30)
+
+# The campaign roster supersedes the original character studies.
+import bestiary
+bestiary.register(image)

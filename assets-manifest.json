@@ -23,14 +23,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "1girl, solo, original, adult, gothic witch, mysterious, full length flowing black dress, purple hair floating, eyes covered by black veil, holding a large glowing red eyeball, gigantic ornate black mechanical halo covered with red eyes, many eyes, multiple black feathered wings, gold chains, thorns, gothic horror, symmetry, red and black, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 176216,
+    "prompt": "1girl, solo, original, adult, raven queen, flowing violet hair, bright scarlet eyes, black lace veil, black feather wings with crimson eye markings, golden thorns diadem, holding a huge red jeweled eye, amethyst velvet dress, full body, floating, symmetrical, beautiful, expressive eyes, vibrant colors, fantasy anime character, cel shading, white background, simple background, isolated on white, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 928203,
     "take": "iris",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 720,
-      "height": 605
+      "width": 757,
+      "height": 832
     }
   },
   {
@@ -40,14 +40,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "one armored purple flying skull monster, golden horns, sharp metal mask, glowing orange eyes, pair of spread purple crystal wings, ornate, symmetrical, front view, fantasy RPG enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 13927,
+    "prompt": "no humans, solo, one amethyst armored skull with ivory fangs, purple crystal wings and a glowing pink eye, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 480632,
     "take": "sentinel",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 283,
-      "height": 288
+      "width": 381,
+      "height": 384
     }
   },
   {
@@ -142,14 +142,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "one round dark purple slime monster, one big glowing pink eye, two bat wings, gold horns, symmetry, front view, fantasy RPG enemy, cute, single object, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 87267,
+    "prompt": "no humans, solo, one plump violet bat imp with a single glowing pink eye and tiny curled gold horns, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 479104,
     "take": "mote",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 224,
-      "height": 224
+      "width": 384,
+      "height": 369
     }
   },
   {
@@ -244,14 +244,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "1girl, solo, adult, original, mysterious gothic witch, eerie porcelain doll, marionette, red velvet gothic lolita ball gown, long black twin tails, black ribbons, white mask, frills, four articulated spider arms, puppet strings, roses, front view, symmetrical, dark fantasy boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 524928,
+    "prompt": "1girl, solo, original, adult, porcelain puppeteer, black twin drill curls, ruby eyes, large red hair bows, elaborate scarlet and black lace bell dress, floating crimson silk ribbons, holding a golden marionette controller, full body, floating, symmetrical, beautiful, expressive eyes, vibrant colors, fantasy anime character, cel shading, white background, simple background, isolated on white, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 928614,
     "take": "doll",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 720,
-      "height": 711
+      "width": 801,
+      "height": 832
     }
   },
   {
@@ -261,14 +261,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "1girl, solo, adult, original, mysterious gothic witch, fallen angel, dark skin, white hair, gold blindfold, star crown, tattered flowing black dress with gold ornaments, six huge purple and golden feathered wings spread, chains, fire, front view, symmetrical, dark fantasy boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 524929,
+    "prompt": "1girl, solo, original, adult, fallen seraph, dark skin, silver hair flowing upwards, gold eyes, crown of stars, dark plum dress with gold embroidery, four outstretched purple angel wings with glowing gold tips, full body, floating, symmetrical, beautiful, expressive eyes, vibrant colors, fantasy anime character, cel shading, white background, simple background, isolated on white, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 928751,
     "take": "vesper",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 720,
-      "height": 616
+      "width": 762,
+      "height": 832
     }
   },
   {
@@ -278,14 +278,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, one monster, gigantic black mechanical god, black sun, glowing red eye in center of black sphere, colossal inverted golden crown, shattered clockwork halos, dark cathedral spires pointing downwards, mechanical wings, black and crimson, gothic horror, front view, symmetrical, dark fantasy boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 524930,
+    "prompt": "no humans, gigantic floating mechanical eldritch deity, obsidian armored sphere, single radiant red central eye, enormous gilded spiked crown, sharp black metallic wings, crimson crystal blades, gold filigree, symmetrical, full body, floating, symmetrical, beautiful, expressive eyes, vibrant colors, fantasy anime character, cel shading, white background, simple background, isolated on white, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 929162,
     "take": "void",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 720,
-      "height": 626
+      "width": 780,
+      "height": 832
     }
   },
   {
@@ -295,14 +295,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "one small cute glowing cyan fairy with massive crystal butterfly wings, symmetrical, front view, fantasy RPG flying enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 436782,
+    "prompt": "no humans, solo, one tiny sapphire butterfly fairy, crystal blue wings and silver tiara, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 479295,
     "take": "facet",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 256,
-      "height": 240
+      "width": 384,
+      "height": 375
     }
   },
   {
@@ -312,14 +312,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "one small cute clockwork owl monster, round, golden, mechanical gears and wings, symmetrical, front view, fantasy RPG flying enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 436783,
+    "prompt": "no humans, solo, one round brass owl, luminous turquoise lenses for eyes, mechanical golden wings, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 479486,
     "take": "gear",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 256,
-      "height": 256
+      "width": 384,
+      "height": 371
     }
   },
   {
@@ -329,14 +329,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "one small cute dark gothic doll with bat wings, red dress, creepy white mask, symmetrical, front view, fantasy RPG flying enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 436784,
+    "prompt": "solo, one single gothic doll, chibi, twin tails, black hair, red frilly dress, floating, bat wings, red eyes, fantasy RPG, front view, symmetrical, full body, centered, vibrant colors, cel shading, simple background, isolated on white, white background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 135404,
     "take": "string",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 253,
-      "height": 256
+      "width": 383,
+      "height": 384
     }
   },
   {
@@ -346,14 +346,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "one small cute black mechanical dragon head with wings, red glowing eyes, sharp metal spikes, symmetrical, front view, fantasy RPG flying enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 436786,
+    "prompt": "solo, one black dragon hatchling, cute, glowing red eyes, crimson bat wings, golden horns, fantasy RPG, front view, symmetrical, full body, centered, vibrant colors, cel shading, simple background, isolated on white, white background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 135403,
     "take": "night",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 253,
-      "height": 256
+      "width": 367,
+      "height": 384
     }
   },
   {
@@ -363,14 +363,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "1girl, solo, adult woman, original, elegant powerful dark fantasy queen, symmetrical, front view, sea witch, extremely long dark teal hair, bioluminescent jellyfish crown, black and teal rippling victorian ball gown, golden trident, floating blue ribbons, dark ocean magic, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 926135,
+    "prompt": "1girl, solo, original, adult, queen of the abyss, deep blue hair flowing like water, luminous aqua eyes, ornate jellyfish headdress, black pearl, sapphire and turquoise frilled gown with translucent bioluminescent tendrils, full body, floating, symmetrical, beautiful, expressive eyes, vibrant colors, fantasy anime character, cel shading, white background, simple background, isolated on white, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 928888,
     "take": "abyss",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 720,
-      "height": 647
+      "width": 788,
+      "height": 832
     }
   },
   {
@@ -380,14 +380,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "1girl, solo, adult woman, original, elegant powerful dark fantasy queen, symmetrical, front view, (isolated on plain pure white:1.4), lunar witch, golden crown, orange eyes, scarlet hair flowing upwards, priestess in ornate black and red armored gown, red feather wings, golden sword, (white background:1.4), full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 926136,
+    "prompt": "1girl, solo, original, adult, solar warrior queen, flame red hair, golden eyes, black and vermilion samurai dress with golden armor, blazing phoenix wings, gold sunburst crown, holding a burning katana, full body, floating, symmetrical, beautiful, expressive eyes, vibrant colors, fantasy anime character, cel shading, white background, simple background, isolated on white, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 929025,
     "take": "sol",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 720,
-      "height": 628
+      "width": 789,
+      "height": 832
     }
   },
   {
@@ -397,14 +397,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating luminous turquoise jellyfish spirit with long violet tendrils and a single bright yellow eye, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751142,
+    "prompt": "no humans, solo, one cute luminous turquoise jellyfish with violet tendrils and bright yellow eyes, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 480059,
     "take": "jelly",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 352,
-      "height": 343
+      "width": 359,
+      "height": 384
     }
   },
   {
@@ -414,14 +414,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating small bright red fire fox spirit, three burning tails and golden eyes, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751143,
+    "prompt": "no humans, solo, one vermilion fox cub with three fiery tails and gold bells, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 480250,
     "take": "ember",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 338,
-      "height": 352
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -431,14 +431,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating winged ice lion monster with huge blue crystal wings spread wide, roaring, cobalt ice armor, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751144,
+    "prompt": "no humans, solo, one roaring cobalt lion with a majestic ice crystal mane and silver crown, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 480823,
     "take": "sphinx",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 352,
-      "height": 331
+      "width": 384,
+      "height": 374
     }
   },
   {
@@ -448,14 +448,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating heavy clockwork beetle, golden bronze shell with gears, massive gold armored horns and sharp blades, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751145,
+    "prompt": "no humans, solo, one emerald clockwork beetle with massive gold pincers and intricate bronze plating, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 481014,
     "take": "scarab",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 352,
-      "height": 345
+      "width": 384,
+      "height": 375
     }
   },
   {
@@ -465,14 +465,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating sinister harlequin mask, sharp grin, purple and red jester hat, black metal claws, winding ribbons, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751146,
+    "prompt": "no humans, solo, one sinister porcelain harlequin mask, red jester hat with gold bells, black curling ribbons, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 481205,
     "take": "mask",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 338,
-      "height": 352
+      "width": 384,
+      "height": 368
     }
   },
   {
@@ -482,14 +482,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating majestic golden griffin, armored eagle with luminous violet wings and a gold crown, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751147,
+    "prompt": "no humans, solo, one imperial golden griffin with violet plumes, spread wings and gold breastplate, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 481396,
     "take": "gryphon",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 352,
-      "height": 349
+      "width": 384,
+      "height": 357
     }
   },
   {
@@ -499,14 +499,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating huge deep sea monster, purple octopus with a skull mask, glowing turquoise hooks and curling tentacles, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751148,
+    "prompt": "no humans, solo, one dark purple kraken with a bone mask and many curling teal tentacles, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 481587,
     "take": "kraken",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 352,
-      "height": 340
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -516,14 +516,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating (isolated on pure white:1.4), red armored winged wolf, ornate black horns, scarlet wings, golden eyes, black ink outlines, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751149,
+    "prompt": "no humans, solo, one winged scarlet wolf with black armor, gold trim and flaming red mane, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 481778,
     "take": "fenrir",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 352,
-      "height": 340
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -533,14 +533,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating mechanical demon, huge black metallic horned helmet, skeletal wings, glowing red core, deep crimson accents, front view, symmetrical, strong graphic silhouette, JRPG monster, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 751150,
+    "prompt": "no humans, solo, one obsidian horned demon skull knight with skeletal wings and a glowing crimson core, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 481969,
     "take": "reaper",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 333,
-      "height": 352
+      "width": 384,
+      "height": 350
     }
   },
   {
@@ -856,14 +856,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), purple moth with enormous red eye markings on dark wings, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5532904,
+    "prompt": "no humans, solo, one purple moth with enormous red eye markings on dark wings, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 482160,
     "take": "scout1",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 210
+      "width": 384,
+      "height": 372
     }
   },
   {
@@ -873,14 +873,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), ice blue flying manta ray with crystalline horns, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5533217,
+    "prompt": "no humans, solo, one ice blue flying manta ray with crystalline horns, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 482351,
     "take": "scout2",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 315
+      "width": 382,
+      "height": 384
     }
   },
   {
@@ -890,14 +890,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), brass pocket watch beetle with emerald clockwork wings, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5533530,
+    "prompt": "no humans, solo, one brass pocket watch beetle with emerald clockwork wings, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 482542,
     "take": "scout3",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 312
+      "width": 376,
+      "height": 384
     }
   },
   {
@@ -907,14 +907,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), flying crimson wind-up rabbit doll with golden key, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5533843,
+    "prompt": "no humans, solo, one flying crimson wind-up rabbit doll with golden key, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 482733,
     "take": "scout4",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 300
+      "width": 384,
+      "height": 377
     }
   },
   {
@@ -924,14 +924,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), violet cosmic hummingbird carrying a fallen star, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5534156,
+    "prompt": "no humans, solo, one violet cosmic hummingbird carrying a fallen star, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 482924,
     "take": "scout5",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 320
+      "width": 329,
+      "height": 384
     }
   },
   {
@@ -941,14 +941,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), round blue striped pufferfish ghost, big luminous eyes, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5534469,
+    "prompt": "no humans, solo, one round blue striped pufferfish ghost, big luminous eyes, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 483115,
     "take": "scout6",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 318
+      "width": 373,
+      "height": 384
     }
   },
   {
@@ -958,14 +958,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), small red three tailed fire fox head with gold markings, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5534782,
+    "prompt": "no humans, solo, one small red three tailed fire fox head with gold markings, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 483306,
     "take": "scout7",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 269
+      "width": 384,
+      "height": 367
     }
   },
   {
@@ -975,14 +975,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), black flying bat with crescent wings and a violet gem, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5535095,
+    "prompt": "no humans, solo, one black flying bat with crescent wings and a violet gem, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 483497,
     "take": "scout8",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 315,
-      "height": 320
+      "width": 384,
+      "height": 381
     }
   },
   {
@@ -992,14 +992,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), floating shield with a glaring red eye surrounded by black bat wings and violet spikes, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5535408,
+    "prompt": "no humans, solo, one floating shield with a glaring red eye surrounded by black bat wings and violet spikes, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 483688,
     "take": "warden1",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 290,
-      "height": 320
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -1009,14 +1009,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), royal blue ice dragon head with a brilliant crown of ice blades, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5535721,
+    "prompt": "no humans, solo, one royal blue ice dragon head with a brilliant crown of ice blades, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 483879,
     "take": "warden2",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 320
+      "width": 373,
+      "height": 384
     }
   },
   {
@@ -1026,14 +1026,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), ornate bronze clockwork owl with outstretched wings holding a pendulum, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5536034,
+    "prompt": "no humans, solo, one ornate bronze clockwork owl with outstretched wings holding a pendulum, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 484070,
     "take": "warden3",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 320
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -1043,14 +1043,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), flying jack in the box pumpkin puppet in red harlequin armor, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5536347,
+    "prompt": "no humans, solo, one flying jack in the box pumpkin puppet in red harlequin armor, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 484261,
     "take": "warden4",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 320
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -1060,14 +1060,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), armored angelic lion with four gold and white wings, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5536660,
+    "prompt": "no humans, solo, one armored angelic lion with four gold and white wings, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 484452,
     "take": "warden5",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 302
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -1077,14 +1077,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), spiral turquoise nautilus shell monster with long indigo tentacles, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5536973,
+    "prompt": "no humans, solo, one spiral turquoise nautilus shell monster with long indigo tentacles, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 484643,
     "take": "warden6",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 266,
-      "height": 320
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -1094,14 +1094,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), fiery vermilion two headed phoenix with golden tail feathers, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5537286,
+    "prompt": "no humans, solo, one fiery vermilion two headed phoenix with golden tail feathers, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 484834,
     "take": "warden7",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 311
+      "width": 369,
+      "height": 384
     }
   },
   {
@@ -1111,14 +1111,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "single isolated flying enemy, one creature, no humans, (pure white background:1.45), dark armored demon skull with curved horns and a crown of crimson blades, symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 5537599,
+    "prompt": "no humans, solo, one dark armored demon skull with curved horns and a crown of crimson blades, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 485025,
     "take": "warden8",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 320,
-      "height": 305
+      "width": 384,
+      "height": 384
     }
   },
   {
@@ -1769,12 +1769,12 @@
       "sampleRate": 48000,
       "frames": 2972800,
       "renderSeconds": 100.0,
-      "peak": 0.5513,
-      "rms": 0.1131,
-      "introRms": 0.109,
+      "peak": 0.4272,
+      "rms": 0.113,
+      "introRms": 0.1108,
       "crossfadeMs": 968
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "title-0",
       "witch2-0",
@@ -1802,12 +1802,12 @@
       "sampleRate": 48000,
       "frames": 3124000,
       "renderSeconds": 100.0,
-      "peak": 0.5778,
-      "rms": 0.1129,
-      "introRms": 0.107,
+      "peak": 0.4124,
+      "rms": 0.1125,
+      "introRms": 0.111,
       "crossfadeMs": 1017
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "ending-0",
       "witch2-0",
@@ -2415,14 +2415,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "1girl, solo, adult, original, blue ice witch, long flowing light cyan hair, spiked silver crown, dark blue gown, butterfly wings made of blue mirrored stained glass, crystals, symmetrical, front view, fantasy RPG boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 42773,
+    "prompt": "1girl, solo, original, adult, glacial empress, flowing turquoise hair, diamond tiara, cobalt blue satin dress with silver filigree, translucent butterfly wings of faceted azure crystal, holding a mirror, full body, floating, symmetrical, beautiful, expressive eyes, vibrant colors, fantasy anime character, cel shading, white background, simple background, isolated on white, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 928340,
     "take": "frost",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 680,
-      "height": 603
+      "width": 658,
+      "height": 832
     }
   },
   {
@@ -2432,14 +2432,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "1girl, solo, adult, original, clockwork queen, golden mechanical wings shaped like gears, roman clock halo, red hair, black gown with gold accents, crown, wielding an ornate staff, symmetrical, front view, fantasy RPG boss, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 466391,
+    "prompt": "1girl, solo, original, adult, clockwork empress, long copper ponytail, amber eyes, black military coat dress, bronze clock dial halo, golden brass mechanical wings of gears, holding an ornate pendulum, full body, floating, symmetrical, beautiful, expressive eyes, vibrant colors, fantasy anime character, cel shading, white background, simple background, isolated on white, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 928477,
     "take": "dial",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 680,
-      "height": 604
+      "width": 805,
+      "height": 832
     }
   },
   {
@@ -2449,14 +2449,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "one cute purple phoenix bird, wings spread, flying, bright golden eyes, flaming feather crest, gold and purple, front view, symmetrical, fantasy game enemy, full body, centered, floating, white background, simple background, isolated on white, clear silhouette, detailed anime game sprite, vibrant colors, clean ink outlines, cel shading, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 360734,
+    "prompt": "no humans, solo, one purple phoenix chick with sweeping lavender wings and golden flame crest, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 479868,
     "take": "phoenix",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 256,
-      "height": 255
+      "width": 384,
+      "height": 383
     }
   },
   {
@@ -2495,13 +2495,13 @@
       "sampleRate": 48000,
       "frames": 2304000,
       "renderSeconds": 72.0,
-      "peak": 0.5569,
-      "rms": 0.1327,
-      "introRms": 0.1355,
+      "peak": 0.4486,
+      "rms": 0.1332,
+      "introRms": 0.1353,
       "gameTicks": 2880,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "road1-0",
       "witch2-0",
@@ -2529,13 +2529,13 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.5562,
-      "rms": 0.133,
-      "introRms": 0.1348,
+      "peak": 0.4408,
+      "rms": 0.1337,
+      "introRms": 0.1349,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "witch1-3",
       "witch2-0",
@@ -2563,13 +2563,13 @@
       "sampleRate": 48000,
       "frames": 2304000,
       "renderSeconds": 72.0,
-      "peak": 0.5297,
-      "rms": 0.1332,
-      "introRms": 0.1327,
+      "peak": 0.4744,
+      "rms": 0.1334,
+      "introRms": 0.134,
       "gameTicks": 2880,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "road2-0",
       "witch2-0",
@@ -2597,13 +2597,13 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.5229,
-      "rms": 0.1335,
-      "introRms": 0.1348,
+      "peak": 0.4191,
+      "rms": 0.1337,
+      "introRms": 0.1306,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "witch2-0",
       "witch3-3",
@@ -2630,13 +2630,13 @@
       "sampleRate": 48000,
       "frames": 2880000,
       "renderSeconds": 86.0,
-      "peak": 0.5583,
-      "rms": 0.133,
-      "introRms": 0.1396,
+      "peak": 0.4433,
+      "rms": 0.1333,
+      "introRms": 0.1324,
       "gameTicks": 3600,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "road3-0",
       "witch2-0",
@@ -2664,13 +2664,13 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.5212,
-      "rms": 0.133,
-      "introRms": 0.1398,
+      "peak": 0.4181,
+      "rms": 0.1336,
+      "introRms": 0.1366,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "witch2-0",
       "witch3-3",
@@ -2697,13 +2697,13 @@
       "sampleRate": 48000,
       "frames": 2880000,
       "renderSeconds": 86.0,
-      "peak": 0.4927,
-      "rms": 0.1334,
-      "introRms": 0.1419,
+      "peak": 0.4558,
+      "rms": 0.1336,
+      "introRms": 0.1356,
       "gameTicks": 3600,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "road4-0",
       "witch2-0",
@@ -2731,13 +2731,13 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.5358,
-      "rms": 0.1335,
-      "introRms": 0.1379,
+      "peak": 0.4319,
+      "rms": 0.1338,
+      "introRms": 0.1306,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "witch2-0",
       "witch3-3",
@@ -2765,13 +2765,13 @@
       "sampleRate": 48000,
       "frames": 3456000,
       "renderSeconds": 100.0,
-      "peak": 0.556,
-      "rms": 0.1332,
-      "introRms": 0.1351,
+      "peak": 0.4277,
+      "rms": 0.1338,
+      "introRms": 0.1369,
       "gameTicks": 4320,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "road5-0",
       "witch2-0",
@@ -2799,13 +2799,13 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.5302,
-      "rms": 0.1331,
-      "introRms": 0.1365,
+      "peak": 0.4191,
+      "rms": 0.1337,
+      "introRms": 0.1358,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "witch2-0",
       "witch3-3",
@@ -2833,13 +2833,13 @@
       "sampleRate": 48000,
       "frames": 3456000,
       "renderSeconds": 100.0,
-      "peak": 0.499,
-      "rms": 0.1333,
-      "introRms": 0.1396,
+      "peak": 0.4217,
+      "rms": 0.1336,
+      "introRms": 0.1282,
       "gameTicks": 4320,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "road6-0",
       "witch2-0",
@@ -2867,13 +2867,13 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4983,
-      "rms": 0.1334,
-      "introRms": 0.1327,
+      "peak": 0.4296,
+      "rms": 0.1335,
+      "introRms": 0.1321,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "witch2-0",
       "witch3-3",
@@ -2901,13 +2901,13 @@
       "sampleRate": 48000,
       "frames": 4032000,
       "renderSeconds": 114.0,
-      "peak": 0.5535,
-      "rms": 0.1334,
-      "introRms": 0.1364,
+      "peak": 0.4525,
+      "rms": 0.1336,
+      "introRms": 0.1366,
       "gameTicks": 5040,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "road7-0",
       "witch2-0",
@@ -2935,13 +2935,13 @@
       "sampleRate": 48000,
       "frames": 8145600,
       "renderSeconds": 213.0,
-      "peak": 0.4929,
-      "rms": 0.1331,
-      "introRms": 0.137,
+      "peak": 0.4114,
+      "rms": 0.1336,
+      "introRms": 0.1329,
       "gameTicks": 10182,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "witch2-0",
       "witch3-3",
@@ -2968,13 +2968,13 @@
       "sampleRate": 48000,
       "frames": 4032000,
       "renderSeconds": 114.0,
-      "peak": 0.529,
-      "rms": 0.1335,
-      "introRms": 0.1387,
+      "peak": 0.424,
+      "rms": 0.1337,
+      "introRms": 0.1329,
       "gameTicks": 5040,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "road8-0",
       "witch2-0",
@@ -3002,13 +3002,13 @@
       "sampleRate": 48000,
       "frames": 11102400,
       "renderSeconds": 285.0,
-      "peak": 0.4734,
-      "rms": 0.1334,
-      "introRms": 0.136,
+      "peak": 0.4029,
+      "rms": 0.1338,
+      "introRms": 0.126,
       "gameTicks": 13878,
       "fadeOutMs": 700
     },
-    "arrangement": "ensemble-1",
+    "arrangement": "ensemble-2",
     "instrumentTakes": [
       "witch2-0",
       "witch3-3",

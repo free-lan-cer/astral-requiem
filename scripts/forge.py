@@ -15,10 +15,10 @@ RAW = ROOT/'.local'/'originals'
 LIVE = ROOT/'public'/'assets'
 RAW.mkdir(parents=True,exist_ok=True)
 
-def run(id, task):
-    path = LIVE/(id + ('.webp' if task['type']=='image' else '.ogg'))
+def run(id, task, *, raw=RAW, live=LIVE):
+    path = live/(id + ('.webp' if task['type']=='image' else '.ogg'))
     path.parent.mkdir(parents=True,exist_ok=True)
-    base = RAW if task['type']=='image' else RAW/'audio8'
+    base = raw if task['type']=='image' else raw/'audio8'
     base.mkdir(exist_ok=True)
     original = base/path.name
     meta = base/(path.stem+'.json')
@@ -36,7 +36,7 @@ def run(id, task):
             img = assets.cutout(img,task['cut']=='light')
             # The Forge border matte leaves enclosed white areas inside rings,
             # joints and wings. Keep the skin and hair of the guide opaque.
-            if id.startswith(('sprite/scout','sprite/warden','sprite/panel','vfx/seal')) or id in ('vfx/prism','vfx/petal','vfx/flare','vfx/wing','vfx/moon','sprite/iris','sprite/dial','sprite/doll','sprite/void','title/guardian1',
+            if task.get('cut')=='white' or id.startswith(('sprite/scout','sprite/warden','sprite/panel','vfx/seal')) or id in ('vfx/prism','vfx/petal','vfx/flare','vfx/wing','vfx/moon','sprite/iris','sprite/dial','sprite/doll','sprite/void','title/guardian1',
                       'sprite/abyss','sprite/gryphon','sprite/scarab','sprite/reaper','sprite/sol','sprite/fenrir'):
                 rgba = np.array(img)
                 floor = rgba[:,:,:3].min(axis=2).astype('float32')

@@ -341,6 +341,24 @@ test('hit, invulnerability, game over, retry and pause', () => {
   assert.equal(reset.state, 'road')
   assert.equal(reset.score, 0)
 })
+test('Low-power basic fire can defeat moving bosses before the timeout', () => {
+  for (const stage of [0, 1, 4]) {
+    for (const power of [0, 25, 50]) {
+      for (const focus of [false, true]) {
+        const w = new World({ ...start, stage, power, phase: 0, level: 'hard' })
+        w.player.invulnerable = 10000
+        let ticks = 0
+        while (!w.finished) {
+          if (w.state === 'boss') ticks++
+          const target = 240 + 160 * Math.sin(w.time / 105)
+          w.step({ ...empty, shoot: true, focus, left: w.player.x > target + 2, right: w.player.x < target - 2 })
+        }
+        assert.equal(w.defeated, 1, `stage ${stage + 1} power ${power} focus ${focus}`)
+        assert.ok(ticks < 37 * 60)
+      }
+    }
+  }
+})
 test('Hard non-final spells die to MAX basic fire while strafing across the field', () => {
   for (const focus of [false,true]) for (const [stage,scene] of stages.entries()) {
     for(const phase of scene.phases.keys()) {

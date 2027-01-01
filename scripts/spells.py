@@ -1,6 +1,5 @@
 """Campaign sprite and per-spell illustrations using the installed Asset Forge."""
-def register(image,white):
-    for i,subject in enumerate([
+ENEMIES = [
         'purple moth with enormous red eye markings on dark wings',
         'ice blue flying manta ray with crystalline horns',
         'brass pocket watch beetle with emerald clockwork wings',
@@ -16,9 +15,9 @@ def register(image,white):
         'armored angelic lion with four gold and white wings',
         'spiral turquoise nautilus shell monster with long indigo tentacles',
         'fiery vermilion two headed phoenix with golden tail feathers',
-        'dark armored demon skull with curved horns and a crown of crimson blades']):
-        name=('scout' if i<8 else 'warden')+str(1+i%8)
-        image('sprite/'+name,5532904+313*i,'single isolated flying enemy, one creature, no humans, (pure white background:1.45), '+subject+', symmetrical, bold black outlines, graphic silhouette, saturated colors, cute fantasy arcade game mascot, front view'+white,(768,768),'key',320,'cropped, shadows, ground, horizon, scenery, landscape, multiple, words, humanoid',steps=20)
+        'dark armored demon skull with curved horns and a crown of crimson blades']
+
+def register(image,white):
     spells=[
         ['red eye opening inside a violet ring','double spiral of purple feathers','piercing crimson light shooting out of a giant eye'],
         ['two mirrored turquoise daggers','twin silver ice swans','crystal mirror shattering in blue light'],

@@ -14,29 +14,6 @@ KIT = [('witch2-0',103.102,.19),('witch2-0',103.457,.26),
        ('witch4-0',30.516,.16),('witch4-0',30.871,.17),
        ('witch3-3',68.002,.33)]
 
-# Each pair of stage and boss songs shares a short seed phrase. The witch
-# answers it with a different meter accent, bass contour and development.
-PHRASES = [
-    [4,7,8,9,7,4,2,0,2,4,3,2],
-    [7,6,4,2,4,0,2,3,4,9,7,6],
-    [0,4,9,8,7,9,7,3,2,3,4,6],
-    [4,5,4,0,-1,2,0,4,7,4,3,0],
-    [2,3,2,0,4,5,8,7,4,3,0,-1],
-    [7,9,11,9,7,6,4,2,4,7,8,9],
-    [4,2,1,0,-1,2,4,7,6,5,2,1],
-    [0,1,4,5,4,7,8,4,3,2,1,0],
-    [7,4,5,2,0,4,6,7,11,9,8,7],
-]
-ROOTS = [
-    [0,5,2,6,0,3,5,4], [0,0,5,3,6,4,5,6], [0,2,5,6,3,5,0,4],
-    [0,3,0,6,5,3,4,4], [0,4,5,2,3,0,1,4], [0,4,5,3,2,4,0,6],
-    [0,6,3,5,0,2,6,4], [0,1,0,3,5,4,1,4], [0,5,3,6,0,2,5,4],
-]
-ACCENTS = [[0,3,6,10,12], [0,6,9,14], [0,3,8,10], [0,4,8,12,14],
-           [0,5,8,11], [0,4,8,12], [0,3,7,10,14], [0,2,6,8,11,14], [0,6,8,10,14]]
-PULSES = [[0,6,10],[0,3,8,14],[0,4,7,12],[0,3,6,10,12],[0,6,8,11],
-          [0,8,12],[0,5,9],[0,3,7,8,14],[0,4,6,10,13]]
-
 @lru_cache(None)
 def kit():
     sounds=[]
@@ -92,140 +69,202 @@ def voices(x):
         result.append(np.r_[table,table[0]])
     return result
 
+# Eight-bar bass progressions, with the menu in row zero. Pitches are scale
+# degrees. The upper voices are voiced independently within a narrow register.
+ROOTS = [
+    [0,5,2,3,0,5,3,1], [0,5,3,6,0,2,5,3], [0,3,5,2,3,5,0,6],
+    [0,0,5,1,0,3,5,6], [0,5,3,1,5,2,3,4], [0,3,5,1,3,0,1,5],
+    [0,3,6,5,3,5,2,0], [0,1,0,5,3,1,5,4], [0,5,3,0,5,3,6,4],
+]
+# Each two-bar call has space for the tail to ring into the next chord.
+# The answer uses a separate contour, then shifts register in the bridge.
+LINES = [
+    [(0,4,9),(11,8,3),(15,7,12),(28,4,3)],
+    [(0,8,5),(6,9,3),(10,4,11),(24,2,6)],
+    [(0,7,9),(12,4,5),(18,8,3),(21,9,9)],
+    [(0,4,12),(14,5,2),(16,4,4),(22,0,7)],
+    [(2,2,6),(10,4,2),(13,8,7),(22,7,6)],
+    [(0,9,11),(12,11,2),(15,8,9),(26,7,4)],
+    [(0,4,13),(15,2,4),(20,1,8)],
+    [(0,7,4),(6,8,2),(9,4,13),(24,5,3),(28,4,2)],
+    [(0,7,10),(12,11,3),(16,9,5),(22,4,8)],
+]
+BREAKS = [
+    [(0,10),(0,7,10)], [(0,10),(0,6,11)], [(0,10),(0,9,14)],
+    [(0,6,10),(0,3,10)], [(0,7),(0,10,13)], [(0,10),(0,6,10,15)],
+    [(0,9),(0,3,10)], [(0,3,10),(0,6,9,14)], [(0,6,10),(0,7,10,15)],
+]
+
 def arrange(name,spec,x,seconds):
     boss=name.startswith('witch')
     menu=name in ('title','ending')
     stage=0 if menu else int(name[-1])
     rng=np.random.default_rng(spec['seed'])
-    rate=RATE
-    bpm=spec['bpm']
-    step=15/bpm
+    step=15/spec['bpm']
     key,mode=spec['keyscale'].split()
     base=48+['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'].index(key)
     if base>54:base-=12
     scale=[0,2,4,5,7,9,11] if mode=='major' else [0,2,3,5,7,8,10]
     if stage==7:scale=[0,1,3,5,7,8,10]
     tables=voices(x)
-    kitbank=kit()
-    frames=round(seconds*rate)
-    bed=np.zeros((frames,2),np.float32)
-    drums=np.zeros_like(bed)
-    space=np.zeros_like(bed)
+    # Tune the kit separately for each encounter. Keep the sub kick centered.
+    speed=[.88,.96,1.12,.84,.91,1.05,.82,.95,.87][stage]*(.96 if boss else 1.)
+    bank=[]
+    for k,sample in enumerate(kit()):
+        positions=np.arange(0,len(sample)-1,1 if k==0 else speed)
+        bank.append(np.stack([np.interp(positions,np.arange(len(sample)),ch)
+                              for ch in sample.T],axis=1).astype('float32'))
+    frames=round(seconds*RATE)
+    drums=np.zeros((frames,2),np.float32)
+    keys=np.zeros_like(drums)
+    sub=np.zeros_like(drums)
+    pads=np.zeros_like(drums)
     duck=np.ones(frames,np.float32)
-    keys=ROOTS[stage]
-    phrase=PHRASES[stage]
+    roots=ROOTS[stage]
+    def at(t):return round(t*step*RATE)
+    def pitch(degree):return base+scale[degree%7]+12*(degree//7)
     def place(dst,t,data,amp,pan=0):
-        pos=round(t*step*rate)
+        pos=at(t)
         n=min(len(data),frames-pos)
         if n<=0:return
         if data.ndim==1:data=data[:,None]
         dst[pos:pos+n]+=data[:n]*np.array([1-pan,1+pan],np.float32)*amp
-    @lru_cache(384)
-    def note(tone,midi,duration):
-        # Modulate the sampled waveform between soft and bright registers.
-        attack,release,vibrato=[(.042,.32,.001),(.006,.12,.003),(.003,.038,0),(.002,.14,0)][tone]
-        t=np.arange(int(rate*(step*duration+release)))/rate
+
+    @lru_cache(192)
+    def voice(tone,midi,duration):
+        # A quiet, rounded fundamental stays under the changing harmonics of
+        # the local performance. No octave hopping on alternate bass beats.
+        attack,tail=[(.21,.91),(.009,.57),(.008,.066),(.003,.34)][tone]
+        t=np.arange(at(duration)+round(tail*RATE))/RATE
         hz=440*2**((midi-69)/12)
-        phase=hz*t+(vibrato*hz/32)*np.sin(32*t)*np.minimum(1,t*4)
-        if tone==1 and stage in (1,5,6,8):phase+=hz*.002*np.exp(-t*34)
-        def osc(index,detune):
-            z=phase*(2048*detune)%2048
-            i=z.astype(int)
-            table=tables[index]
-            return table[i]+(z-i)*(table[i+1]-table[i])
-        a=osc([0,1,2,1][tone],1)
-        if tone==2:
-            a=np.tanh(a*.85+osc(1,2)*.31)*1.45
-            if boss:a+=.34*osc(0,.5)
+        phase=t*hz
+        def osc(i,d):
+            z=(phase*d*2048)%2048
+            k=z.astype(np.int32)
+            a=tables[i]
+            return a[k]+(z-k)*(a[k+1]-a[k])
+        fundamental=np.sin(phase*2*np.pi)
+        if tone==0:
+            # Wide string bed with separate left and right beating rates.
+            wave=np.stack([.46*osc(0,.997)+.35*osc(1,1.005)+.22*osc(2,1.001),
+                           .46*osc(0,1.003)+.35*osc(1,.995)+.22*osc(2,.999)],axis=1)
+            wave*=1+.14*np.sin(3*t[:,None]+midi)
         elif tone==1:
-            width=.003 if stage in (2,4,6) else .006
-            a=.67*a+.36*osc(0,1+width)+.23*osc(1,1-width)
-            if stage in (1,3,7):a=np.tanh(a*1.5)*1.26
-            if stage in (2,4):a*=.38+.88*np.exp(-6*t)
-            if stage in (5,8):a+=.23*osc(2,2.002)
-        elif tone==0:
-            a=.58*a+.32*osc(2,.994)+.35*osc(0,1.006)
-        env=np.minimum(1,t/attack)*np.clip((duration*step+release-t)/release,0,1)**2
-        env*=np.exp(-t*[.22,.56,1.9,7.8][tone])
-        return (env*a).astype('float32')
-    def play(t,deg,octave,duration,amp,tone,pan=0):
-        midi=base+scale[deg%7]+12*(deg//7+octave)
-        place(space if tone in (1,3) else bed,t,note(tone,midi,duration),amp,pan)
-    def hit(t,k,vol,pan=0):
-        place(drums,t,kitbank[k],vol,pan)
-    for bar in range(int(np.ceil(seconds/step/16))):
-        start=bar*16
-        part=bar//8
-        section=part%8
-        index=(bar//2+part//2+(2 if boss else 0))%8
-        root=keys[index]
-        if section in (3,6):root=keys[(bar+3)%8]
-        if bar==0:root=0
-        peak=section in (2,5,7) or start*step>seconds-18
-        air=section in (3,6) and bar%8<4 and not peak
-        force=(.43 if name=='ending' else .66) if menu else 1. if boss else .87
-        if air:force*=.72
-        kicks=ACCENTS[stage] if boss else ACCENTS[(stage+3)%9]
-        if air:kicks=[0,10]
-        if menu:kicks=[0,8,11] if bar%2 else [0,6,10]
+            # Glass hammer transient, dark body and a lingering stereo tail.
+            ring=np.exp(-t*(4 if stage in (2,4,6) else 2.4))
+            wave=.52*fundamental+.33*osc(0,1.002)+.2*osc(2,.998)
+            wave+=ring*(.24*osc(1,2.003)+.14*np.sin(phase*2*np.pi*3.005))
+            wave*=.51+.68*np.exp(-t*3)
+        elif tone==2:
+            growl=np.tanh(.84*osc(1,2.011)+.69*osc(2,1.986)+.48*osc(0,3.002))
+            wave=.96*fundamental+(.49 if boss else .32)*growl
+            wave+=.20*np.sin(phase*4*np.pi+.4*np.sin(t*6))
+        else:
+            wave=(.49*osc(0,1)+.41*osc(2,2.002))*np.exp(-t*9.5)
+        env=np.minimum(1,t/attack)*np.clip((duration*step+tail-t)/tail,0,1)**2
+        return (wave*(env[:,None] if wave.ndim==2 else env)).astype('float32')
+
+    def play(dst,t,degree,duration,amp,tone,pan=0):
+        place(dst,t,voice(tone,pitch(degree),duration),amp,pan)
+    def hit(t,k,v,pan=0):place(drums,t,bank[k],v,pan)
+    bars=int(np.ceil(seconds/(step*16)))
+    for bar in range(bars):
+        s=bar*16
+        section=bar//8
+        block=bar%8
+        end=bar>=bars-12
+        lift=section%4 in (1,3) or end
+        half=menu or (section%4==2 and block<4 and not end)
+        if stage in (4,8) and section%4==0:half=True
+        if not boss and stage in (1,3,6) and section%3==0:half=True
+        root=roots[(bar//2+2*(section//2)+int(boss)*4)%8]
+        if bar<2:root=0
+        if end and not menu and bars-bar<=2:root=0
+        if bar%2==0:
+            # Keep the inner notes in place when the bass descends. The
+            # suspended ninth replaces the third in the darker movements.
+            chord=[0,4,6,9] if root in (1,4) else [0,4,8,9]
+            if stage in (2,5,6) and root in (0,3,5):chord=[2,4,6,8]
+            for j,d in enumerate(chord):
+                degree=root+d
+                if j<2 and degree>7:degree-=7
+                if j>=2 and degree>12:degree-=7
+                play(pads,s,degree,31,.067 if not menu else .084,0,[-.22,.22,-.4,.4][j])
+            if boss and (stage in (1,3,5,7,8) or lift):
+                guitar=power_chord(pitch(root))
+                for off,pan in [(0,-.45),(.15,.45)]:
+                    chord=guitar[:min(at(14),len(guitar))].copy()
+                    chord[-11000:]*=np.linspace(1,0,11000)[:,None]
+                    place(pads,s+off,chord,.097 if not half else .07,pan)
+            contour=LINES[stage]
+            for j,(offset,deg,duration) in enumerate(contour):
+                if block==6 and j>1:continue
+                if block==2:deg=9-deg if j<2 else deg-2
+                if block==4:deg+=2 if j<2 else -2
+                if block==6:deg=[4,0][j]
+                if section%4==2:deg=7-deg
+                if boss and block in (2,4):deg+=2
+                if boss and j==1:offset-=2
+                if boss and section%3==1 and j==2:offset+=1
+                if (section//4)%2 and j>0:deg=8-deg
+                if section%4==3 and block==4:deg+=2
+                if j==0 or duration>=7:
+                    deg=min((root+k for k in range(-14,16) if k%7 in (0,2,4,1)),key=lambda v:abs(v-deg))
+                if menu and j==1 and block in (0,4):continue
+                play(keys,s+offset,deg+7,duration,.154 if not menu else .173,1,-.08)
+                if lift and duration>=7:play(keys,s+offset+.06,deg,duration,.087,1,.3)
+        # Slow syncopated sub phrases sit across the backbeat. Articulation
+        # and the drum break change independently every four bars.
+        rhythm=[(0,15.9)] if half else [(0,9.65),(10,5.85)]
+        if bar%2 and not menu:rhythm=[(0,6.7),(7,8.85)]
+        if boss and block in (3,7):rhythm=[(0,5.8),(6,3.8),(10,3.8),(14,1.87)]
+        for off,length in rhythm:
+            degree=root-7
+            if pitch(degree)>39:degree-=7
+            if off==14:degree+=4
+            play(sub,s+off,degree,length,.225 if not menu else .148,2)
+        force=(.38 if name=='ending' else .65) if menu else 1. if boss else .86
+        if half and not menu and section>0:force*=.85
+        kicks=BREAKS[stage if boss else (stage+2)%9][(bar+section)%2]
+        if half:kicks=(0,11) if bar%2 else (0,6)
+        if menu and not lift:kicks=(0,)
+        if block==7 and boss:kicks=(0,6,10,14)
         for i in kicks:
-            hit(start+i,5 if stage%2 else 0,.58*force)
-            hit(start+i,0 if stage%2 else 5,.19*force)
-            pos=round((start+i)*step*rate)
-            n=min(frames-pos,6800)
-            if n>0:duck[pos:pos+n]*=np.linspace(.45,1,n)
-        for i in ([8] if air or (menu and not peak) else [4,12]):
-            hit(start+i,1,.46*force)
-            hit(start+i+.034,3,(.38 if boss else .21)*force,-.12)
-        for i in range(0,16,4 if air else 2):
-            hit(start+i,2 if i%4==0 else 4,(.22 if i%4 else .115)*force*rng.uniform(.8,1.07),.32 if i%4 else -.28)
-        if bar%4==3 and not menu:
-            for i in ([10,11,13,14,15,15.5] if bar%8==7 else [11,14,15]):
-                hit(start+i,3,.27*force*(i-7)/8,(i-12)*.12)
-        if bar%8==0 or (boss and bar%4==0):hit(start,6,.50*force)
-        if boss and not air and (stage in (1,3,5,7,8) or peak):
-            for i in ([0,6,10] if stage in (3,7,8) else [0,8]):
-                chord=power_chord(base+scale[root%7])[:int((5 if i else 7)*step*rate)].copy()
-                chord[-3000:]*=np.linspace(1,0,3000)[:,None]
-                place(bed,start+i,chord,.124 if i==0 else .085,(-.22 if i else .18))
-        # A low broken pedal and offbeat fifths leave room for the kick.
-        bass=[0,6,10] if air or menu else sorted(set(kicks+[2,8,12]+([5,13] if peak else [])))
-        for j,i in enumerate(bass):
-            deg=root+(4 if i in (5,13) else 7 if i==14 else 0)
-            length=(bass+[16])[j+1]-i
-            play(start+i,deg,-1,min(3.8,length-.12),.132*force,2)
-        for j,deg in enumerate([root,root+4,root+9]):
-            play(start,deg,0,15.7,.042 if not menu else .048,0,[-.38,.47,-.1][j])
-        if not air and (stage not in (1,4,6) or peak) and (not menu or peak):
-            pattern=[0,4,9,7,4,2,7,9] if stage%2 else [7,2,4,9,7,4,2,4]
-            for i in range(0,16,1 if peak and boss else 2):
-                play(start+i,root+pattern[(i+bar+stage)%8],1,1.7,.036 if boss else .03,3,(-1)**(i//2)*.48)
-        # Motif, reply, inverted bridge, then a harmonised final statement.
-        rhythm=PULSES[(stage+part//2+int(boss)*3)%9]
-        if menu:rhythm=[0,6,12] if bar%2 else [0,9]
-        if air:rhythm=[0,9]
-        if bar%4==3:rhythm=[0,5,8]
-        if bar%8==7:rhythm=[0,6]
-        for j,i in enumerate(rhythm):
-            p=phrase[(4*(bar%4)+j+(3 if boss else 0)+part//4)%len(phrase)]
-            if boss and stage in (1,2,4,6):p=9-p
-            if section in (3,4):p=7-p
-            if i==0:p=min(range(root-7,root+11),key=lambda k:abs(p-k)+(0 if (k-root)%7 in (0,2,4) else 4))
-            d=(rhythm+[16])[j+1]-i
-            dur=d*(.92 if i==0 or air else .76)
-            play(start+i,p,1,dur,.103 if boss else .084,1,.065)
-            if peak and (i==0 or j%2):play(start+i,p-2,1,dur,.042,0,-.35)
-            if boss and not air and j==0:play(start+i,p,0,dur,.061,1,-.18)
-    note.cache_clear()
-    # Stereo delay follows tempo. Short reflections diffuse the dry instruments.
-    mix=bed+space
-    for shift,gain in [(3,.24),(6,.115),(9,.065)]:
-        n=round(step*rate*shift)
-        mix[n:]+=space[:-n,::-1]*gain
-    for delay in [.031,.048,.072,.103,.139,.181,.232,.317,.49]:
-        n=round(rate*delay)
-        mix[n:]+=mix[:-n,::-1]*(.086*np.exp(-delay*3))
-    mix*=duck[:,None]
-    mix+=drums
-    mix=np.tanh(mix*1.46)
-    return mix
+            hit(s+i,0,.82*force)
+            hit(s+i,5,.27*force)
+            pos=at(s+i)
+            n=min(frames-pos,round(RATE*.185))
+            if n>0:duck[pos:pos+n]=1-.68*np.linspace(1,0,n)**2
+        for i in ([8] if half else [4,12]):
+            hit(s+i,1,(.46 if boss else .37)*force)
+            hit(s+i+.055,3,(.34 if boss else .25)*force,-.19)
+        if not menu:
+            for i in ([3,7,11,15] if lift else [7,15]):
+                hit(s+i+.035,1,rng.uniform(.045,.115)*force,(-1)**bar*.27)
+        for i in range(0,16,4 if menu and not lift else 2):
+            hit(s+i+rng.uniform(0,.045),2 if i%4 else 4,(.132 if i%4 else .068)*force*rng.uniform(.78,1.09),.42 if i%4 else -.32)
+        if block==0:hit(s,6,.49*force)
+        if block==7 and not menu:
+            for i in (13,14.5,15,15.5):hit(s+i,3,.068*force*(i-12),.25)
+        if not half or lift:
+            for j,i in enumerate(([2,5,10,14] if stage%2 else [3,6,9,14])):
+                if (j+bar)%3==0 and not lift:continue
+                degree=root+[4,8,9,4,7,4,8,7][(j+stage+bar//2)%8]
+                play(keys,s+i,degree+7,2,.061 if lift else .039,3,(-1)**j*.54)
+    voice.cache_clear()
+    def low(data,hz):
+        return sosfilt(butter(2,hz,fs=RATE,output='sos'),data,axis=0).astype('float32')
+    pads=low(pads,2400 if boss else 1750)
+    keys=low(keys,2900 if stage in (2,4,5) else 2350)
+    sub=low(sub,610 if boss else 355)
+    for offset,gain in [(3,.29),(6,.13),(9,.065)]:
+        n=at(offset)
+        pads[n:]+=keys[:-n,::-1]*gain
+    pads+=keys
+    del keys
+    for delay in (.039,.061,.086,.121,.157,.219,.288,.394,.526,.68):
+        n=round(RATE*delay)
+        pads[n:]+=pads[:-n,::-1]*(.106*np.exp(-delay*2.4))
+    pads*=.45+.55*duck[:,None]
+    pads+=sub*duck[:,None]
+    return np.tanh((pads+drums)*1.35)
