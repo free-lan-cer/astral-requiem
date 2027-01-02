@@ -14,11 +14,13 @@ def text(x, y, value, size=23, color='#f7fbff'):
     canvas.text((x*scale, y*scale), value, fill=color, font=font(size))
 
 text(46, 24, '8면 어려움   /   첫 나선 회피 경로', 37)
-text(46, 82, '9프레임마다 이동 입력을 바꾼 시뮬레이션 · 사격, 포격, 폭탄, 무적 없이 제한시간까지 생존', 22, '#c5d3f6')
+interval = json.loads((root/'.local'/'route3.json').read_text())['interval']
+text(46, 82, f'{interval}프레임마다 이동 입력을 바꾼 시뮬레이션 · 사격, 포격, 폭탄, 무적 없이 제한시간까지 생존', 22, '#c5d3f6')
 text(1430, 32, '청록색 선   지나온 경로       흰 점   현재 위치', 22, '#5aefee')
 text(1430, 75, '노란 원   보스       작은 점과 곡선   적탄 및 광선', 22, '#f4cedf')
 for row, (phase, title) in enumerate([(3,'검은 별의 궤도'),(5,'별의 기억, 최후의 포격')]):
     data = json.loads((root/'.local'/f'route{phase}.json').read_text())
+    assert data['interval'] == interval
     top=139+row*727
     text(46,top,f'{phase}번째 스펠   {title}      ·      전체 스펠 최소 여유 {data["smallest"]:.2f}px', 24, '#f7dcaa')
     for column, frame in enumerate(data['frames']):

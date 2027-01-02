@@ -323,7 +323,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           <div>
             <span>마력</span>
             <b>
-              {Math.floor(p.mana)} <em>/ 100 {p.mana >= 100 ? '· 포격 준비' : '· 충전 중'}</em>
+              {Math.floor(p.mana)}% <em>{p.mana >= 100 ? '포격 준비' : '충전 중'}</em>
             </b>
           </div>
           <div className="bar">

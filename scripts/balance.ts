@@ -9,6 +9,7 @@ import { Random, clamp } from '../src/game/core/pool'
 import { laserState, pathDistance, trace } from '../src/game/combat/light'
 import { formationPaths, formationShots, formationState, finalePart } from '../src/game/combat/formations'
 import { HIT } from '../src/game/systems/collision'
+import { trialClearance } from '../src/game/combat/trials'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
@@ -116,6 +117,12 @@ function pilot(w: World) {
       }
     }
   }
+  if (w.trial) {
+    // Use a point inside the advertised contour. The pilot still has to reach
+    // it with ordinary key input and stay there for the full pulse.
+    target = w.trial.current.target.x
+    altitude = w.trial.current.target.y
+  }
   let best = 1e8
   for (const focus of [true, false])
     for (const [x, y] of dirs) {
@@ -185,6 +192,8 @@ if (process.argv.includes('--routes')) {
           const b = w.barrage
           let clearance =
             w.state === 'boss' ? Math.hypot(p.x - w.boss.x, p.y - w.boss.y) - 30 - HIT : Infinity
+          if (w.trial && w.trial.until <= 0)
+            clearance = Math.min(clearance, trialClearance(w.trial.current, p) - HIT)
           for (const bullet of b.pool.live)
             clearance = Math.min(clearance, Math.hypot(bullet.x - p.x, bullet.y - p.y) - bullet.r - HIT)
           for (const ray of b.lasers)
@@ -224,7 +233,7 @@ if (process.argv.includes('--routes')) {
           mkdirSync('.local', { recursive: true })
           writeFileSync(
             '.local/route' + (phase! + 1) + '.json',
-            JSON.stringify({ frames, route, smallest }),
+            JSON.stringify({ frames, route, smallest, interval }),
           )
         }
         const label = level + ' ' + (stage + 1) + '-' + (phase === undefined ? 'road' : phase + 1)

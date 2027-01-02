@@ -82,10 +82,15 @@ def export(name,variation=0):
         data[:rate//100]*=np.linspace(0,1,rate//100,dtype='float32')[:,None]
         data[-fade:]*=np.linspace(1,0,fade,dtype='float32')[:,None]
     temp=EXPORT/(name+'-encode.ogg')
-    write_audio(temp,data,rate,'ogg')
+    # Lossy encoding can overshoot an otherwise clean PCM transient.
+    # Re-encode the original signal with additional headroom if needed.
+    for attempt in range(3):
+        write_audio(temp,data,rate,'ogg')
+        out,s=sf.read(temp,dtype='float32',always_2d=True)
+        peak=float(abs(out).max())
+        if peak<.97:break
+        data*=.89/peak
     del data
-    out,s=sf.read(temp,dtype='float32',always_2d=True)
-    peak=float(abs(out).max())
     rms=float(np.sqrt((out*out).mean()))
     gaps=quiet_regions(energy(out,s),.007)
     if s!=rate or len(out)!=samples or not .035<rms<.18 or peak>=1 or gaps:

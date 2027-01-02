@@ -10,6 +10,7 @@ import { Random } from '../game/core/pool'
 import { Player } from '../game/entities/player'
 import { Barrage, laserState } from '../game/combat/barrage'
 import { World } from '../game/core/world'
+import { trialAt, trialClearance, type Trial } from '../game/combat/trials'
 import { stages, totalPhases, validateStages, spellIcon } from '../data/stages'
 import {
   patterns,
@@ -26,6 +27,59 @@ import { restore, initial } from '../app/save'
 
 const start = { stage: 0, level: 'normal', practice: false } as const
 const empty = controls()
+test('Each boss has a puzzle with exact warning contours and reachable interior points', () => {
+  for (const scene of stages) {
+    const spells = scene.phases.filter(s => trialAt(s.motif, 'easy', 210))
+    assert.equal(spells.length, 1)
+    for (const level of levels) {
+      let previous: Trial | undefined
+      let pulses = 0
+      for (let t = 0; t < 2400; t++) {
+        const trial: Trial | undefined = trialAt(spells[0].motif, level, t, 240, previous)
+        if (trial) {
+          assert.ok(trialClearance(trial.current, trial.current.target) > HIT)
+          assert.ok(trialClearance(trial.current, { x: 11, y: 18 }) < 0)
+          if (trial.until === 0) {
+            assert.deepEqual(trial.current, previous?.current)
+            pulses++
+          }
+          if (previous && previous.index !== trial.index)
+            assert.deepEqual(trial.current, previous.next)
+        }
+        previous = trial
+      }
+      assert.equal(pulses, level === 'hard' ? 8 : 6)
+    }
+  }
+})
+test('The halo has a dangerous center and the rift locks the chosen door until the next pulse', () => {
+  const halo = trialAt('brokenHalo', 'hard', 319)!
+  assert.ok(trialClearance(halo.current, { x: 240, y: 456 }) < 0)
+  for (const x of [136, 344]) {
+    const first = trialAt('rift', 'hard', 319, x)!
+    assert.ok(trialClearance(first.current, { x, y: 512 }) > HIT)
+    assert.equal(first.side, Math.sign(x - 240))
+    const after = trialAt('rift', 'hard', 344, 480 - x, first)!
+    assert.deepEqual(after.current, first.next)
+    assert.equal(Math.sign(after.current.target.x - 240), first.side)
+  }
+})
+test('Puzzle warnings are harmless, pulses hit outside and phase changes clear the field', () => {
+  const w = new World({ ...start, level: 'hard', practice: true, phase: 2 })
+  while (w.state === 'arrival') w.step(empty)
+  w.timer = 317
+  w.player.invulnerable = 0
+  w.player.x = 12
+  w.barrage.add(12, w.player.y, 0, 0, 0)
+  w.step(empty)
+  assert.equal(w.trial?.until, 1)
+  assert.equal(w.barrage.pool.live.length, 0)
+  assert.equal(w.misses, 0)
+  w.step(empty)
+  assert.equal(w.misses, 1)
+  w.begin(3)
+  assert.equal(w.trial, undefined)
+})
 test('Near misses do not award points or power', () => {
   const w = new World(start)
   w.barrage.add(252, 539, 0, 0, 0)

@@ -64,6 +64,7 @@ function ring(color: string, final = false) {
 }
 function materials() {
   const assets: Record<string, Source> = {
+    trial: document.createElement('canvas'),
     dot: tile(4, 4, c => {
       c.fillStyle = '#fff'
       c.fillRect(-2, -2, 4, 4)
@@ -227,6 +228,8 @@ function materials() {
 }
 export async function textures(scene: Scene, number: number) {
   const a = materials()
+  a.trial.width = 480
+  a.trial.height = 640
   const paths: Record<string, string> = {
     sky: 'stage/' + scene.art,
     route: 'stage/route' + number,

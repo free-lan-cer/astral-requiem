@@ -773,6 +773,16 @@ h2 {
   margin-left: auto;
   width: 1em;
 }
+.trial-tag {
+  margin-left: auto;
+  flex: none;
+  padding: 0.12em 0.5em;
+  color: #87ffea;
+  font-size: 0.78em;
+  border: 1px solid #87ffea88;
+  border-radius: 0.4em;
+  background: #082132;
+}
 .music-list {
   display: grid;
   grid-template-rows: repeat(9, 1fr);

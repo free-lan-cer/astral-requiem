@@ -38,14 +38,14 @@ function survival(barrage: Barrage, time: number, boss: Point, player: Point) {
   if (tick >= -46 && tick < 174 && (tick + 46) % period === 0) {
     const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
     barrage.cues.push({ ...boss, age: 0, color: 1 })
-    for (const offset of [-0.21, 0, 0.21]) barrage.add(boss.x, boss.y, angle + offset, 148, 1, 'pearl')
+    for (const offset of [-0.21, 0, 0.21]) barrage.add(boss.x, boss.y, angle + offset, 152, 1, 'pearl')
   }
   if (tick === -32 || tick === 62 || (part === 2 && tick === 128)) {
     const teeth = (part === 2 ? 32 : 24) + (hard ? 8 : 0)
     for (let j = 0; j < teeth; j++) {
       if ((j + cycle) % 4 === 0) continue
       const a = ((j + (tick > 0 ? 0.5 : 0)) * Math.PI * 2) / teeth
-      barrage.add(240, 150, a, 132, 3, 'needle')
+      barrage.add(240, 150, a, 135, 3, 'needle')
     }
   }
 }

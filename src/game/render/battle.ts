@@ -7,6 +7,7 @@ import { textures, type Source } from './textures'
 import { surface, type Screen, type Draw } from './surface'
 import type { Options } from '../../app/save'
 import { stages } from '../../data/stages'
+import { drawTrial } from './trial'
 
 export async function createView(w: World, previous?: BattleView, cancelled = () => false) {
   const a = await (previous?.prepared(w.start.stage) ?? textures(w.scene, w.start.stage + 1))
@@ -387,6 +388,10 @@ export class BattleView {
       )
     }
     if (w.state !== 'road' && w.state !== 'lost') this.witch()
+    if (w.trial) {
+      drawTrial(this.a.trial as HTMLCanvasElement, w.trial, w.time)
+      d('trial', 240, 320, 480, 640)
+    }
     for (const s of w.shots.live) {
       if (s.guide && s.damage < 100) {
         const alpha = Math.hypot(s.x - p.x, s.y - p.y) < 95 ? 0.38 : 0.7

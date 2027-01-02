@@ -13,9 +13,29 @@ TICKS=json.loads((Path(__file__).parent/'score.json').read_text())
 SCORE=ROOT/'.local'/'ost17'
 SCORE.mkdir(parents=True,exist_ok=True)
 BRIEFS={name:(i,bpm,key,brief) for i,(name,bpm,key,brief) in enumerate(tracks)}
-# Selected performances for the distributed audio. Unlisted tracks use variation zero.
-SELECTED={name:4 for name in BRIEFS}
-SELECTED.update(witch3=5,road5=5,witch6=5,road6=5)
+SELECTED={name:6 for name in BRIEFS}
+SELECTED.update(witch2=7,witch7=7,road4=7,road5=7)
+SELECTED.update(witch6=8,witch3=8,witch5=8,witch1=8,road1=8,road6=8)
+SOUNDTRACK={
+    'title':'Expansive cinematic post rock, intimate felt piano over shimmering e-bow guitar, distant strings and deep pulsing drums, starlight on a still lake',
+    'road1':'Night flight, melodic liquid drum and bass, rippling electric piano chords answered by a yearning solo viola and punchy rolling breaks',
+    'witch1':'Orchestral breakbeat and progressive rock, dramatic bowed cello ostinato, soaring electric guitar response, sharp snare and enormous tom fills',
+    'road2':'Icy atmospheric jungle, glistening vibraphone, icy chopped piano echoes, floating string harmonics above a tight syncopated kit',
+    'witch2':'Neurofunk, mirror-like stereo call and response between biting synth bass and glass marimba over rapid complex breaks',
+    'road3':'Mechanical progressive electronica with precision drums, ticking metal percussion, arpeggiated analogue sequences, tense low strings',
+    'witch3':'Industrial symphonic metal, crushing syncopated guitar riff, double kicks and metallic percussion, soaring strings and a blazing guitar solo',
+    'road4':'Theatrical dark cinematic breaks, pizzicato string ensemble, haunted music box and a low clarinet melody over heavy drums',
+    'witch4':'Frenzied baroque rock, harpsichord counterpoint, restless solo violin, churning distorted guitar and live snare rolls',
+    'road5':'Luminous progressive trance, broad suspended chords, soaring slide guitar and glittering layered arpeggios over racing percussion',
+    'witch5':'Euphoric melodic drum and bass with an immense anthemic string section, driving sub bass and two harmonized guitar leads',
+    'road6':'Underwater liquid funk, flowing harp harmonics, resonant bass guitar, echoing piano and richly layered fast drum breaks',
+    'witch6':'Turbulent cinematic jungle, breakneck rolling drums, waves of filtered reese bass, impassioned cello solo with stormy orchestral chords',
+    'road7':'Eastern cinematic rock, thunderous hand drums, plucked zither rolls and cascading electric guitar ostinato over a nimble bass line',
+    'witch7':'Blazing progressive metal, galloping double kick, interlocked low guitar riffs, bright lyrical violin theme over pounding toms',
+    'road8':'Apocalyptic orchestral electronica, low brass ostinato, foreboding bells, relentless layered drum breaks, dark swelling string counterpoint',
+    'witch8':'Epic symphonic metal and drum and bass fusion, immediate colossal guitar riff, virtuosic live drums, sweeping string orchestra and a tragic heroic final guitar solo',
+    'ending':'Cinematic sunrise, emotional post rock, soft piano and wistful solo cello swelling into radiant layered guitars and warm live drums',
+}
 def picks():
     path=SCORE/'takes.json'
     return json.loads(path.read_text()) if path.exists() else {}
@@ -37,6 +57,7 @@ def compose(id,variation=0,seconds=None,planner=False):
     path=SCORE/f'{id}-{variation}.wav'
     duration=TICKS.get(id, 4320)/60
     render=seconds or math.ceil(duration*1.16)+16
+    if variation>=7 and id.startswith('road'):render+=30
     if path.is_file() and path.with_suffix('.json').is_file():
         if json.loads(path.with_suffix('.json').read_text(encoding='utf8'))['spec']['music_seconds']==render:return
     i,bpm,key,brief=BRIEFS[id]
@@ -68,6 +89,25 @@ def compose(id,variation=0,seconds=None,planner=False):
                 'drums and a soaring synthesizer theme, driving bass riff and shimmering electric guitars. '
                 +brief+'. High energy from start to finish, dense full band, no vocals.')
         structure='[Instrumental]\n[Drop]\n[Instrumental solo]\n[Drop]\n[Climax]'
+    if variation>=6:
+        prompt=(f'{bpm} BPM, {key}. '+SOUNDTRACK[id]+'. '+opening+
+            'Full instrumental arrangement, continuous rhythm and evolving harmony, memorable original theme, '
+            'dynamic stereo studio mix, instrumental only, no vocals.')
+        structure='[Instrumental]\n[Main theme]\n[Instrumental solo]\n[Development]\n[Climax]'
+    if variation>=7:
+        prompt='Immediate full-band impact. '+prompt+' Driving syncopated drums throughout, big bass, full energy first bar.'
+        structure='[Drop]\n[Instrumental]\n[Instrumental solo]\n[Drop]\n[Climax]'
+    if variation>=8:
+        style={
+            'witch6':'melodic metalcore, oceanic post-metal, churning heavily distorted rhythm guitars and a flood of rapid double bass drums, atmospheric soaring tremolo lead',
+            'witch3':'industrial metal, syncopated distorted guitar riff, relentless double pedal metal drum kit, mechanical sound design, intricate shredding electric guitar solo',
+            'witch5':'liquid drum and bass, euphoric melodic jungle, massive rolling drum breaks, radiant wall of synthesizers, warm Reese bass, breathless drum fills',
+            'witch1':'progressive rock, instrumental guitar rock, distorted electric guitar solo, live drums, bright cymbals, exciting fast paced rock riff',
+            'road1':'melodic drum and bass, racing breakbeats, rich sub bass, shimmering electric piano chords and luminous guitar',
+            'road6':'atmospheric jungle, liquid funk, waterfall of rapid drum breaks, clean rolling bass, oceanic ambient pads',
+        }
+        prompt=(style.get(id,SOUNDTRACK[id])+f', {bpm} BPM, {key}, fast, powerful, instrumental, high energy, polished modern production')
+        structure='[Instrumental]\n[Instrumental]\n[Instrumental Solo]\n[Instrumental]'
     spec=assets.Spec(kind='music',prompt=prompt,ai=False,seed=1793121+i*5371+variation*617,structure=structure,
         music_model='ace_step_15',music_seconds=render,music_planner=planner,
         music_variation=variation+1,bpm=bpm,keyscale=key,meter='4',loop_mode='off',music_master=True,sound='wav').model_dump()

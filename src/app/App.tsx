@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useLayoutEffect, type ReactNode } from 're
 import { levels, difficulties, type Level } from '../data/patterns'
 import { picture, background } from '../data/files'
 import { spellIcon, stages, tracks, musicTitle } from '../data/stages'
+import { trials } from '../game/combat/trials'
 import { World, type Start } from '../game/core/world'
 import { keyCode } from '../game/core/input'
 import { Orchestra } from '../game/systems/sound'
@@ -215,6 +216,7 @@ function PracticeSpells({
             >
               <img className="spell-art" src={picture(spellIcon(stage, i))} alt="" />
               {phase.name}
+              {Object.hasOwn(trials, phase.motif) && <span className="trial-tag">퍼즐</span>}
             </button>
           ))}
         </div>
@@ -600,7 +602,7 @@ export function App() {
               )}
             </div>
             {storageError && <span>기록 저장 불가</span>}
-            {main && <small>Ver. 1.9.0　·　{stages.length} STAGES</small>}
+            {main && <small>Ver. 2.0.0　·　{stages.length} STAGES</small>}
           </footer>
         </div>
       )}

@@ -38,7 +38,7 @@ export async function surface(sources: Record<string, Source>): Promise<Screen> 
     const textures = Object.fromEntries(Object.entries(sources).map(([id, src]) => [id, Texture.from(src)]))
     for (const tex of Object.values(textures)) {
       tex.source.scaleMode = 'linear'
-      if (tex.width > 128 && tex.height > 128) tex.source.autoGenerateMipmaps = true
+      if (tex !== textures.trial && tex.width > 128 && tex.height > 128) tex.source.autoGenerateMipmaps = true
     }
     const sprites: InstanceType<typeof Sprite>[] = []
     let n = 0
@@ -50,6 +50,7 @@ export async function surface(sources: Record<string, Source>): Promise<Screen> 
       },
       draw(id, x, y, w, h = w, r = 0, a = 1, add = false) {
         if (a <= 0 || w < 0.1 || h < 0.1) return
+        if (id === 'trial') textures.trial.source.update()
         let s = sprites[n++]
         if (!s) {
           s = new Sprite(textures[id])
@@ -75,7 +76,7 @@ export async function surface(sources: Record<string, Source>): Promise<Screen> 
         for (const [id, src] of Object.entries(next)) {
           const tex = (textures[id] = Texture.from(src))
           tex.source.scaleMode = 'linear'
-          if (tex.width > 128 && tex.height > 128) tex.source.autoGenerateMipmaps = true
+          if (id !== 'trial' && tex.width > 128 && tex.height > 128) tex.source.autoGenerateMipmaps = true
           stale.delete(tex)
         }
         for (const s of sprites) {

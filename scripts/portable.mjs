@@ -48,7 +48,10 @@ const licenses = readFileSync('public/THIRD_PARTY_NOTICES.txt', 'utf8')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
 const doc = readFileSync('index.html', 'utf8')
-  .replace(/  <link .*\n/g, '')
+  .replace(/href="\.\/assets\/([^"]+\.webp)"/g, (_, name) => {
+    assert.ok(pack[name], 'Missing icon: ' + name)
+    return 'href="data:image/webp;base64,' + pack[name] + '"'
+  })
   .replace('</head>', () => '<style>' + css + '</style></head>')
   .replace(
     /  <script type="module".*<\/script>/,

@@ -1,12 +1,12 @@
 export const difficulties = {
   easy: {
-    label: '쉬움', density: 1.18, speed: 1, hp: 0.96, lives: 3, gain: 1.2, cap: 1500, minInterval: 8,
+    label: '쉬움', density: 1.18, speed: 1.025, hp: 0.96, lives: 3, gain: 1.2, cap: 1500, minInterval: 8,
   },
   normal: {
-    label: '보통', density: 1.36, speed: 1.11, hp: 1.03, lives: 3, gain: 0.85, cap: 2100, minInterval: 5,
+    label: '보통', density: 1.36, speed: 1.135, hp: 1.03, lives: 3, gain: 0.85, cap: 2100, minInterval: 5,
   },
   hard: {
-    label: '어려움', density: 1.47, speed: 1.16, hp: 1.06, lives: 3, gain: 0.8, cap: 2450, minInterval: 5,
+    label: '어려움', density: 1.47, speed: 1.185, hp: 1.06, lives: 3, gain: 0.8, cap: 2450, minInterval: 5,
   },
 }
 export type Level = keyof typeof difficulties

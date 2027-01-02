@@ -3,6 +3,7 @@ import { difficulties, type Level } from '../../data/patterns'
 import { Barrage, laserState } from '../combat/barrage'
 import { cast, bossMotion } from '../combat/spells'
 import { formationState } from '../combat/formations'
+import { trialAt, trialClearance, type Trial } from '../combat/trials'
 import { Enemy } from '../entities/enemy'
 import { Player } from '../entities/player'
 import { timeline } from '../stages/waves'
@@ -45,6 +46,8 @@ export class World {
   readonly d
   readonly rng
   readonly barrage
+  trial?: Trial
+  private resumeVolleysAt = 0
   readonly spawns
   readonly player
   readonly shots = new Pool<Shot>(() => ({ guide: false, x: 0, y: 0, dx: 0, dy: 0, damage: 0, bossDamage: 0, volley: 0 }))
@@ -146,6 +149,8 @@ export class World {
     this.effect({ x: pos.x, y: pos.y, kind, power })
   }
   private clearScreen() {
+    this.trial = undefined
+    this.resumeVolleysAt = 0
     this.barrage.clear()
     for (const e of this.enemies) this.fx(e, 'burst')
     this.enemies.length = 0
@@ -202,6 +207,7 @@ export class World {
   }
   private hazardChecks() {
     const p = this.player
+    if (this.trial && this.trial.until <= 0 && trialClearance(this.trial.current, p) <= HIT) this.hurt()
     for (const b of this.barrage.pool.live) {
       if (collide(p, b, b.r)) this.hurt()
     }
@@ -421,7 +427,17 @@ export class World {
     const position = bossMotion(this.start.stage, this.phase, t)
     b.x = position.x
     b.y = position.y
-    cast(this.barrage, this.spell, t - 1, b, this.player, this.summon)
+    const trial = trialAt(this.spell.motif, this.start.level, t, this.player.x, this.trial)
+    if (trial && !this.trial) this.clearScreen()
+    this.trial = trial
+    if (trial) {
+      // Give the last moving boundary time to clear before a new aimed volley.
+      this.resumeVolleysAt = t + 19
+      if (trial.until === trial.warning) this.sound('chime')
+      if (trial.until === 0) this.sound('arc')
+      return
+    }
+    if (t >= this.resumeVolleysAt) cast(this.barrage, this.spell, t - 1, b, this.player, this.summon)
   }
   step(input: Controls) {
     if (this.paused || this.finished) return
