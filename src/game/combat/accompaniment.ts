@@ -1,3 +1,4 @@
+import { bossRules } from './balance'
 import type { Form, PatternId } from '../../data/patterns'
 import type { Barrage } from './barrage'
 
@@ -9,7 +10,7 @@ const parts: Partial<Record<PatternId, Part>> = {
   irisOpen: ['lid', 15, [0], [34], 28],
   lashSpiral: ['lid', 14, [4], [37], 56],
   teardrop: ['lid', 16, [8, 139], [71, 204], 66],
-  blindspot: ['lid', 15, [65, 222], [138, 315], 35],
+  blindspot: ['lid', 18, [45, 180, 275], [105, 230, 340], 35],
   twoWay: ['mirror', 16, [5, 165], [89, 244], 52],
   twinRays: ['mirror', 16, [0], [48], 20],
   hall: ['mirror', 17, [0, 47], [24], 60],
@@ -61,7 +62,7 @@ export function accompaniment(b: Barrage, id: PatternId, clock: number, cycle: n
   const dir = row % 2 ? -side : side
   const center = 240 + side * opening * 0.6 + dir * (echo || id === 'inverted' ? 20 : 12)
   const color = (b.specs[id].color + (echo ? 2 : 1)) % 4
-  const count = easy ? 10 : columns + (hard ? 5 : 2)
+  const count = easy ? bossRules.easy.columns : columns + bossRules[b.level].columns
   for (let j = 0; j < count; j++) {
     if (trail && j % 3 === 1) continue
     const x = ((j + 0.5) * 480) / count
@@ -113,7 +114,7 @@ export function accompaniment(b: Barrage, id: PatternId, clock: number, cycle: n
     // Reserve the opening at dodging height, not at the muzzle. Include
     // the individual vertical offset so slanted rows retain a common gate.
     const landing = x + dir * Math.tan(drift) * (520 - 163 - height)
-    const clearance = easy ? 78 : hard ? 52 : 61
+    const clearance = id === 'fracturedSky' ? 82 : easy ? 78 : hard ? 52 : 61
     if (Math.abs(landing - center) < clearance) continue
     b.cues.push({
       x,

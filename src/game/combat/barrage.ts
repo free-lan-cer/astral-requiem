@@ -1,3 +1,4 @@
+import { bossRules } from './balance'
 import {
   patterns,
   tuning,
@@ -135,7 +136,7 @@ export class Barrage {
       for (let j = 0; j < n; j++) {
         const offset = n === 1 ? 0 : j / (n - 1) - 0.5
         let a = angle + rad * (full ? (360 * j) / n : p.spread * offset)
-        let velocity = speed
+        let velocity = speed * (!enemy && !steady ? bossRules[this.level].mainSpeed : 1)
         if (mode === 'lens') {
           const theta = (2 * Math.PI * j) / n
           const rx = Math.cos(theta),
@@ -243,8 +244,9 @@ export class Barrage {
           a = Math.PI / 2 + offset * 2.6
           velocity *= 0.7 + 0.7 * Math.abs(offset)
         } else if (id === 'fracturedSky') {
+          if (Math.abs(offset) < 0.14) continue
           y = 20 + 42 * Math.abs(offset)
-          a = Math.PI / 2 + (j % 2 === 0 ? 1 : -1) * 0.31
+          a = Math.PI / 2 - Math.sign(x - 240) * 0.12
         } else if (id === 'eventHorizon') {
           velocity *= 0.8 + 0.22 * Math.sin(5 * a)
         } else if (id === 'lastLight') {

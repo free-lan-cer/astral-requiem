@@ -1,3 +1,4 @@
+import { bossRules } from './balance'
 import { TAU, type Point } from '../core/pool'
 import { pathDistance } from './light'
 import type { Level, PatternId } from '../../data/patterns'
@@ -126,11 +127,19 @@ function refuge(id: TrialId, i: number, side: number, r: number, u: number): Ref
       return polygon([...outer, ...inner], 240 + sign * (135 - r * 0.86), y)
     }
     case 'rift': {
-      // The two oblique bands intersect in a moving parallelogram.
-      const x = 240 + side * [104, 89, -89, 0][i] + (i ? sign * 33 * u : 0)
-      const y = [512, 418, 416, 546][i]
-      const at = (a: number, b: number) => ({ x: x + r * (a + b) * 0.72, y: y + r * (a - b) * 0.92 })
-      return polygon([at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], x, y)
+      const x = 240 + side * [0, 50, -60, 0][i]
+      const y = [512, 430, 440, 530][i]
+      const width = r + 31
+      return polygon(
+        [
+          { x: x - width, y: y - r - 9 },
+          { x: x + width, y: y - r - 9 },
+          { x: x + width, y: y + r + 9 },
+          { x: x - width, y: y + r + 9 },
+        ],
+        x,
+        y,
+      )
     }
   }
 }
@@ -161,7 +170,7 @@ export function trialRow(trial: Trial, row: number) {
         : id === 'redThread'
           ? sign * 0.62
           : id === 'rift'
-            ? 0.47
+            ? 0
             : 0
   const shift = sign * (level === 'easy' ? 10 : level === 'normal' ? 27 : row ? -18 : 22)
   return { angle, shift, sign }
@@ -175,12 +184,12 @@ export function trialShots(trial: Trial, ahead = 0): TrialShot[] {
   if (until > trialRelease + 28 || until <= -hold) return []
   const hard = level === 'hard',
     easy = level === 'easy'
-  const double = id === 'rift' && index === 0
+  const double = false
   const target = refuge(id, index, trial.side, radii[level], 0).target
   const shots: TrialShot[] = []
   const elapsed = -Math.min(until, trialRelease)
-  const spacing = easy ? 18 : hard ? 13 : 15
-  const gap = easy ? 37 : hard ? 25 : 30
+  const spacing = id === 'rift' ? bossRules[level].refugeStride : easy ? 18 : hard ? 13 : 15
+  const gap = id === 'rift' ? (easy ? 43 : hard ? 33 : 38) : easy ? 37 : hard ? 25 : 30
   for (let row = 0; row < (hard ? 2 : 1); row++) {
     const travel = (elapsed - (hard ? (row ? 21 : -8) : 9)) * 3.6
     const { angle, shift, sign } = trialRow(trial, row)
@@ -197,7 +206,7 @@ export function trialShots(trial: Trial, ahead = 0): TrialShot[] {
       }
       continue
     }
-    const extent = id === 'backwash' ? 270 : double ? 65 : 112
+    const extent = id === 'backwash' || id === 'rift' ? 270 : 112
     for (const wing of [-1, 1]) {
       for (let k = 0; k * spacing < extent; k++) {
         const lateral = shift + wing * (gap + k * spacing)
@@ -240,15 +249,7 @@ export function trialAt(
   const index = Math.max(0, Math.floor((time - first - hold) / step) + 1)
   const until = first + index * step - time
   let side = tick >= 1140 ? -1 : 1
-  if (id === 'rift') {
-    // Both doors are safe. Lock the route only when the first pulse lands.
-    side = index === 0 && until >= 0 ? (playerX < 240 ? -1 : 1) : (previous?.side ?? side)
-  }
   const current = refuge(id, index, side, radius, Math.max(0, -until) / (hold - 1))
-  if (id === 'rift' && index === 0) {
-    current.paths.push(...refuge(id, index, -side, radius, 0).paths)
-    current.paths.sort((a, b) => a[0].x - b[0].x)
-  }
   const trial: Trial = {
     id,
     level,

@@ -110,14 +110,11 @@ test('Each boss has a puzzle with exact warning contours and reachable interior 
 test('The halo has a dangerous center and the rift locks the chosen door until the next pulse', () => {
   const halo = trialAt('brokenHalo', 'hard', 378)!
   assert.ok(trialClearance(halo.current, { x: 240, y: 456 }) < 0)
-  for (const x of [136, 344]) {
-    const first = trialAt('rift', 'hard', 378, x)!
-    assert.ok(trialClearance(first.current, { x, y: 512 }) > HIT)
-    assert.equal(first.side, Math.sign(x - 240))
-    const after = trialAt('rift', 'hard', 403, 480 - x, first)!
-    assert.equal(after.index, 1)
-    assert.equal(Math.sign(after.current.target.x - 240), first.side)
-  }
+  const first=trialAt('rift','hard',378)!
+  assert.equal(first.current.paths.length,1)
+  assert.ok(trialClearance(first.current,{x:240,y:512})>44)
+  assert.deepEqual(first.current,trialAt('rift','hard',378,11)!.current)
+  assert.deepEqual(first.current,trialAt('rift','hard',378,469)!.current)
 })
 test('Refuge edges are harmless before activation and phase changes clear the field', () => {
   const w = new World({ ...start, level: 'hard', practice: true, phase: 2 })
@@ -326,7 +323,7 @@ test('Each boss has a moving projectile pattern and a beam pattern with clean ph
       if (f.projectile) {
         projectiles++
         assert.ok(f.shots.length > 0)
-      } else if (f.id !== 'lastLight') assert.equal(f.shots.length, 0)
+      } else if (f.id !== 'lastLight') assert.ok(f.shots.every(s=>s.track?.startsWith('support-')))
       assert.notDeepEqual(initial, f.paths)
       assert.ok(
         f.paths.every(

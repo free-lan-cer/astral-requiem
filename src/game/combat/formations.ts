@@ -1,3 +1,4 @@
+import { bossRules } from './balance'
 import { clamp, TAU, type Point } from '../core/pool'
 import type { Level, PatternId } from '../../data/patterns'
 
@@ -30,7 +31,7 @@ export function formationPeriod(id: PatternId, level: Level) {
   if (!Object.hasOwn(timings, id)) return 0
   const [start, warning, active] = timings[id as FormationId]
   const buffer = level === 'easy' ? 34 : level === 'normal' ? 26 : 22
-  return start + warning + active + buffer + replyTicks[level]
+  return start + warning + active + bossRules[level].extraTicks + buffer + replyTicks[level]
 }
 export const shellCount = (level: Level) => (level === 'hard' ? 5 : 4)
 export const shellGap = (f: Formation) => (f.level === 'hard' ? 0.307 : 0.362)
@@ -60,8 +61,14 @@ function shellCrossfire(f: Formation, u: number): FormationShot[] {
           const angle = bearing + drift + dir * offset
           const p = polar(240, 126, radius + 12 * Math.sin(7 * offset), angle)
           if (p.x < -12 || p.x > 492 || p.y > 652) continue
-          shots.push({ ...p, r: 4, color: fraction > 0.5 ? 0 : 1, angle, sprite: 'star',
-            track: 'shell-'+i+'-'+fraction+'-'+dir+'-'+j })
+          shots.push({
+            ...p,
+            r: 4,
+            color: fraction > 0.5 ? 0 : 1,
+            angle,
+            sprite: 'star',
+            track: 'shell-' + i + '-' + fraction + '-' + dir + '-' + j,
+          })
         }
       }
     }
@@ -76,13 +83,19 @@ export function finaleAngle(f: Formation, u: number, radius: number) {
   return (
     Math.PI / 2 +
     f.side *
-      ((u - 0.5) * (end ? 1.02 : f.level === 'hard' ? 1.54 : 1.32) +
+      ((u - 0.5) * (end ? 1.02 : f.level === 'hard' ? 1.20 : 1.08) +
         curve * (end ? 0.16 : 0.32) +
         (end ? 0.09 * Math.sin(TAU * u) : 0.11 * Math.sin(TAU * u)))
   )
 }
 
-export type FormationShot = Point & { r: number; color: number; angle: number; sprite: string; track?: string }
+export type FormationShot = Point & {
+  r: number
+  color: number
+  angle: number
+  sprite: string
+  track?: string
+}
 // One spell per witch uses discrete projectiles, the other uses continuous light.
 const projectileSpells: Partial<Record<FormationId, string>> = {
   irisOpen: 'pearl',
@@ -114,7 +127,7 @@ export function finaleArms(f: Formation) {
 function sectorCrossfire(f: Formation, u: number): FormationShot[] {
   const end = finalePart(f.cycle) === 2
   const hard = f.level === 'hard'
-  const count = end ? 2 : hard ? 4 : 3
+  const count = end ? 2 : hard ? 5 : 4
   const spacing = TAU / finaleArms(f)
   const shots: FormationShot[] = []
   for (let row = 0; row < count; row++) {
@@ -134,7 +147,7 @@ function sectorCrossfire(f: Formation, u: number): FormationShot[] {
             color: row % 2 ? 0 : 1,
             angle,
             sprite: 'star',
-            track: 'sector-'+row+'-'+sector+'-'+sign+'-'+offset,
+            track: 'sector-' + row + '-' + sector + '-' + sign + '-' + offset,
           })
         }
       }
@@ -436,7 +449,7 @@ export function newFormation(id: PatternId, level: Level, beat: number, cycle: n
     id: key,
     age: 0,
     warning: warning + (id === 'lastLight' ? 0 : level === 'easy' ? 27 : level === 'normal' ? 19 : 14),
-    active: id === 'lastLight' && level !== 'easy' ? (level === 'hard' ? 281 : 278) : active,
+    active: id === 'lastLight' && level !== 'easy' ? (level === 'hard' ? 281 : 278) : active + bossRules[level].extraTicks,
     cycle,
     side: cycle % 2 === 0 ? 1 : -1,
     level,
@@ -462,8 +475,32 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
     return finalePart(f.cycle) === 1 ? shellCrossfire(f, u) : sectorCrossfire(f, u)
   }
   const sprite = f.projectile
-  if (!sprite) return []
   const shots: FormationShot[] = []
+  // Fixed vertical rows overlap the slower main shape. Their gaps are
+  // chosen before emission and do not move with the player or the shape.
+  const hard = f.level === 'hard',
+    easy = f.level === 'easy'
+  const u = clamp((age - f.warning - 12) / (f.active - 12), 0, 1)
+  for (let row = 0; row < bossRules[f.level].rows; row++) {
+    const y = 65 + 980 * u - row * 190
+    if (y < 40 || y > 660) continue
+    const center = f.id === 'eventHorizon' ? 240 : 240 + f.side * (row % 2 ? -35 : 35)
+    const step = bossRules[f.level].stride
+    for (let x = 50; x < 430; x += step) {
+      if (f.id === 'rewind' && (x < 85 || x > 395)) continue
+      if (Math.abs(x - center) < (f.id === 'eventHorizon' ? 135 : bossRules[f.level].corridor)) continue
+      shots.push({
+        x,
+        y,
+        r: 3.5,
+        color: row % 2 ? 1 : 0,
+        angle: Math.PI / 2,
+        sprite: 'star',
+        track: 'support-' + row + '-' + x,
+      })
+    }
+  }
+  if (!sprite) return shots
   const progress = clamp((age - f.warning - 9) / (f.active - 9), 0, 1)
   const stride = f.level === 'easy' ? 4 : 3
   for (const [index, path] of paths.entries()) {
