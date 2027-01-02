@@ -17,6 +17,8 @@ export type TrialId = (typeof motifs)[number]
 export type Refuge = { paths: Point[][]; target: Point }
 export type Trial = {
   id: TrialId
+  level: Level
+  shots: TrialShot[]
   index: number
   total: number
   until: number
@@ -133,6 +135,90 @@ function refuge(id: TrialId, i: number, side: number, r: number, u: number): Ref
   }
 }
 
+export type TrialShot = Point & { r: number; color: number }
+export const trialRelease = 46
+const radii = { easy: 68, normal: 56, hard: 47 }
+export function trialRefuge(trial: Trial, ahead: number) {
+  const u = Math.min(1, Math.max(0, (ahead - trial.until) / (trial.hold - 1)))
+  if (u === 0 || (trial.id === 'rift' && trial.index === 0)) return trial.current
+  return refuge(trial.id, trial.index, trial.side, radii[trial.level], u)
+}
+
+export function trialRow(trial: Trial, row: number) {
+  const {
+    id,
+    side,
+    index,
+    level,
+    current: { target },
+  } = trial
+  const sign = id === 'rift' && index === 0 ? 1 : side * (index % 2 ? -1 : 1)
+  const angle =
+    id === 'twoWay'
+      ? Math.PI / 2
+      : id === 'stopHand'
+        ? Math.atan2(target.y - 315, target.x - 240) - Math.PI / 2
+        : id === 'redThread'
+          ? sign * 0.62
+          : id === 'rift'
+            ? 0.47
+            : 0
+  const shift = sign * (level === 'easy' ? 10 : level === 'normal' ? 27 : row ? -18 : 22)
+  return { angle, shift, sign }
+}
+
+// The bright row travels from its faint preview and never tracks the player.
+// Its gap translates with the contour, including while a knot slides shut.
+export function trialShots(trial: Trial, ahead = 0): TrialShot[] {
+  const { id, level, index, hold } = trial
+  const until = trial.until - ahead
+  if (until > trialRelease + 28 || until <= -hold) return []
+  const hard = level === 'hard',
+    easy = level === 'easy'
+  const u = Math.max(0, -until / (hold - 1))
+  const double = id === 'rift' && index === 0
+  const target = ahead ? trialRefuge(trial, ahead).target : trial.current.target
+  const shots: TrialShot[] = []
+  const elapsed = -Math.min(until, trialRelease)
+  const spacing = easy ? 18 : hard ? 13 : 15
+  const gap = easy ? 37 : hard ? 25 : 30
+  for (let row = 0; row < (hard ? 2 : 1); row++) {
+    const travel = (elapsed - (hard ? (row ? 21 : -8) : 9)) * 3.6
+    const { angle, shift, sign } = trialRow(trial, row)
+    const color = row ? 1 : 0
+    // Four openings cross the annulus, leaving both sides playable.
+    if (id === 'brokenHalo' && index % 2 === 0) {
+      const ring = 127 - 26 * u
+      const r = ring + travel * 0.54
+      const count = Math.ceil((TAU * 127) / spacing)
+      for (let i = 0; i < count; i++) {
+        const angle = (i * TAU) / count
+        if (Math.abs(Math.sin(2 * (angle - shift / 127))) < Math.sin((2 * gap) / 127)) continue
+        shots.push({ x: 240 + r * Math.cos(angle), y: 456 + r * Math.sin(angle), r: 4, color })
+      }
+      continue
+    }
+    const extent = id === 'backwash' ? 270 : double ? 65 : 112
+    for (const wing of [-1, 1]) {
+      for (let k = 0; k * spacing < extent; k++) {
+        const lateral = shift + wing * (gap + k * spacing)
+        let depth = travel
+        if (id === 'teardrop') depth -= 0.003 * lateral ** 2
+        if (id === 'backwash') depth += 9 * Math.sin(lateral * 0.028 + index)
+        if (id === 'crescent') depth += sign * 0.22 * Math.abs(lateral)
+        if (id === 'stopHand') depth -= 0.002 * lateral ** 2
+        const x = lateral * Math.cos(angle) - depth * Math.sin(angle)
+        const y = lateral * Math.sin(angle) + depth * Math.cos(angle)
+        if (double) {
+          for (const door of [-1, 1])
+            shots.push({ x: 240 + door * (104 + x), y: target.y + y, r: 4, color })
+        } else shots.push({ x: target.x + x, y: target.y + y, r: 4, color })
+      }
+    }
+  }
+  return shots
+}
+
 // One timed puzzle between volleys. A warning never changes its shape before
 // activation. Moving shapes begin at the exact outline that was telegraphed.
 export function trialAt(
@@ -146,7 +232,7 @@ export function trialAt(
   const id = motif as TrialId
   const first = { easy: 187, normal: 178, hard: 168 }[level]
   const step = { easy: 127, normal: 114, hard: 103 }[level]
-  const radius = { easy: 68, normal: 56, hard: 47 }[level]
+  const radius = radii[level]
   const hold = 25
   const total = level === 'hard' ? 4 : 3
   // Leave the last seconds free for a complete volley, never half a puzzle.
@@ -164,8 +250,10 @@ export function trialAt(
     current.paths.push(...refuge(id, index, -side, radius, 0).paths)
     current.paths.sort((a, b) => a[0].x - b[0].x)
   }
-  return {
+  const trial: Trial = {
     id,
+    level,
+    shots: [],
     index,
     total,
     until,
@@ -174,6 +262,8 @@ export function trialAt(
     warning: index === 0 ? first : step - hold,
     current,
   }
+  trial.shots = trialShots(trial)
+  return trial
 }
 
 // Even-odd fill handles the dark interior of the annulus. Use the nearest

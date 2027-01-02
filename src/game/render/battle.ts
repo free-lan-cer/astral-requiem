@@ -1,7 +1,16 @@
 import type { Effect, World } from '../core/world'
 import { clamp, Pool, TAU, Random } from '../core/pool'
 import { laserState, trace } from '../combat/light'
-import { formationState, formationPaths, finalePart, shellBearing, shellGap } from '../combat/formations'
+import { windup } from '../combat/barrage'
+import { trialRelease } from '../combat/trials'
+import {
+  formationState,
+  formationPaths,
+  finalePart,
+  finaleArms,
+  shellBearing,
+  shellGap,
+} from '../combat/formations'
 import type { Point } from '../core/pool'
 import { textures, type Source } from './textures'
 import { surface, type Screen, type Draw } from './surface'
@@ -251,6 +260,24 @@ export class BattleView {
     const { w, d } = this,
       t = w.time
     for (const cue of w.barrage.cues) {
+      if (cue.launch) {
+        // Tiny falling sparks preview the line of fire, including its missing teeth.
+        const u = cue.age / windup
+        const angle = cue.launch.angle
+        const size = 5 + 8 * u
+        d('star', cue.x, cue.y, size, size, t * 0.05, 0.4 + 0.5 * u, true)
+        d(
+          'orb' + cue.color,
+          cue.x + 17 * u * Math.cos(angle),
+          cue.y + 17 * u * Math.sin(angle),
+          7,
+          7,
+          0,
+          0.6,
+          true,
+        )
+        continue
+      }
       const size = 28 + cue.age * 2.4
       d('clock', cue.x, cue.y, size, size, -cue.age * 0.13, 1 - cue.age / 31, true)
       d('orb' + cue.color, cue.x, cue.y, 22, 22, 0, 1 - cue.age / 31, true)
@@ -269,13 +296,7 @@ export class BattleView {
         ? f.paths.length
         : shells
           ? 0
-          : finalePart(f.cycle) === 2
-            ? f.level === 'hard'
-              ? 32
-              : 28
-            : f.level === 'hard'
-              ? 14
-              : 12
+          : finaleArms(f) * (finalePart(f.cycle) === 2 ? 2 : 1)
       if (shells && state !== 'fading') {
         // Show the mouths of successive shells as they expand, even if the
         // source is hidden by the boss. This is a non-damaging guide.
@@ -401,6 +422,13 @@ export class BattleView {
           this.art(symbol, a.x, a.y, 20, t * 0.076 + i, fade * 0.82)
           d('star', a.x, a.y, 13, 13, t * 0.045, fade, true)
         }
+      }
+    }
+    if (w.trial) {
+      const preview = w.trial.until > trialRelease
+      for (const { x, y, color } of w.trial.shots) {
+        if (preview) d('star', x, y, 10, 10, t * 0.06, 0.6, true)
+        else d('orb' + color, x, y, 16, 16, 0, 1)
       }
     }
     for (const b of w.barrage.pool.live) {

@@ -394,11 +394,12 @@ try {
   assert.equal(await puzzle.count(), 1)
   await puzzle.click()
   await text('밤하늘의 균열').waitFor()
-  await page.waitForFunction(() => document.querySelector('.bossbar strong')?.textContent === '36')
-  await shot('puzzle')
+  await page.waitForSelector('.bossbar strong')
   await key('x')
   await text('봉인').waitFor()
-  // With no movement the first rift pulse must end this attempt.
+  await page.waitForFunction(() => document.querySelector('.bossbar strong')?.textContent === '39')
+  await shot('rift-volley')
+  // The first hard crown volley reaches a stationary player before the field lock.
   await text('스펠 실패').waitFor()
   await shot('spell-loss')
   await click('연습 선택')

@@ -121,7 +121,7 @@ export const patterns = {
   stopHand: p('dialFace', 48, 12, 121, 1, { turn: 5, form: 'needle' }),
   escapement: p('stop', 62, 18, 139, 0, { turn: -13 }),
   toll: p('rings', 80, 17, 136, 1, { turn: 19 }),
-  applause: p('twin', 38, 6, 142, 3, { side: 142, spread: 82, form: 'heart' }),
+  applause: p('twin', 38, 5, 142, 3, { side: 142, spread: 82, form: 'heart' }),
   redThread: p('needles', 37, 8, 148, 0, { turn: 22, form: 'needle' }),
   solo: p('petals', 44, 18, 156, 3, { turn: 16, form: 'heart' }),
   firefall: p('rain', 26, 5, 167, 0, { angle: 73, form: 'needle' }),

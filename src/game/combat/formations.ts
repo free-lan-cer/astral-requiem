@@ -25,15 +25,48 @@ type FormationId = keyof typeof timings
 
 // Leave an independent response after a moving formation. No new formation
 // can interrupt an active sweep, or a laser still travelling across the field.
+export const replyTicks = { easy: 176, normal: 196, hard: 188 }
 export function formationPeriod(id: PatternId, level: Level) {
   if (!Object.hasOwn(timings, id)) return 0
   const [start, warning, active] = timings[id as FormationId]
-  return start + warning + active + (level === 'easy' ? 210 : level === 'normal' ? 192 : 180)
+  const buffer = level === 'easy' ? 34 : level === 'normal' ? 26 : 22
+  return start + warning + active + buffer + replyTicks[level]
 }
 export const shellCount = (level: Level) => (level === 'hard' ? 5 : 4)
 export const shellGap = (f: Formation) => (f.level === 'hard' ? 0.307 : 0.362)
 export function shellBearing(f: Formation, i: number) {
   return Math.PI / 2 + f.side * (i % 2 ? -1 : 1) * (f.level === 'hard' ? 0.182 : 0.197)
+}
+function shellRadius(f: Formation, u: number, index: number) {
+  const span = f.level === 'hard' ? 215 : 222
+  return 46 + (560 + span * (shellCount(f.level) - 1)) * u - span * index
+}
+
+// Beaded arcs travel between the two neighbouring laser shells. Their
+// openings interpolate between the same bearings, leaving a continuous route.
+function shellCrossfire(f: Formation, u: number): FormationShot[] {
+  const shots: FormationShot[] = []
+  const hard = f.level === 'hard'
+  for (let i = 0; i < shellCount(f.level) - 1; i++) {
+    for (const fraction of hard ? [0.35, 0.65] : [0.5]) {
+      const radius = shellRadius(f, u, i + fraction)
+      if (radius < 36 || radius > 596) continue
+      const bearing = shellBearing(f, i) * (1 - fraction) + shellBearing(f, i + 1) * fraction
+      const drift = (hard ? 0.095 : 0.075) * f.side * Math.sin(Math.PI * i + fraction * Math.PI)
+      const gap = (hard ? 0.046 : 0.065) + 9 / radius
+      for (const dir of [-1, 1]) {
+        for (let j = 0; j < 30; j++) {
+          const offset = gap + j * (hard ? 0.049 : 0.062)
+          if (offset > 1.52) break
+          const angle = bearing + drift + dir * offset
+          const p = polar(240, 126, radius + 12 * Math.sin(7 * offset), angle)
+          if (p.x < -12 || p.x > 492 || p.y > 652) continue
+          shots.push({ ...p, r: 4, color: fraction > 0.5 ? 0 : 1, angle, sprite: 'star' })
+        }
+      }
+    }
+  }
+  return shots
 }
 // All gates share the same rotating frame as the spokes. There are no
 // independent aimed emitters that could seal a sector after the player enters.
@@ -43,9 +76,9 @@ export function finaleAngle(f: Formation, u: number, radius: number) {
   return (
     Math.PI / 2 +
     f.side *
-      ((u - 0.5) * (f.level === 'hard' ? 1.54 : 1.32) +
-        curve * 0.32 +
-        (end ? 0.2 * Math.sin(TAU * u) : 0.11 * Math.sin(TAU * u)))
+      ((u - 0.5) * (end ? 1.02 : f.level === 'hard' ? 1.54 : 1.32) +
+        curve * (end ? 0.16 : 0.32) +
+        (end ? 0.09 * Math.sin(TAU * u) : 0.11 * Math.sin(TAU * u)))
   )
 }
 
@@ -75,6 +108,38 @@ export type Formation = {
   shots: FormationShot[]
 }
 export const finalePart = (cycle: number) => Math.min(2, Math.floor(cycle / 3))
+export function finaleArms(f: Formation) {
+  return f.level === 'easy' ? 9 : finalePart(f.cycle) === 2 ? 12 : f.level === 'hard' ? 14 : 12
+}
+function sectorCrossfire(f: Formation, u: number): FormationShot[] {
+  const end = finalePart(f.cycle) === 2
+  const hard = f.level === 'hard'
+  const count = end ? 2 : hard ? 4 : 3
+  const spacing = TAU / finaleArms(f)
+  const shots: FormationShot[] = []
+  for (let row = 0; row < count; row++) {
+    const radius = 60 + (505 + (count - 1) * 170) * u - row * 170
+    if (radius < 68 || radius > 594) continue
+    const bias = (row % 2 ? -1 : 1) * spacing * (end ? 0.085 : 0.19) * f.side
+    const half = end ? spacing * 0.22 + 8 / radius : spacing * (hard ? 0.12 : 0.15) + 8 / radius
+    for (let sector = 0; sector < finaleArms(f); sector++) {
+      const bearing = finaleAngle(f, u, radius) + sector * spacing
+      for (const sign of [-1, 1]) {
+        for (let offset = half; offset < spacing * 0.5 - Math.abs(bias) - 0.025; offset += 13 / radius) {
+          const angle = bearing + bias + sign * offset
+          shots.push({
+            ...polar(240, 231, radius, angle),
+            r: 4,
+            color: row % 2 ? 0 : 1,
+            angle,
+            sprite: 'star',
+          })
+        }
+      }
+    }
+  }
+  return shots
+}
 
 const polar = (x: number, y: number, r: number, a: number) => ({
   x: x + r * Math.cos(a),
@@ -143,9 +208,9 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
             sample(40, t => {
               const x =
                 240 +
-                side * (hard ? 75 : 62) * Math.cos(u * Math.PI) +
+                side * (hard ? 60 : 52) * Math.cos(u * Math.PI) +
                 mirror *
-                  ((easy ? 76 : hard ? 49 : 56) +
+                  ((easy ? 76 : hard ? 61 : 66) +
                     (advanced ? 41 : 56) * i +
                     14 * Math.sin(TAU * t + phase * 4))
               return { x, y: 105 + 555 * t }
@@ -327,9 +392,8 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
       const part = advanced ? finalePart(f.cycle) : 0
       if (part === 1) {
         const count = shellCount(f.level)
-        const span = hard ? 215 : 222
         for (let i = 0; i < count; i++) {
-          const radius = 46 + (560 + span * (count - 1)) * u - span * i
+          const radius = shellRadius(f, u, i)
           if (radius < 1) continue
           const bearing = shellBearing(f, i)
           const gap = shellGap(f)
@@ -337,7 +401,7 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
         }
         break
       }
-      const arms = hard ? (part === 2 ? 16 : 14) : advanced ? (part === 2 ? 14 : 12) : 9
+      const arms = finaleArms(f)
       const spacing = TAU / arms
       for (let i = 0; i < arms; i++) {
         const spoke = (t: number) => {
@@ -345,26 +409,15 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
           return polar(240, 231, r, finaleAngle(f, u, r) + (i + 0.5) * spacing)
         }
         if (part === 2) {
-          const gate = 0.81 - 0.4 * u
+          // A broad radial break lets a missed sector change recover.
+          const relief = hard ? 1 : 0.65
+          const gate = 0.81 - 0.4 * u + 0.037 * relief
+          const halfGate = 0.095 + 0.04 * relief
           paths.push(
-            sample(28, t => spoke((gate - 0.095) * t)),
-            sample(28, t => spoke(gate + 0.095 + (0.905 - gate) * t)),
+            sample(28, t => spoke((gate - halfGate) * t)),
+            sample(28, t => spoke(gate + halfGate + (1 - gate - halfGate) * t)),
           )
         } else paths.push(sample(48, spoke))
-      }
-      if (advanced) {
-        // Annular pulses enter from the hub. Each sector retains an opening.
-        const count = part === 2 ? 3 : 2
-        for (let j = 0; j < count; j++) {
-          const r = 35 + (505 + (count - 1) * 205) * u - j * 205
-          if (r < 1) continue
-          const half = spacing * (hard ? 0.288 : 0.32)
-          const bias = spacing * (j % 2 === 0 ? 0.142 : -0.142) * side
-          for (let i = 0; i < arms; i++) {
-            const angle = finaleAngle(f, u, r) + spacing * i + bias
-            paths.push(arc(240, 231, r, angle + half, spacing - 2 * half))
-          }
-        }
       }
       break
     }
@@ -402,6 +455,10 @@ export function formationState(f: Formation) {
 // A point on the outline is a projectile center. Empty space between
 // projectiles is safe, even when the outline is moving across the player.
 export function formationShots(f: Formation, paths: Point[][], age = f.age): FormationShot[] {
+  if (f.id === 'lastLight' && f.level !== 'easy') {
+    const u = clamp((age - f.warning - 9) / (f.active - 9), 0, 1)
+    return finalePart(f.cycle) === 1 ? shellCrossfire(f, u) : sectorCrossfire(f, u)
+  }
   const sprite = f.projectile
   if (!sprite) return []
   const shots: FormationShot[] = []

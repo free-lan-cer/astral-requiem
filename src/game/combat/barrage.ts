@@ -33,12 +33,18 @@ export class Bullet {
   form: Form = 'orb'
 }
 const radius = { orb: 4, pearl: 6, needle: 3, heart: 5 }
+const score = (level: Level) =>
+  Object.fromEntries(Object.entries(patterns).map(([id, p]) => [id, { ...p, ...tuning(p, level) }]))
+export const scoresByLevel = { easy: score('easy'), normal: score('normal'), hard: score('hard') }
+
+type Launch = { angle: number; speed: number; form: Form }
+export const windup = 24
 
 export class Barrage {
   pool = new Pool(() => new Bullet())
   lasers: Ray[] = []
   formation?: Formation
-  cues: (Point & { age: number; color: number })[] = []
+  cues: (Point & { age: number; color: number; launch?: Launch })[] = []
   readonly cfg
   readonly specs
   constructor(
@@ -46,9 +52,7 @@ export class Barrage {
     private rng: Random,
   ) {
     this.cfg = difficulties[level]
-    this.specs = Object.fromEntries(
-      Object.entries(patterns).map(([id, p]) => [id, { ...p, ...tuning(p, level) }]),
-    )
+    this.specs = scoresByLevel[level]
   }
   add(
     x: number,
@@ -86,15 +90,21 @@ export class Barrage {
     player: Point,
     summon: (x: number, y: number) => void,
     enemy = false,
+    scoreLevel = this.level,
   ) {
-    const p = this.specs[id],
+    const p = scoresByLevel[scoreLevel][id],
       t = clock - p.delay
     if (t < 0 || t % p.interval !== 0) return
     if (!enemy && p.mode === 'laser' && this.lasers.some(l => l.age < l.warning + l.active)) return
     const volley = t / p.interval
     if (volley >= p.repeat) return
     const { mode, speed, color, form } = p
-    const n = id === 'zenith' && !enemy ? 4 : id === 'teardrop' ? (this.level === 'easy' ? 3 : 6) : p.count
+    const extra =
+      enemy && p.count >= 5 && mode !== 'laser' && mode !== 'summon'
+        ? Math.round(p.count * (this.level === 'hard' ? 0.16 : this.level === 'normal' ? 0.09 : 0.055))
+        : 0
+    const n =
+      id === 'zenith' && !enemy ? 4 : id === 'teardrop' ? (this.level === 'easy' ? 3 : 6) : p.count + extra
     const full =
       mode === 'lens' ||
       mode === 'dialFace' ||
@@ -323,7 +333,7 @@ export class Barrage {
       }
     }
   }
-  advance(_player: Point) {
+  advance(player: Point) {
     const f = this.formation
     if (f) {
       f.age++
@@ -333,7 +343,16 @@ export class Barrage {
         f.shots = formationShots(f, f.paths)
       }
     }
-    for (let i = this.cues.length - 1; i >= 0; i--) if (++this.cues[i].age > 30) this.cues.splice(i, 1)
+    for (let i = this.cues.length - 1; i >= 0; i--) {
+      const cue = this.cues[i]
+      cue.age++
+      if (cue.launch && cue.age >= windup) {
+        const { x, y, launch, color } = cue
+        if (Math.hypot(player.x - x, player.y - y) > 86)
+          this.add(x, y, launch.angle, launch.speed, color, launch.form)
+        this.cues.splice(i, 1)
+      } else if (cue.age > 30) this.cues.splice(i, 1)
+    }
     for (let i = this.lasers.length - 1; i >= 0; i--) {
       const l = this.lasers[i]
       if (++l.age > l.warning + l.active + 20) this.lasers.splice(i, 1)

@@ -17,7 +17,7 @@ import {
   shellCount,
 } from '../src/game/combat/formations'
 import { HIT } from '../src/game/systems/collision'
-import { trialClearance } from '../src/game/combat/trials'
+import { trialClearance, trialShots, trialRelease, trialRow, trialRefuge } from '../src/game/combat/trials'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
@@ -144,16 +144,33 @@ function pilot(w: World) {
     for (const [i, t] of samples.entries()) {
       if (f.age + t >= f.warning - 4 && f.age + t < f.warning + f.active) {
         const geometry = formationPaths(f, f.age + t)
-        if (f.projectile) threats[i].push(...formationShots(f, geometry, f.age + t))
-        else paths[i].push(...geometry)
+        threats[i].push(...formationShots(f, geometry, f.age + t))
+        if (!f.projectile) paths[i].push(...geometry)
       }
     }
   }
-  if (w.trial && w.trial.warning - w.trial.until >= reaction) {
+  const field = w.trial && w.trial.warning - w.trial.until >= reaction ? w.trial : undefined
+  const boundaries = field
+    ? samples.map(t => (t >= field.until && t < field.until + field.hold ? trialRefuge(field, t) : null))
+    : []
+  if (field) {
     // Use a point inside the advertised contour. The pilot still has to reach
     // it with ordinary key input and stay there for the full pulse.
-    target = w.trial.current.target.x
-    altitude = w.trial.current.target.y
+    const center = trialRefuge(field, 10).target
+    target = center.x
+    altitude = center.y
+    if (field.until <= trialRelease + 28 - reaction) {
+      // Read the visible break in the incoming row rather than standing
+      // at the center of the refuge while the row sweeps over it.
+      const { angle, shift } = trialRow(field, Number(field.level === 'hard' && field.until < 7))
+      if (field.id === 'brokenHalo' && field.index % 2 === 0) altitude += shift * field.side
+      else {
+        target += Math.cos(angle) * shift * (field.id === 'rift' && !field.index ? field.side : 1)
+        altitude += Math.sin(angle) * shift
+      }
+      for (const [i, t] of samples.entries())
+        if (field.until - t <= trialRelease) threats[i].push(...trialShots(field, t))
+    }
   }
   let best = 1e8
   for (const focus of [true, false])
@@ -169,6 +186,8 @@ function pilot(w: World) {
           0.03 * Math.max(0, Math.abs(px - 240) - 183)
         if (p.invulnerable > t) continue
         let room = 50
+        const boundary = boundaries[i]
+        if (boundary) room = trialClearance(boundary, { x: px, y: py })
         for (const b of threats[i]) {
           const dx = b.x - px,
             dy = b.y - py
@@ -228,6 +247,9 @@ if (process.argv.includes('--routes')) {
             w.state === 'boss' ? Math.hypot(p.x - w.boss.x, p.y - w.boss.y) - 30 - HIT : Infinity
           if (w.trial && w.trial.until <= 0)
             clearance = Math.min(clearance, trialClearance(w.trial.current, p) - HIT)
+          if (w.trial && w.trial.until <= trialRelease)
+            for (const shot of w.trial.shots)
+              clearance = Math.min(clearance, Math.hypot(shot.x - p.x, shot.y - p.y) - shot.r - HIT)
           for (const bullet of b.pool.live)
             clearance = Math.min(clearance, Math.hypot(bullet.x - p.x, bullet.y - p.y) - bullet.r - HIT)
           for (const ray of b.lasers)
@@ -235,10 +257,9 @@ if (process.argv.includes('--routes')) {
               clearance = Math.min(clearance, pathDistance(p, trace(ray)) - HIT - 6)
           const f = b.formation
           if (f && formationState(f) === 'active') {
-            if (f.projectile) {
-              for (const shot of f.shots)
-                clearance = Math.min(clearance, Math.hypot(shot.x - p.x, shot.y - p.y) - shot.r - HIT)
-            } else {
+            for (const shot of f.shots)
+              clearance = Math.min(clearance, Math.hypot(shot.x - p.x, shot.y - p.y) - shot.r - HIT)
+            if (!f.projectile) {
               for (const path of f.paths) clearance = Math.min(clearance, pathDistance(p, path) - HIT - 5)
             }
             minLane = Math.min(minLane, clearance)

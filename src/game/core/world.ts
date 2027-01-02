@@ -3,7 +3,7 @@ import { difficulties, type Level } from '../../data/patterns'
 import { Barrage, laserState } from '../combat/barrage'
 import { cast, bossMotion } from '../combat/spells'
 import { formationState } from '../combat/formations'
-import { trialAt, trialClearance, type Trial } from '../combat/trials'
+import { trialAt, trialClearance, trialRelease, type Trial } from '../combat/trials'
 import { Enemy } from '../entities/enemy'
 import { Player } from '../entities/player'
 import { timeline } from '../stages/waves'
@@ -211,14 +211,14 @@ export class World {
   private hazardChecks() {
     const p = this.player
     if (this.trial && this.trial.until <= 0 && trialClearance(this.trial.current, p) <= HIT) this.hurt()
+    if (this.trial && this.trial.until <= trialRelease && this.trial.shots.some(s => collide(p, s, s.r))) this.hurt()
     for (const b of this.barrage.pool.live) {
       if (collide(p, b, b.r)) this.hurt()
     }
     const formation = this.barrage.formation
     if (formation && formationState(formation) === 'active') {
-      const hit = formation.projectile
-        ? formation.shots.some(shot => collide(p, shot, shot.r))
-        : formation.paths.some(path => pathDistance(p, path) <= HIT + 5)
+      const hit = formation.shots.some(shot => collide(p, shot, shot.r)) ||
+        (!formation.projectile && formation.paths.some(path => pathDistance(p, path) <= HIT + 5))
       if (hit) this.hurt()
     }
     for (const l of this.barrage.lasers) {

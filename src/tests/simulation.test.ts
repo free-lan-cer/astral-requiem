@@ -3,14 +3,15 @@ import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { collide, HIT } from '../game/systems/collision'
 import { trace, pathDistance } from '../game/combat/light'
-import { formationState, formationPaths, formationShots, newFormation } from '../game/combat/formations'
+import { formationState, formationPaths, formationShots, newFormation, finaleAngle } from '../game/combat/formations'
 import { controls, Keys } from '../game/core/input'
 import { Clock } from '../game/core/loop'
 import { Random } from '../game/core/pool'
 import { Player } from '../game/entities/player'
-import { Barrage, laserState } from '../game/combat/barrage'
+import { Barrage, laserState, windup } from '../game/combat/barrage'
+import { accompaniment } from '../game/combat/accompaniment'
 import { World } from '../game/core/world'
-import { trialAt, trialClearance, type Trial } from '../game/combat/trials'
+import { trialAt, trialClearance, trialRelease, type Trial } from '../game/combat/trials'
 import { stages, totalPhases, validateStages, spellIcon } from '../data/stages'
 import {
   patterns,
@@ -118,7 +119,7 @@ test('The halo has a dangerous center and the rift locks the chosen door until t
     assert.equal(Math.sign(after.current.target.x - 240), first.side)
   }
 })
-test('Puzzle warnings are harmless, pulses hit outside and phase changes clear the field', () => {
+test('Refuge edges are harmless before activation and phase changes clear the field', () => {
   const w = new World({ ...start, level: 'hard', practice: true, phase: 2 })
   while (w.state === 'arrival') w.step(empty)
   w.timer = 376
@@ -211,6 +212,49 @@ test('Every surviving road enemy fires on screen, including zero-delay and curta
       assert.equal(fired.size, timeline(stages[stage], stage, level).length, level + ' ' + (stage + 1))
     }
 })
+test('Every hard refuge has a telegraphed crossing inside its boundaries', () => {
+  let checked = 0
+  for (const scene of stages) for (const spell of scene.phases) {
+    const start = 378 - trialRelease
+    const preview = trialAt(spell.motif, 'hard', start - 1)
+    if (!preview) continue
+    checked++
+    assert.ok(preview.shots.length > 0)
+    assert.deepEqual(preview.shots, trialAt(spell.motif, 'hard', start)!.shots)
+    const colors = new Set<number>()
+    for (let t = 378; t < 403; t++) {
+      const pulse = trialAt(spell.motif, 'hard', t)!
+      for (const shot of pulse.shots)
+        if (trialClearance(pulse.current, shot) > HIT + shot.r) colors.add(shot.color)
+    }
+    assert.equal(colors.size, 2, spell.name)
+  }
+  assert.equal(checked, 8)
+})
+test('The crown rows are telegraphed, cancellable and never fire at point blank', () => {
+  for (const level of levels) {
+    const b = new Barrage(level, new Random(1))
+    accompaniment(b, 'inverted', 198, 0)
+    if (level !== 'hard') {
+      assert.equal(b.cues.length, 0)
+      continue
+    }
+    const p = b.cues[0]
+    assert.ok(p?.launch)
+    const safe = b.cues.filter(c => Math.hypot(c.x - p.x, c.y - p.y) > 86)
+    assert.ok(safe.length > 0)
+    for (let i = 0; i < windup - 1; i++) b.advance(p)
+    assert.equal(b.pool.live.length, 0)
+    b.advance(p)
+    assert.equal(b.pool.live.length, safe.length)
+    assert.ok(b.pool.live.every(bullet => Math.hypot(bullet.ox - p.x, bullet.oy - p.y) > 86))
+    accompaniment(b, 'inverted', 278, 0)
+    assert.ok(b.cues.length)
+    b.clear()
+    for (let i = 0; i <= windup; i++) b.advance(p)
+    assert.equal(b.pool.live.length, 0)
+  }
+})
 test('All 33 spells produce a distinct hard encounter and have an icon', () => {
   const icons = new Set<string>()
   for (const [stage, scene] of stages.entries()) {
@@ -226,10 +270,20 @@ test('All 33 spells produce a distinct hard encounter and have an icon', () => {
           add(...args)
         }
         let activeTicks = 0
+        let rows = 0
+        let visible = 0
+        let frames = 0
         while (!w.finished) {
           w.step(empty)
-          if (w.barrage.formation && formationState(w.barrage.formation) === 'active') activeTicks++
+          if (w.barrage.cues.some(c => c.launch && c.age === 1)) rows++
+          if (w.trial) assert.equal(w.barrage.cues.length, 0)
+          if (w.state === 'boss' && w.spell.motif === 'inverted') {
+            frames++
+            for (const b of w.barrage.pool.live)
+              if (b.x >= 0 && b.x <= 480 && b.y >= 0 && b.y <= 640) visible++
+          }
           if (w.barrage.formation && formationState(w.barrage.formation) === 'active') {
+            activeTicks++
             assert.equal(w.barrage.lasers.length,0)
             assert.equal(w.barrage.pool.live.length,0)
           }
@@ -237,11 +291,18 @@ test('All 33 spells produce a distinct hard encounter and have an icon', () => {
         // Extra field locks and shorter response windows set the difficulty
         // of these spells, not an arbitrary number of extra projectiles.
         const cast=trialAt(w.spell.motif,w.start.level,210)
-        if(cast) return cast.total
-        // The survival finale replaces ordinary volleys with sustained moving beams.
-        return w.spell.motif === 'lastLight' ? activeTicks : shots
+        return { rows, density: frames ? visible / frames : 0,
+          strength: cast ? cast.total : w.survival ? activeTicks : shots }
       })
-      assert.ok(counts[1] > counts[0], scene.phases[phase].name)
+      const [normal, hard] = counts
+      const { name, motif } = scene.phases[phase]
+      assert.ok(hard.strength > normal.strength, name)
+      if (motif !== 'lastLight') assert.ok(hard.rows > normal.rows, name + ' extra volleys')
+      if (motif === 'inverted') {
+        // Compare to v2.3 over the same full spell with a stationary player.
+        assert.ok(normal.density > 135.9 && normal.density < 150)
+        assert.ok(hard.density > 155.7 * 1.1 && hard.density < normal.density * 1.4)
+      }
     }
   }
   assert.equal(icons.size, 33)
@@ -265,7 +326,7 @@ test('Each boss has a moving projectile pattern and a beam pattern with clean ph
       if (f.projectile) {
         projectiles++
         assert.ok(f.shots.length > 0)
-      } else assert.equal(f.shots.length, 0)
+      } else if (f.id !== 'lastLight') assert.equal(f.shots.length, 0)
       assert.notDeepEqual(initial, f.paths)
       assert.ok(
         f.paths.every(
@@ -632,6 +693,69 @@ test('Both orbital passes hold the preview positions and spires lock to their wa
   assert.equal(passes.size, 2)
   assert.ok(checked > 0)
 })
+test('First finale movement requires weaving while the third leaves a wider central route', () => {
+  const margins = [0,6].map(cycle => {
+    const f = newFormation('lastLight','hard',24,cycle,0)!
+    let margin = Infinity
+    for(let t=f.warning;t<f.warning+f.active;t++) {
+      const u=Math.max(0,(t-f.warning-9)/(f.active-9))
+      const a=finaleAngle(f,u,310)
+      const x=240+310*Math.cos(a),y=231+310*Math.sin(a)
+      for(const s of formationShots(f,formationPaths(f,t),t))
+        margin=Math.min(margin,Math.hypot(x-s.x,y-s.y)-s.r-HIT)
+    }
+    return margin
+  })
+  assert.ok(margins[0]<0)
+  assert.ok(margins[1]>18)
+})
+test('Mirror spell replies never spawn independently aimed familiars', () => {
+  for(const level of levels) {
+    const w=new World({...start,stage:1,phase:1,level,practice:true})
+    w.player.invulnerable=5000
+    while(!w.finished) {
+      w.step(empty)
+      assert.equal(w.enemies.length,0)
+    }
+  }
+})
+test('Finale interleaves damaging stars between shells on both upper levels', () => {
+  const totals = []
+  for (const level of ['normal', 'hard'] as const) {
+    const w = new World({ ...start, stage: 7, phase: 4, level, practice: true })
+    while (w.state === 'arrival') w.step(empty)
+    w.timer = 1200 + 24
+    w.player.invulnerable = 5000
+    w.step(empty)
+    const f = w.barrage.formation!
+    assert.equal(f.cycle, 3)
+    assert.equal(f.shots.length, 0)
+    while (f.age < f.warning + 127) w.step(empty)
+    const next = formationPaths(f, f.age + 1)
+    const stars = formationShots(f, next, f.age + 1)
+    totals.push(stars.length)
+    const star = stars.find(p => p.x > 60 && p.x < 420 && p.y > 340 && p.y < 610 &&
+      next.every(path => pathDistance(p, path) > 30))
+    assert.ok(star)
+    Object.assign(w.player, { x: star.x, y: star.y, invulnerable: 0 })
+    w.step(empty)
+    assert.equal(w.misses, 1)
+  }
+  assert.ok(totals[1] > totals[0])
+})
+test('Finale crossover stays wide throughout the last movement', () => {
+  for (const level of ['normal', 'hard'] as const) {
+    const f = newFormation('lastLight', level, 24, 6, 0)!
+    const gap = (u: number) => {
+      const [inner,outer] = formationPaths(f, f.warning + 9 + (f.active - 9) * u)
+      return Math.hypot(outer[0].x - 240, outer[0].y - 231) -
+        Math.hypot(inner.at(-1)!.x - 240, inner.at(-1)!.y - 231)
+    }
+    const width = level === 'hard' ? 130.95 : 117.37
+    assert.ok(Math.abs(gap(0.4) - width) < 0.01)
+    assert.ok(Math.abs(gap(0.9) - width) < 0.01)
+  }
+})
 test('Hard last light lasts sixty seconds under full fire with three different movements', () => {
   const w = new World({ ...start, level: 'hard', stage: 7, phase: 4, practice: true })
   w.player.invulnerable = 5000
@@ -644,7 +768,7 @@ test('Hard last light lasts sixty seconds under full fire with three different m
     assert.equal(w.boss.hp, w.boss.max)
     assert.equal(w.exposed, false)
   }
-  assert.deepEqual(geometries, [42, 4, 80])
+  assert.deepEqual(geometries, [14, 4, 24])
   assert.equal(w.state, 'boss')
   w.step(empty)
   assert.equal(w.state, 'collapse')
