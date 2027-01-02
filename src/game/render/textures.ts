@@ -137,9 +137,6 @@ function materials() {
       c.fillStyle = '#ffca6d'
       c.fillRect(-2, -2, 4, 4)
     }),
-    dark: tile(100, 100, c => {
-      disk(c, 50, '#080420')
-    }),
     crown: tile(400, 160, c => {
       const g = c.createLinearGradient(-175, 0, 174, 0)
       g.addColorStop(0, '#9b5c32')
@@ -243,6 +240,7 @@ export async function textures(scene: Scene, number: number) {
     warden: 'sprite/warden' + number,
     sigil: 'vfx/orbit',
     seal: 'vfx/seal' + number,
+    omen: 'vfx/omen' + number,
     prism: 'vfx/prism',
     wing: 'vfx/wing',
     petal: 'vfx/petal',

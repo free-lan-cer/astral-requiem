@@ -250,7 +250,7 @@
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 801,
+      "width": 800,
       "height": 832
     }
   },
@@ -267,7 +267,7 @@
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 762,
+      "width": 763,
       "height": 832
     }
   },
@@ -312,14 +312,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one round brass owl, luminous turquoise lenses for eyes, mechanical golden wings, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 479486,
+    "prompt": "solo, one cute round bronze mechanical owl, brass wings, blue gemstone eyes, fantasy RPG, front view, symmetrical, full body, centered, vibrant colors, cel shading, simple background, isolated on white, white background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 851714,
     "take": "gear",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
       "width": 384,
-      "height": 371
+      "height": 384
     }
   },
   {
@@ -403,7 +403,7 @@
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 359,
+      "width": 360,
       "height": 384
     }
   },
@@ -414,13 +414,13 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one vermilion fox cub with three fiery tails and gold bells, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 480250,
+    "prompt": "solo, one small flying vermilion fox spirit, gold bells, scarlet flames, three tails, cute face, fantasy RPG, front view, symmetrical, full body, centered, vibrant colors, cel shading, simple background, isolated on white, white background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 851710,
     "take": "ember",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 384,
+      "width": 315,
       "height": 384
     }
   },
@@ -472,7 +472,7 @@
     "loop": false,
     "metrics": {
       "width": 384,
-      "height": 368
+      "height": 369
     }
   },
   {
@@ -499,14 +499,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one dark purple kraken with a bone mask and many curling teal tentacles, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 481587,
+    "prompt": "solo, one violet kraken, skull mask, curling turquoise tentacles, glowing eyes, fantasy RPG, front view, symmetrical, full body, centered, vibrant colors, cel shading, simple background, isolated on white, white background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 851713,
     "take": "kraken",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
       "width": 384,
-      "height": 384
+      "height": 375
     }
   },
   {
@@ -516,8 +516,8 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one winged scarlet wolf with black armor, gold trim and flaming red mane, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 481778,
+    "prompt": "solo, one winged red wolf, fiery mane, black armor with gold trim, glowing orange eyes, fantasy RPG, front view, symmetrical, full body, centered, vibrant colors, cel shading, simple background, isolated on white, white background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 851712,
     "take": "fenrir",
     "fallback": "procedural texture / CSS",
     "loop": false,
@@ -879,7 +879,7 @@
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 382,
+      "width": 381,
       "height": 384
     }
   },
@@ -896,7 +896,7 @@
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 376,
+      "width": 374,
       "height": 384
     }
   },
@@ -982,7 +982,7 @@
     "loop": false,
     "metrics": {
       "width": 384,
-      "height": 381
+      "height": 380
     }
   },
   {
@@ -992,14 +992,14 @@
     "source": "local-llm-asset",
     "model": "animagine-xl-4.0-opt.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "no humans, solo, one floating shield with a glaring red eye surrounded by black bat wings and violet spikes, flying, intricate gold trim, vivid colors, bold outlines, symmetrical, front view, cute fantasy monster, cel shading, full body, white background, isolated on white, simple background, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 483688,
+    "prompt": "solo, one floating silver shield with a single red eye jewel, black bat wings, gold and purple spikes, fantasy RPG, front view, symmetrical, full body, centered, vibrant colors, cel shading, simple background, isolated on white, white background, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 851711,
     "take": "warden1",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
       "width": 384,
-      "height": 384
+      "height": 383
     }
   },
   {
@@ -1015,7 +1015,7 @@
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 373,
+      "width": 374,
       "height": 384
     }
   },
@@ -1067,7 +1067,7 @@
     "loop": false,
     "metrics": {
       "width": 384,
-      "height": 384
+      "height": 383
     }
   },
   {
@@ -1196,14 +1196,14 @@
     "source": "local-llm-asset",
     "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "fantasy video game ability icon, two mirrored turquoise daggers, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 4195335,
+    "prompt": "fantasy magic ability icon, a luminous azure butterfly reflected in broken silver mirrors, shards of ice, one bold luminous symbol, dramatic contrast, dynamic energy trails, dark midnight blue background, close up, refined intricate digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2620315,
     "take": "spell21",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 192,
-      "height": 192
+      "width": 256,
+      "height": 256
     }
   },
   {
@@ -1247,14 +1247,14 @@
     "source": "local-llm-asset",
     "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "fantasy video game ability icon, golden hourglass with frozen sand, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 4195644,
+    "prompt": "fantasy magic ability icon, a huge ornate golden astronomical clock, brass gears caught in a spiral of amber fire, one bold luminous symbol, dramatic contrast, dynamic energy trails, dark midnight blue background, close up, refined intricate digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2620466,
     "take": "spell31",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 192,
-      "height": 192
+      "width": 256,
+      "height": 256
     }
   },
   {
@@ -1315,14 +1315,14 @@
     "source": "local-llm-asset",
     "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "fantasy video game ability icon, scissors cutting a web of red strings, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 4196056,
+    "prompt": "fantasy magic ability icon, crimson marionette strings weaving a diamond web around a red silk bow and ruby, one bold luminous symbol, dramatic contrast, dynamic energy trails, dark midnight blue background, close up, refined intricate digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2620617,
     "take": "spell42",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 192,
-      "height": 192
+      "width": 256,
+      "height": 256
     }
   },
   {
@@ -1366,14 +1366,14 @@
     "source": "local-llm-asset",
     "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "fantasy video game ability icon, shattered halo with white feathers, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 4196365,
+    "prompt": "fantasy magic ability icon, an angelic halo exploding into purple and golden feathers, brilliant radiant sun, one bold luminous symbol, dramatic contrast, dynamic energy trails, dark midnight blue background, close up, refined intricate digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2620768,
     "take": "spell52",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 192,
-      "height": 192
+      "width": 256,
+      "height": 256
     }
   },
   {
@@ -1417,14 +1417,14 @@
     "source": "local-llm-asset",
     "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "fantasy video game ability icon, pearlescent spiral shell with bubbles, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 4196674,
+    "prompt": "fantasy magic ability icon, a luminous white pearl suspended inside a curling electric blue wave, spray and bubbles, one bold luminous symbol, dramatic contrast, dynamic energy trails, dark midnight blue background, close up, refined intricate digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2620919,
     "take": "spell62",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 192,
-      "height": 192
+      "width": 256,
+      "height": 256
     }
   },
   {
@@ -1621,14 +1621,14 @@
     "source": "local-llm-asset",
     "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "fantasy video game ability icon, three luminous violet tears falling from a red eye, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 4197910,
+    "prompt": "fantasy magic ability icon, a ruby eye shedding luminous amethyst tears through swirling violet stardust, one bold luminous symbol, dramatic contrast, dynamic energy trails, dark midnight blue background, close up, refined intricate digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2620164,
     "take": "veil1",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 192,
-      "height": 192
+      "width": 256,
+      "height": 256
     }
   },
   {
@@ -1723,14 +1723,14 @@
     "source": "local-llm-asset",
     "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "fantasy video game ability icon, two crescent moons facing each other across a crimson sun, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 4198528,
+    "prompt": "fantasy magic ability icon, two fiery orange crescent moons in eclipse, glowing vermilion solar flares, one bold luminous symbol, dramatic contrast, dynamic energy trails, dark midnight blue background, close up, refined intricate digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2621070,
     "take": "veil7",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 192,
-      "height": 192
+      "width": 256,
+      "height": 256
     }
   },
   {
@@ -1740,14 +1740,14 @@
     "source": "local-llm-asset",
     "model": "sd_xl_base_1.0.safetensors",
     "license": "CreativeML Open RAIL++-M · commercial clearance pending",
-    "prompt": "fantasy video game ability icon, a dark star tearing a violet rift in space, strong diagonal glowing energy trails, elegant dramatic square composition, large luminous central symbol, deep midnight blue background, sharp high contrast, beautiful digital painting, masterpiece, best quality, very aesthetic, absurdres",
-    "seed": 4198631,
+    "prompt": "fantasy magic ability icon, starlight breaking through a jagged magenta rift between two shards of violet obsidian, one bold luminous symbol, dramatic contrast, dynamic energy trails, dark midnight blue background, close up, refined intricate digital painting, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2621221,
     "take": "veil8",
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 192,
-      "height": 192
+      "width": 256,
+      "height": 256
     }
   },
   {
@@ -2456,7 +2456,7 @@
     "fallback": "procedural texture / CSS",
     "loop": false,
     "metrics": {
-      "width": 805,
+      "width": 804,
       "height": 832
     }
   },
@@ -2474,7 +2474,7 @@
     "loop": false,
     "metrics": {
       "width": 384,
-      "height": 383
+      "height": 381
     }
   },
   {
@@ -3116,6 +3116,142 @@
           285.0
         ]
       ]
+    }
+  },
+  {
+    "id": "vfx/omen1",
+    "type": "image",
+    "relativePath": "assets/vfx/omen1.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one violet crystal teardrop with golden filigree cap, luminous fantasy game object, floating, centered, isolated on pure black background, black negative space, complete silhouette, exquisite luminous details, sharp focus, high contrast, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2520126,
+    "take": "omen1",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 253,
+      "height": 256
+    }
+  },
+  {
+    "id": "vfx/omen2",
+    "type": "image",
+    "relativePath": "assets/vfx/omen2.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one turquoise crystalline butterfly with wings of mirrored ice, luminous fantasy game object, floating, centered, isolated on pure black background, black negative space, complete silhouette, exquisite luminous details, sharp focus, high contrast, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2520239,
+    "take": "omen2",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 216
+    }
+  },
+  {
+    "id": "vfx/omen3",
+    "type": "image",
+    "relativePath": "assets/vfx/omen3.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one golden compass rose with an elongated gilded needle, luminous fantasy game object, floating, centered, isolated on pure black background, black negative space, complete silhouette, exquisite luminous details, sharp focus, high contrast, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2520352,
+    "take": "omen3",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 255
+    }
+  },
+  {
+    "id": "vfx/omen4",
+    "type": "image",
+    "relativePath": "assets/vfx/omen4.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one ornate crimson silk bow with glowing ruby brooch, luminous fantasy game object, floating, centered, isolated on pure black background, black negative space, complete silhouette, exquisite luminous details, sharp focus, high contrast, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2520465,
+    "take": "omen4",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 226,
+      "height": 256
+    }
+  },
+  {
+    "id": "vfx/omen5",
+    "type": "image",
+    "relativePath": "assets/vfx/omen5.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one single radiant gold feather with violet light, luminous fantasy game object, floating, centered, isolated on pure black background, black negative space, complete silhouette, exquisite luminous details, sharp focus, high contrast, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2520578,
+    "take": "omen5",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 252,
+      "height": 256
+    }
+  },
+  {
+    "id": "vfx/omen6",
+    "type": "image",
+    "relativePath": "assets/vfx/omen6.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one pearl inside an open iridescent blue seashell, luminous fantasy game object, floating, centered, isolated on pure black background, black negative space, complete silhouette, exquisite luminous details, sharp focus, high contrast, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2520691,
+    "take": "omen6",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 256
+    }
+  },
+  {
+    "id": "vfx/omen7",
+    "type": "image",
+    "relativePath": "assets/vfx/omen7.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one bright golden crescent moon burning with vermilion flames, luminous fantasy game object, floating, centered, isolated on pure black background, black negative space, complete silhouette, exquisite luminous details, sharp focus, high contrast, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2520804,
+    "take": "omen7",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 256,
+      "height": 256
+    }
+  },
+  {
+    "id": "vfx/omen8",
+    "type": "image",
+    "relativePath": "assets/vfx/omen8.webp",
+    "source": "local-llm-asset",
+    "model": "sd_xl_base_1.0.safetensors",
+    "license": "CreativeML Open RAIL++-M · commercial clearance pending",
+    "prompt": "one faceted purple diamond crystal with a brilliant star inside, luminous fantasy game object, floating, centered, isolated on pure black background, black negative space, complete silhouette, exquisite luminous details, sharp focus, high contrast, masterpiece, best quality, very aesthetic, absurdres",
+    "seed": 2520917,
+    "take": "omen8",
+    "fallback": "procedural texture / CSS",
+    "loop": false,
+    "metrics": {
+      "width": 255,
+      "height": 256
     }
   }
 ]

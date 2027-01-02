@@ -2,18 +2,18 @@
 import { pathDistance } from './light'
 import type { Level, PatternId } from '../../data/patterns'
 
-export const trials = {
-  teardrop: '세 방울의 순서',
-  twoWay: '거울 너머의 분신',
-  stopHand: '멈춰 선 시침',
-  redThread: '실이 묶이는 자리',
-  brokenHalo: '광륜의 안과 밖',
-  backwash: '진주의 물길',
-  crescent: '서로 가리는 달',
-  rift: '균열의 교차점',
-} as const
+const motifs = [
+  'teardrop',
+  'twoWay',
+  'stopHand',
+  'redThread',
+  'brokenHalo',
+  'backwash',
+  'crescent',
+  'rift',
+] as const
 
-export type TrialId = keyof typeof trials
+export type TrialId = (typeof motifs)[number]
 export type Refuge = { paths: Point[][]; target: Point }
 export type Trial = {
   id: TrialId
@@ -24,7 +24,6 @@ export type Trial = {
   hold: number
   side: number
   current: Refuge
-  next?: Refuge
 }
 
 const circle = (x: number, y: number, r: number, steps = 64) =>
@@ -143,10 +142,10 @@ export function trialAt(
   playerX = 240,
   previous?: Trial,
 ): Trial | undefined {
-  if (!Object.hasOwn(trials, motif)) return
+  if (!motifs.includes(motif as TrialId)) return
   const id = motif as TrialId
   const first = { easy: 148, normal: 125, hard: 109 }[level]
-  const step = { easy: 120, normal: 99, hard: 84 }[level]
+  const step = { easy: 124, normal: 105, hard: 94 }[level]
   const radius = { easy: 65, normal: 51, hard: 41 }[level]
   const hold = 25
   const total = level === 'hard' ? 4 : 3
@@ -174,7 +173,6 @@ export function trialAt(
     side,
     warning: index === 0 ? first : step - hold,
     current,
-    next: index + 1 < total ? refuge(id, index + 1, side, radius, 0) : undefined,
   }
 }
 

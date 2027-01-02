@@ -71,6 +71,7 @@ for (let i = 1; i <= 8; i++) {
   for (let j = 1; j <= (i === 8 ? 4 : 3); j++) assert.ok(ids.has('skill/spell' + i + j))
   assert.ok(ids.has('skill/veil' + i))
   assert.ok(ids.has('vfx/seal' + i))
+  assert.ok(ids.has('vfx/omen' + i))
 }
 for (const key of ['salvo', 'lumen', 'novaheart', 'volley', 'cannon', 'requiem'])
   assert.ok(ids.has('skill/' + key))

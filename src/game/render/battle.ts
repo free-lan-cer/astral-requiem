@@ -123,7 +123,6 @@ export class BattleView {
     const kind = ['red', 'magic', 'clock', 'red', 'clock', 'magic', 'clock', 'red'][w.start.stage]
     d(kind, x, y, h * 1.5, h * 1.5, -t * 0.009, 0.57, true)
     if (final) {
-      d('dark', x, y, h * 0.9, h * 0.9, 0, 0.9)
       d(
         'red',
         x,
@@ -142,9 +141,10 @@ export class BattleView {
     }
     this.art('boss', x, y, h, Math.sin(t * 0.033) * 0.033)
     if (final) {
-      d('dark', x, y, 64)
-      d(w.exposed ? 'gold' : 'pink', x, y, 67, 67, 0, 0.9, true)
-      d(w.exposed ? 'clock' : 'red', x, y, 87, 87, -t * 0.05, 1, true)
+      if (w.exposed) {
+        d('gold', x, y, 74, 74, 0, 0.6, true)
+        d('clock', x, y, 87, 87, -t * 0.05, 0.85, true)
+      }
     }
     if (hit) d('gold', x, y, 98, 98, 0, 0.27, true)
     d('line0', x, 636, 18, 3, 0, 0.85)
@@ -387,11 +387,11 @@ export class BattleView {
         Math.sin(e.age * 0.058) * 0.11,
       )
     }
-    if (w.state !== 'road' && w.state !== 'lost') this.witch()
     if (w.trial) {
-      drawTrial(this.a.trial as HTMLCanvasElement, w.trial, w.time)
+      drawTrial(this.a.trial as HTMLCanvasElement, this.a.omen, w.trial, w.time, options.dim)
       d('trial', 240, 320, 480, 640)
     }
+    if (w.state !== 'road' && w.state !== 'lost') this.witch()
     for (const s of w.shots.live) {
       if (s.guide && s.damage < 100) {
         const alpha = Math.hypot(s.x - p.x, s.y - p.y) < 95 ? 0.38 : 0.7

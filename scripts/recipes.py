@@ -136,3 +136,5 @@ for i in range(2):
 # The campaign roster supersedes the original character studies.
 import bestiary
 bestiary.register(image)
+import omens
+omens.register(image)

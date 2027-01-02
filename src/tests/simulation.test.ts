@@ -43,8 +43,11 @@ test('Each boss has a puzzle with exact warning contours and reachable interior 
             assert.deepEqual(trial.current, previous?.current)
             pulses++
           }
-          if (previous && previous.index !== trial.index)
-            assert.deepEqual(trial.current, previous.next)
+          if (previous && previous.index !== trial.index) {
+            const a = previous.current.target, b = trial.current.target
+            // Leave time to read the new cast without a route arrow.
+            assert.ok(Math.hypot(a.x-b.x,a.y-b.y) < (trial.warning-16)*4.45)
+          }
         }
         previous = trial
       }
@@ -60,7 +63,7 @@ test('The halo has a dangerous center and the rift locks the chosen door until t
     assert.ok(trialClearance(first.current, { x, y: 512 }) > HIT)
     assert.equal(first.side, Math.sign(x - 240))
     const after = trialAt('rift', 'hard', 344, 480 - x, first)!
-    assert.deepEqual(after.current, first.next)
+    assert.equal(after.index, 1)
     assert.equal(Math.sign(after.current.target.x - 240), first.side)
   }
 })

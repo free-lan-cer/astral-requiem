@@ -31,6 +31,11 @@ minions.update({('scout' if i<8 else 'warden')+str(1+i%8): desc
                 for i,desc in enumerate(ENEMIES)})
 roster=[*bosses,*minions]
 retakes={
+    'ember':(851710,'small flying vermilion fox spirit, gold bells, scarlet flames, three tails, cute face'),
+    'warden1':(851711,'floating silver shield with a single red eye jewel, black bat wings, gold and purple spikes'),
+    'fenrir':(851712,'winged red wolf, fiery mane, black armor with gold trim, glowing orange eyes'),
+    'kraken':(851713,'violet kraken, skull mask, curling turquoise tentacles, glowing eyes'),
+    'gear':(851714,'cute round bronze mechanical owl, brass wings, blue gemstone eyes'),
     'night':(135403,'black dragon hatchling, cute, glowing red eyes, crimson bat wings, golden horns'),
     'string':(135404,'single gothic doll, chibi, twin tails, black hair, red frilly dress, floating, bat wings, red eyes'),
 }
@@ -72,4 +77,16 @@ if __name__=='__main__':
     else:
         for name in sys.argv[1:] or roster:
             key='sprite/'+name
+            # Never reuse old pixels when the seed or design changes.
+            record=work/(name+'.json')
+            if record.exists():
+                old=json.loads(record.read_text(encoding='utf8'))['task']
+                if any(old[k]!=jobs[key][k] for k in ('seed','prompt','model','steps')):
+                    candidate=work/str(jobs[key]['seed'])
+                    candidate.mkdir(exist_ok=True)
+                    run(key,jobs[key],raw=candidate,live=candidate)
+                    for ext in ('.png','.json'):
+                        shutil.copyfile(candidate/(name+ext),work/(name+ext))
+                    shutil.copyfile(candidate/(key+'.webp'),work/(key+'.webp'))
+                    continue
             run(key,jobs[key],raw=work,live=work)
