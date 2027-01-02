@@ -53,15 +53,15 @@ function shellCrossfire(f: Formation, u: number): FormationShot[] {
       if (radius < 36 || radius > 596) continue
       const bearing = shellBearing(f, i) * (1 - fraction) + shellBearing(f, i + 1) * fraction
       const drift = (hard ? 0.095 : 0.075) * f.side * Math.sin(Math.PI * i + fraction * Math.PI)
-      const gap = (hard ? 0.046 : 0.065) + 9 / radius
       for (const dir of [-1, 1]) {
         for (let j = 0; j < 30; j++) {
-          const offset = gap + j * (hard ? 0.049 : 0.062)
+          const offset = (hard ? 0.085 : 0.105) + j * (hard ? 0.049 : 0.062)
           if (offset > 1.52) break
           const angle = bearing + drift + dir * offset
           const p = polar(240, 126, radius + 12 * Math.sin(7 * offset), angle)
           if (p.x < -12 || p.x > 492 || p.y > 652) continue
-          shots.push({ ...p, r: 4, color: fraction > 0.5 ? 0 : 1, angle, sprite: 'star' })
+          shots.push({ ...p, r: 4, color: fraction > 0.5 ? 0 : 1, angle, sprite: 'star',
+            track: 'shell-'+i+'-'+fraction+'-'+dir+'-'+j })
         }
       }
     }
@@ -82,7 +82,7 @@ export function finaleAngle(f: Formation, u: number, radius: number) {
   )
 }
 
-export type FormationShot = Point & { r: number; color: number; angle: number; sprite: string }
+export type FormationShot = Point & { r: number; color: number; angle: number; sprite: string; track?: string }
 // One spell per witch uses discrete projectiles, the other uses continuous light.
 const projectileSpells: Partial<Record<FormationId, string>> = {
   irisOpen: 'pearl',
@@ -121,11 +121,12 @@ function sectorCrossfire(f: Formation, u: number): FormationShot[] {
     const radius = 60 + (505 + (count - 1) * 170) * u - row * 170
     if (radius < 68 || radius > 594) continue
     const bias = (row % 2 ? -1 : 1) * spacing * (end ? 0.085 : 0.19) * f.side
-    const half = end ? spacing * 0.22 + 8 / radius : spacing * (hard ? 0.12 : 0.15) + 8 / radius
+    const half = spacing * (end ? 0.27 : hard ? 0.2 : 0.23)
     for (let sector = 0; sector < finaleArms(f); sector++) {
-      const bearing = finaleAngle(f, u, radius) + sector * spacing
+      const crossing = clamp((310 - 60 + row * 170) / (505 + (count - 1) * 170), 0, 1)
+      const bearing = finaleAngle(f, crossing, 310) + sector * spacing
       for (const sign of [-1, 1]) {
-        for (let offset = half; offset < spacing * 0.5 - Math.abs(bias) - 0.025; offset += 13 / radius) {
+        for (let offset = half; offset < spacing * 0.5 - Math.abs(bias) - 0.025; offset += 12 / radius) {
           const angle = bearing + bias + sign * offset
           shots.push({
             ...polar(240, 231, radius, angle),
@@ -133,6 +134,7 @@ function sectorCrossfire(f: Formation, u: number): FormationShot[] {
             color: row % 2 ? 0 : 1,
             angle,
             sprite: 'star',
+            track: 'sector-'+row+'-'+sector+'-'+sign+'-'+offset,
           })
         }
       }

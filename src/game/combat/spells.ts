@@ -114,10 +114,15 @@ export function cast(
     const clock = beat - end
     if (clock < 0) return
     accompaniment(barrage, id, id === 'twinRays' ? clock - 18 : clock, cycle)
-    const key = id === 'eventHorizon' ? 'spires' : id === 'twinRays' ? 'gaze' : response
+    const key =
+      id === 'eventHorizon'
+        ? 'spires'
+        : id === 'twinRays' || specs[response].mode === 'summon'
+          ? 'gaze'
+          : response
     const spec = specs[key]
     if (clock < 68 && (spec.mode !== 'laser' || clock === 0))
-      barrage.emit(key, clock + spec.delay, origin, player, summon)
+      barrage.emit(key, clock + spec.delay, origin, player, summon, false, level, true)
     // A paired fan grows out of the boss, with a clean opening near the axis.
     // No acquisition of the player's position, including on the second pass.
     const gap = ((cycle % 3) - 1) * 0.14
@@ -197,10 +202,11 @@ export function cast(
   if (id === 'lastLight') origin.x = 240
 
   const emit = (key: PatternId, clock: number, from: Point = origin) => {
+    if (key !== id && specs[key].mode === 'summon') key = 'gaze'
     const spec = specs[key]
     if (clock === spec.delay && spec.mode !== 'laser' && spec.mode !== 'summon')
       barrage.cues.push({ ...from, age: 0, color: spec.color })
-    barrage.emit(key, clock, from, player, summon, false, level)
+    barrage.emit(key, clock, from, player, summon, false, level, key !== id)
   }
   if (beat < first) {
     if (id === 'eventHorizon' && beat > 0) return

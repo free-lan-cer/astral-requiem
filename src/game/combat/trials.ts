@@ -1,4 +1,4 @@
-﻿import { TAU, type Point } from '../core/pool'
+import { TAU, type Point } from '../core/pool'
 import { pathDistance } from './light'
 import type { Level, PatternId } from '../../data/patterns'
 
@@ -175,9 +175,8 @@ export function trialShots(trial: Trial, ahead = 0): TrialShot[] {
   if (until > trialRelease + 28 || until <= -hold) return []
   const hard = level === 'hard',
     easy = level === 'easy'
-  const u = Math.max(0, -until / (hold - 1))
   const double = id === 'rift' && index === 0
-  const target = ahead ? trialRefuge(trial, ahead).target : trial.current.target
+  const target = refuge(id, index, trial.side, radii[level], 0).target
   const shots: TrialShot[] = []
   const elapsed = -Math.min(until, trialRelease)
   const spacing = easy ? 18 : hard ? 13 : 15
@@ -188,12 +187,12 @@ export function trialShots(trial: Trial, ahead = 0): TrialShot[] {
     const color = row ? 1 : 0
     // Four openings cross the annulus, leaving both sides playable.
     if (id === 'brokenHalo' && index % 2 === 0) {
-      const ring = 127 - 26 * u
+      const ring = 127
       const r = ring + travel * 0.54
       const count = Math.ceil((TAU * 127) / spacing)
       for (let i = 0; i < count; i++) {
         const angle = (i * TAU) / count
-        if (Math.abs(Math.sin(2 * (angle - shift / 127))) < Math.sin((2 * gap) / 127)) continue
+        if (Math.abs(Math.sin(2 * (angle - shift / 127))) < Math.sin((2 * (gap + 8)) / 127)) continue
         shots.push({ x: 240 + r * Math.cos(angle), y: 456 + r * Math.sin(angle), r: 4, color })
       }
       continue

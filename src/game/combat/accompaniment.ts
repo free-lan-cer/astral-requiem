@@ -35,7 +35,7 @@ const parts: Partial<Record<PatternId, Part>> = {
   crescent: ['wing', 16, [45, 180], [108, 247], 15],
   rebirth: ['wing', 15, [186], [114, 264], 46],
   inverted: ['crown', 19, [118], [198, 278], 52],
-  fracturedSky: ['crown', 20, [87, 208], [150, 285], 24],
+  fracturedSky: ['crown', 20, [35, 87, 208], [150, 285], 24],
   eventHorizon: ['crown', 20, [0, 48], [24], 0],
   rift: ['crown', 21, [7, 144], [74, 222], 68],
 }

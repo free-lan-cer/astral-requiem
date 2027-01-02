@@ -693,6 +693,59 @@ test('Both orbital passes hold the preview positions and spires lock to their wa
   assert.equal(passes.size, 2)
   assert.ok(checked > 0)
 })
+test('Support volleys keep their direction and ignore the player after appearing', () => {
+  for (const [id, spec] of Object.entries(patterns)) {
+    if (spec.mode === 'laser' || spec.mode === 'summon') continue
+    const run = (x: number) => {
+      const b = new Barrage('hard', new Random(8))
+      b.emit(id as keyof typeof patterns, spec.delay, { x: 240, y: 120 }, { x, y: 539 }, () => {}, false, 'hard', true)
+      const bullets = [...b.pool.live]
+      const angles = bullets.map(p => p.angle)
+      for (let t = 0; t < 120; t++) {
+        b.advance({ x: t % 2 ? 11 : 469, y: 539 })
+        for (const p of bullets) {
+          assert.equal(p.mode, 'line', id)
+          assert.equal(p.accel, 0, id)
+          assert.equal(p.angle, angles[bullets.indexOf(p)], id)
+        }
+      }
+      return bullets.map(({angle,speed}) => [angle,speed])
+    }
+    assert.deepEqual(run(11), run(469), id)
+  }
+})
+test('Refuge interference stays straight while the refuge moves', () => {
+  let checked=0
+  for(const scene of stages)for(const spell of scene.phases) {
+    if(!trialAt(spell.motif,'hard',210))continue
+    const frames=[378,379,380].map(t=>trialAt(spell.motif,'hard',t,136)!.shots)
+    assert.ok(frames[0].length>0)
+    assert.equal(frames[0].length,frames[2].length)
+    for(let i=0;i<frames[0].length;i++) {
+      const [a,b,c]=frames.map(f=>f[i])
+      assert.ok(Math.abs(c.x-2*b.x+a.x)<1e-6,spell.name)
+      assert.ok(Math.abs(c.y-2*b.y+a.y)<1e-6,spell.name)
+    }
+    checked++
+  }
+  assert.equal(checked,8)
+})
+test('Finale stars travel in straight lines through every movement', () => {
+  for(const cycle of [0,3,6]) {
+    const f=newFormation('lastLight','hard',24,cycle,0)!
+    const frames=[120,121,122].map(t=>formationShots(f,formationPaths(f,f.warning+t),f.warning+t))
+    let checked=0
+    for(const a of frames[0]) {
+      const b=frames[1].find(p=>p.track===a.track)
+      const c=frames[2].find(p=>p.track===a.track)
+      if(!b||!c)continue
+      assert.ok(Math.abs(c.x-2*b.x+a.x)<1e-6)
+      assert.ok(Math.abs(c.y-2*b.y+a.y)<1e-6)
+      checked++
+    }
+    assert.ok(checked>10, 'movement '+cycle)
+  }
+})
 test('First finale movement requires weaving while the third leaves a wider central route', () => {
   const margins = [0,6].map(cycle => {
     const f = newFormation('lastLight','hard',24,cycle,0)!

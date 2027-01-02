@@ -91,6 +91,7 @@ export class Barrage {
     summon: (x: number, y: number) => void,
     enemy = false,
     scoreLevel = this.level,
+    steady = false,
   ) {
     const p = scoresByLevel[scoreLevel][id],
       t = clock - p.delay
@@ -125,7 +126,7 @@ export class Barrage {
         y = origin.y
       // Stock fans face downfield during boss attacks. Only dedicated aimed
       // shots and telegraphed lasers acquire a target.
-      const lock = p.aim && (enemy || mode === 'aim' || id === 'prism')
+      const lock = !steady && p.aim && (enemy || mode === 'aim' || id === 'prism')
       let angle = lock ? Math.atan2(player.y - y, player.x - x) : p.angle * rad
       angle += rad * (mode === 'wave' ? 32 * Math.sin(volley * p.turn * rad) : volley * p.turn)
       if (mode === 'spiralFan') angle = p.angle * rad + Math.sin(volley * p.turn * rad) * 0.87
@@ -291,8 +292,8 @@ export class Barrage {
               const lane = (j + 0.5) / n
               const gap = 0.5 + 0.24 * Math.sin(volley * 0.22)
               if (Math.abs(lane - gap) < 0.155) continue
-              x = 480 * lane + (this.rng.next() - 0.5) * 7
-            } else x = (480 * (j + this.rng.next())) / n
+              x = 480 * lane + (steady ? 0 : (this.rng.next() - 0.5) * 7)
+            } else x = (480 * (j + (steady ? 0.5 : this.rng.next()))) / n
             y = -10
           }
           if (!enemy && Math.hypot(player.x - x, player.y - y) < 86) continue
@@ -310,7 +311,11 @@ export class Barrage {
           )
           if (this.pool.live.length > count) {
             const bullet = this.pool.live[count]
-            bullet.spell = id
+            bullet.spell = steady ? undefined : id
+            if (steady) {
+              bullet.mode = 'line'
+              bullet.accel = 0
+            }
             // Lock the exit direction when the projectile first appears.
             // Later movement of the player must not bend a stopped or orbiting shot.
             if (mode === 'orbit') {
@@ -373,7 +378,6 @@ export class Barrage {
       if (b.spell === 'backwash' && t > 70 && t < 112) b.angle += 0.02 * Math.sign(240 - b.ox)
       if (b.spell === 'lashSpiral' && t < 90) b.angle += (b.speed > 118 * this.cfg.speed ? 1 : -1) * 0.009
 
-      if (b.spell === 'rift' && t >= 70 && t < 90) b.angle += (Math.PI / 2 - b.base) / 20
       if (b.spell === 'lastLight' && t > 82 && t < 125) b.angle += 0.015 * Math.sign(b.ox - 240)
       if (b.mode === 'dialFace' && t < 72) b.angle += 0.014
       if (b.mode === 'sine')
