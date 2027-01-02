@@ -2,52 +2,22 @@ import type { Phase } from '../../data/stages'
 import type { PatternId } from '../../data/patterns'
 import type { Point } from '../core/pool'
 import type { Barrage } from './barrage'
-import { newFormation, formationState, finalePart } from './formations'
+import { newFormation, formationPeriod } from './formations'
 
 export const finaleCycle = 400
 export const finaleNames = ['회전 성광', '부서진 고리', '별의 수렴']
 
-// Three linked, twenty-second movements. Short rests let the next warning
-// read cleanly. No emitter acquires a new target after a shot has left.
-function survival(barrage: Barrage, time: number, boss: Point, player: Point) {
-  const cycle = Math.floor(time / finaleCycle)
-  const beat = time % finaleCycle
-  const part = finalePart(cycle)
-  const hard = barrage.level === 'hard'
-  const formation = newFormation('lastLight', barrage.level, beat, cycle, barrage.specs.lastLight.color)
-  if (formation) barrage.formation = formation
-  const f = barrage.formation
-  if (!f || f.cycle !== cycle) return
-  const tick = f.age - f.warning
-  if (part === 1) {
-    // Each incoming ring has a group of falling stars aimed at its solid side.
-    for (let i = 0; i < 3; i++) {
-      if (tick !== i * 58 - 24) continue
-      const side = f.side * (i === 1 ? -1 : 1)
-      barrage.cues.push({ x: 240, y: 126, age: 0, color: 2 })
-      const half = hard ? 16 : 12
-      for (let j = -half; j <= half; j++) {
-        const a = j * 1.26 / half
-        if (Math.abs(a - side * 0.235) < (hard ? 0.185 : 0.23)) continue
-        barrage.add(240, 126, Math.PI / 2 + a, 151, 2, 'orb')
-      }
-    }
-    return
-  }
-  const period = part === 2 ? (hard ? 42 : 55) : (hard ? 51 : 69)
-  if (tick >= -46 && tick < 174 && (tick + 46) % period === 0) {
-    const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
-    barrage.cues.push({ ...boss, age: 0, color: 1 })
-    for (const offset of [-0.21, 0, 0.21]) barrage.add(boss.x, boss.y, angle + offset, 152, 1, 'pearl')
-  }
-  if (tick === -32 || tick === 62 || (part === 2 && tick === 128)) {
-    const teeth = (part === 2 ? 32 : 24) + (hard ? 8 : 0)
-    for (let j = 0; j < teeth; j++) {
-      if ((j + cycle) % 4 === 0) continue
-      const a = ((j + (tick > 0 ? 0.5 : 0)) * Math.PI * 2) / teeth
-      barrage.add(240, 150, a, 135, 3, 'needle')
-    }
-  }
+// The finale is a single synchronized formation. The rings and spokes use
+// the same clock and center, so a late aimed pellet cannot close an opening.
+function survival(barrage: Barrage, time: number) {
+  const f = newFormation(
+    'lastLight',
+    barrage.level,
+    time % finaleCycle,
+    Math.floor(time / finaleCycle),
+    barrage.specs.lastLight.color,
+  )
+  if (f) barrage.formation = f
 }
 
 // Each spell has a distinct rhythm. The second movement answers the first.
@@ -118,57 +88,67 @@ export function cast(
   const [duration, first, answer, counter] = scores[spell.motif]
   const hard = barrage.level === 'hard'
   const counterattacks = barrage.level !== 'easy'
-  if (counterattacks && spell.motif === 'lastLight') return survival(barrage, time, boss, player)
-  const length = counterattacks ? duration - 24 : duration
+  const id = spell.motif
+  if (counterattacks && id === 'lastLight') return survival(barrage, time)
+  const period = formationPeriod(id, barrage.level)
+  const length = period || (hard ? duration - 12 : duration)
   const cycle = Math.floor(time / length)
   const beat = time % length
   const side = cycle % 2 === 0 ? 1 : -1
-  const id = spell.motif
   const origin = { x: boss.x, y: boss.y }
   const formation = newFormation(id, barrage.level, beat, cycle, barrage.specs[id].color)
-  if (formation) barrage.formation = formation
-  // Hard: bait a shot from one flank, then move before the crossing volley
-  // arrives. Aim is fixed at launch. Leave the moving beam corridors clear.
-  if (hard) {
-    const contact = barrage.formation
-    const open = contact && contact.cycle === cycle
-    const puppet = id === 'crossbar' || id === 'solo'
-    const cue = open ? contact.warning + contact.active - (puppet ? 44 : 68) : Math.floor(first * 0.47)
-    const clock = open ? contact.age : beat
-    if (clock === cue || clock === cue + 37) {
-      const echo = clock !== cue
-      const x = 240 + side * (echo ? -166 : 166)
-      const y = echo ? 122 : 81
-      const angle = Math.atan2(player.y - y, player.x - x)
-      const color = (barrage.specs[id].color + (echo ? 1 : 2)) % 4
-      barrage.cues.push({ x, y, age: 0, color })
-      const spread = echo ? 0.137 : 0.204
-      for (let i = -2; i <= 2; i++) {
-        barrage.add(x, y, angle + spread * i, echo ? 197 : 163, color, echo ? 'needle' : 'orb')
-      }
-    }
+  if (formation) {
+    barrage.clear()
+    barrage.formation = formation
   }
-  // The crystal packets take the place of the old twin ray volley.
-  if (id === 'twinRays' && beat < first) return
-  const display = barrage.formation
-  // Aim once on each pulse. The player can sidestep within the rotating sector.
-  // Fire before the formation's early return, including when its beams are live.
-  if (id === 'lastLight' && display && formationState(display) === 'active') {
-    const tick = display.age - display.warning
-    if (tick % (barrage.level === 'easy' ? 135 : 84) === 0) {
-      const angle = Math.atan2(player.y - boss.y, player.x - boss.x)
-      barrage.cues.push({ ...origin, age: 0, color: 1 })
-      for (const offset of barrage.level === 'normal' ? [-0.23, 0, 0.23] : [0])
-        barrage.add(boss.x, boss.y, angle + offset, 147, 1, 'pearl')
+  const responses = cycle % 2 === 0 ? spell.attacks : spell.variation
+  const response = responses[Math.floor(cycle / 2) % responses.length]
+  if (period) {
+    // Resolve the moving shape on its own. The trailing volleys are cast
+    // after the sweep and dissolve before the next warning.
+    const end = length - (hard ? 158 : barrage.level === 'normal' ? 166 : 176)
+    const clock = beat - end
+    if (clock < 0) return
+    const key = id === 'eventHorizon' ? 'spires' : response
+    const spec = barrage.specs[key]
+    if (clock < 68 && (spec.mode !== 'laser' || clock === 0))
+      barrage.emit(key, clock + spec.delay, origin, player, summon)
+    // A paired fan grows out of the boss, with a clean opening near the axis.
+    // No acquisition of the player's position, including on the second pass.
+    const gap = ((cycle % 3) - 1) * 0.14
+    if (clock === 12 || (counterattacks && clock === 45) || (hard && clock === 72)) {
+      const n = hard ? 8 : counterattacks ? 6 : 4
+      const tone = barrage.specs[id].color
+      for (const dir of [-1, 1])
+        for (let k = 0; k < n; k++) {
+          // Repeat the rhythm of the spent shape with the same opening.
+          const q = k / n
+          const angle = 0.21 + 0.98 * q
+          const offset =
+            id === 'crossbar' || id === 'solo'
+              ? 0.22 + Math.floor(k / 2) * 0.26 + (k % 2) * 0.085
+              : id === 'twinRays' || id === 'hall'
+                ? 0.24 + q * q * 0.96
+                : angle
+          const a = Math.PI / 2 + gap + dir * offset
+          const pace =
+            id === 'current' || id === 'drowned'
+              ? 0.94 + 0.1 * Math.sin(6 * q + clock * 0.05)
+              : id === 'escapement' || id === 'rewind'
+                ? k % 2 === 0
+                  ? 1.06
+                  : 0.84
+                : id === 'fireWing' || id === 'goldRing'
+                  ? 1.08 - 0.29 * q
+                  : id === 'irisOpen' || id === 'lashSpiral'
+                    ? 0.84 + 0.2 * Math.sin(Math.PI * q)
+                    : 1
+          if (Math.hypot(player.x - origin.x, player.y - origin.y) > 86)
+            barrage.add(origin.x, origin.y, a, (hard ? 174 : 158) * pace, tone, k % 3 ? 'orb' : 'needle')
+        }
     }
-  }
-  // Let the current attack finish moving before the next pattern begins.
-  if (
-    display &&
-    formationState(display) !== 'fading' &&
-    (display.age >= display.warning - 26 || beat >= first)
-  )
     return
+  }
   if (id === 'stopHand' && beat === 36) {
     barrage.lasers.push({
       id,
@@ -188,7 +168,8 @@ export function cast(
         id,
         x: 240 + wing * 140,
         y: 120,
-        angle: Math.PI / 2 + wing * 0.13,
+        // Both crescents bow inward but never exchange sides over the player.
+        angle: Math.PI / 2 - wing * 0.12,
         side: wing,
         warning: 82,
         active: 35,
@@ -218,30 +199,23 @@ export function cast(
   if (beat < first) {
     if (id === 'eventHorizon' && beat > 0) return
     emit(id, beat)
-    // A second pulse comes from the reflected position on hard.
-    if (counterattacks && beat === Math.floor(first / 2) && !display) {
-      const echo = { x: 480 - origin.x, y: Math.max(55, origin.y - 38) }
-      const spec = barrage.specs[id]
-      if (spec.mode !== 'laser') barrage.cues.push({ ...echo, age: 0, color: spec.color })
-      emit(id, spec.delay + spec.interval, echo)
-    }
     return
   }
   if (beat < first + answer) {
-    const parts = cycle % 2 === 0 ? spell.attacks : spell.variation
-    const key = parts[Math.floor(cycle / 2) % parts.length]
-    const clock = beat - first
-    const spec = barrage.specs[key]
-    const start = Math.max(0, spec.delay - 24)
-    if (barrage.level !== 'easy' || clock < 70) emit(key, clock + start, boss)
+    const spec = barrage.specs[response]
+    const offset = beat - first
+    if (offset < (hard ? 94 : counterattacks ? 82 : 65) && (spec.mode !== 'laser' || offset === 0))
+      emit(response, offset + spec.delay, boss)
     return
   }
-  if (counterattacks) {
-    // Open a flank before the next movement. The counter has its own
-    // telegraph and fires from the opposite side on every other cycle.
-    const from = { x: 240 + side * 138, y: 96 }
-    const clock = beat - first - answer
-    const key = cycle % 2 === 1 && spell.hard ? spell.hard : counter
-    if (clock < 65) emit(key, clock + barrage.specs[key].delay, from)
-  }
+  if (!counterattacks) return
+  // Wind up for a full half-second before the reply. Never spawn a
+  // simultaneous crossfire from invisible points on both sides.
+  const clock = beat - first - answer
+  const key = cycle % 2 === 1 && spell.hard ? spell.hard : counter
+  const spec = barrage.specs[key]
+  const source = { x: key === 'zenith' ? 240 : 240 + side * 124, y: 96 }
+  if (clock === 0) barrage.cues.push({ ...source, age: 0, color: spec.color })
+  if (clock === 30 || (hard && clock === 56 && spec.mode !== 'laser' && spec.mode !== 'summon'))
+    emit(key, spec.delay + (clock === 30 ? 0 : spec.interval), source)
 }

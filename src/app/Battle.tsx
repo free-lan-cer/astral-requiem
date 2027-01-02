@@ -52,9 +52,10 @@ function FieldText({ w }: { w: World }) {
         <div className="banner arrival">
           {badge}
           <small>PHASE {stageNo(w.phase)}</small>
-          <h2>{w.phase ? w.spell.name : w.scene.witch}</h2>
+          <h2>{w.phase || w.spellPractice ? w.spell.name : w.scene.witch}</h2>
+          {w.spellPractice && <p>폭탄 사용 불가 · 한 번 피격되면 실패</p>}
           {w.survival && <p>60초 생존 · 공격으로 무너뜨릴 수 없습니다</p>}
-          {!w.phase && <p>“{w.scene.intro}”</p>}
+          {!w.phase && !w.spellPractice && <p>“{w.scene.intro}”</p>}
         </div>
       )}
       {w.state === 'boss' && (
@@ -260,7 +261,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           <small>STAGE {stageNo(w.start.stage)}</small>
           <h2>{w.scene.name}</h2>
           <span>
-            {w.start.practice ? '연습 모드' : '스토리 모드'} · {difficulties[l].label}
+            {w.spellPractice ? '스펠 연습' : w.start.practice ? '연습 모드' : '스토리 모드'} · {difficulties[l].label}
           </span>
         </div>
         <div className="portrait">
@@ -306,6 +307,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
           <div>
             <span>폭탄</span>
             <strong className="bomb" aria-label={p.bombs + '개'}>
+              {w.spellPractice && <small>봉인</small>}
               {Array.from({ length: p.bombs }, (_, i) => (
                 <Star key={i} />
               ))}
@@ -337,7 +339,7 @@ export function Battle({ world: w, profile, audio, onPause, onFinish, overlay }:
             <kbd>↓</kbd>
             <kbd>→</kbd>
           </div>
-          {skills.map(([id, key, label]) => (
+          {skills.filter(([,key]) => !w.spellPractice || key !== 'X').map(([id, key, label]) => (
             <div
               key={id}
               className={(key === 'Ctrl' && p.mana < 100) || (key === 'X' && !p.bombs) ? 'empty' : ''}

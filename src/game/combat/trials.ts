@@ -78,7 +78,7 @@ function refuge(id: TrialId, i: number, side: number, r: number, u: number): Ref
     }
     case 'redThread': {
       // Follow the sliding knot while the two diagonals are taut.
-      const x = 240 + sign * (96 - 48 * u)
+      const x = 240 + sign * (92 - 38 * u)
       const y = 458 + (i % 2 ? 55 : -37)
       return polygon(
         [
@@ -93,19 +93,19 @@ function refuge(id: TrialId, i: number, side: number, r: number, u: number): Ref
     }
     case 'brokenHalo': {
       if (i % 2) return { paths: [circle(240, 456, r)], target: { x: 240, y: 456 } }
-      const ring = 133 - 32 * u
+      const ring = 127 - 26 * u
       return {
         paths: [circle(240, 456, ring + r * 0.72), circle(240, 456, ring - r * 0.72)],
         target: { x: 240 + ring * sign, y: 456 },
       }
     }
     case 'backwash': {
-      const wave = (x: number) => 451 + sign * 85 + 39 * Math.sin(x * 0.016 + side * (i + u * 1.3))
+      const wave = (x: number) => 451 + sign * 74 + 30 * Math.sin(x * 0.016 + side * (i + u * 1.3))
       const crest = Array.from({ length: 51 }, (_, k) => ({ x: k * 10 - 10, y: wave(k * 10 - 10) }))
       return polygon(
         [
-          ...crest.map(p => ({ ...p, y: p.y - r * 0.78 })),
-          ...crest.reverse().map(p => ({ ...p, y: p.y + r * 0.78 })),
+          ...crest.map(p => ({ ...p, y: p.y - r * 0.88 })),
+          ...crest.reverse().map(p => ({ ...p, y: p.y + r * 0.88 })),
         ],
         240,
         wave(240),
@@ -125,7 +125,7 @@ function refuge(id: TrialId, i: number, side: number, r: number, u: number): Ref
     }
     case 'rift': {
       // The two oblique bands intersect in a moving parallelogram.
-      const x = 240 + side * [104, 94, -93, 0][i] + (i ? sign * 42 * u : 0)
+      const x = 240 + side * [104, 89, -89, 0][i] + (i ? sign * 33 * u : 0)
       const y = [512, 418, 416, 546][i]
       const at = (a: number, b: number) => ({ x: x + r * (a + b) * 0.72, y: y + r * (a - b) * 0.92 })
       return polygon([at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)], x, y)
@@ -144,9 +144,9 @@ export function trialAt(
 ): Trial | undefined {
   if (!motifs.includes(motif as TrialId)) return
   const id = motif as TrialId
-  const first = { easy: 148, normal: 125, hard: 109 }[level]
-  const step = { easy: 124, normal: 105, hard: 94 }[level]
-  const radius = { easy: 65, normal: 51, hard: 41 }[level]
+  const first = { easy: 187, normal: 178, hard: 168 }[level]
+  const step = { easy: 127, normal: 114, hard: 103 }[level]
+  const radius = { easy: 68, normal: 56, hard: 47 }[level]
   const hold = 25
   const total = level === 'hard' ? 4 : 3
   // Leave the last seconds free for a complete volley, never half a puzzle.

@@ -295,8 +295,8 @@ export function tuning(pattern: Pattern, level: Level) {
     warning:
       pattern.mode === 'laser'
         ? Math.max(
-            50,
-            Math.round(pattern.warning * (level === 'easy' ? 0.78 : 0.68)),
+            level === 'easy' ? 85 : level === 'normal' ? 77 : 70,
+            Math.round(pattern.warning * (level === 'easy' ? 1 : 0.88)),
           )
         : pattern.warning,
     speed: pattern.speed * d.speed,

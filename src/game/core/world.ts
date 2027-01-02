@@ -79,7 +79,7 @@ export class World {
     this.d = difficulties[start.level]
     this.scene = stages[start.stage]
     this.spawns = timeline(this.scene, start.stage, start.level)
-    this.player = new Player(3, start.bombs)
+    this.player = this.spellPractice ? new Player(1, 0) : new Player(3, start.bombs)
     this.player.power = start.practice ? 100 : (start.power ?? 0)
     this.score = start.score ?? 0
     this.barrage = new Barrage(start.level, this.rng)
@@ -90,6 +90,9 @@ export class World {
   }
   get music() {
     return (this.bossStart === undefined ? 'road' : 'witch') + (this.start.stage + 1)
+  }
+  get spellPractice() {
+    return this.start.practice && this.start.phase !== undefined
   }
   get musicSeconds() {
     return (this.time - (this.bossStart ?? 0)) / 60
@@ -227,7 +230,7 @@ export class World {
   }
   private weapons(input: Controls) {
     const p = this.player
-    if (input.special && !this.lastSpecial && p.fire(true)) {
+    if (!this.spellPractice && input.special && !this.lastSpecial && p.fire(true)) {
       this.barrage.clear()
       this.sound('nova')
       this.shake = 14
@@ -438,6 +441,7 @@ export class World {
       return
     }
     if (t >= this.resumeVolleysAt) cast(this.barrage, this.spell, t - 1, b, this.player, this.summon)
+    if (this.barrage.formation?.age === 0) this.enemies.length = 0
   }
   step(input: Controls) {
     if (this.paused || this.finished) return
@@ -498,11 +502,13 @@ export class World {
       for (const bullet of this.barrage.pool.live) bullet.life = Math.min(bullet.life, bullet.age + 30)
     }
     this.damage()
+    // A trade on the very last tick is still a miss in single-spell practice.
+    if (this.spellPractice) this.hazardChecks()
     if (
       this.state === 'boss' &&
       ((!this.survival && this.boss.hp <= 0) || this.timer >= this.spell.seconds * 60)
     )
       this.finishPhase()
-    this.hazardChecks()
+    if (!this.spellPractice) this.hazardChecks()
   }
 }

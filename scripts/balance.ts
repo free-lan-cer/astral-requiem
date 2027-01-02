@@ -7,7 +7,15 @@ import { stages } from '../src/data/stages'
 import { Barrage } from '../src/game/combat/barrage'
 import { Random, clamp } from '../src/game/core/pool'
 import { laserState, pathDistance, trace } from '../src/game/combat/light'
-import { formationPaths, formationShots, formationState, finalePart } from '../src/game/combat/formations'
+import {
+  formationPaths,
+  formationShots,
+  formationState,
+  finalePart,
+  finaleAngle,
+  shellBearing,
+  shellCount,
+} from '../src/game/combat/formations'
 import { HIT } from '../src/game/systems/collision'
 import { trialClearance } from '../src/game/combat/trials'
 import assert from 'node:assert/strict'
@@ -29,10 +37,13 @@ const dirs = [
 const forecast = new Barrage('hard', new Random(1))
 const samples = [1, 3, 5, 8, 11, 14, 17, 20, 24]
 const basicOnly = process.argv.includes('--basic')
+// Visibility delay for a newly appearing hazard. This is still a scripted
+// route with knowledge of existing trajectories, not a human playtest.
+const reaction = process.argv.includes('--tempo') ? 15 : 0
 function pilot(w: World) {
   const input = controls(),
     p = w.player
-  let target = w.state === 'boss' ? w.boss.x : 240
+  let target = w.state === 'boss' && !process.argv.includes('--routes') ? w.boss.x : 240
   let altitude = 520
   if (w.state === 'road' && w.enemies.length) {
     const nearest = w.enemies.reduce((best, e) => (rank(e) < rank(best) ? e : best))
@@ -43,6 +54,7 @@ function pilot(w: World) {
   }
   forecast.clear()
   for (const b of w.barrage.pool.live) {
+    if (b.age < reaction) continue
     if (Math.abs(p.x - b.x) < 186 && Math.abs(p.y - b.y) < 186) Object.assign(forecast.pool.get(), b)
   }
   let tick = 0
@@ -55,23 +67,28 @@ function pilot(w: World) {
   })
   const paths = samples.map(t =>
     w.barrage.lasers
-      .filter(l => l.age + t >= l.warning - 4 && l.age + t < l.warning + l.active)
+      .filter(l => l.age >= reaction && l.age + t >= l.warning - 4 && l.age + t < l.warning + l.active)
       .map(l => trace(l, l.age + t)),
   )
   const f = w.barrage.formation
-  if (f) {
+  if (f && f.age >= reaction) {
     if (w.survival && f.id === 'lastLight') {
       target = 240
-      altitude = 458
+      altitude = 491
       if (finalePart(f.cycle) === 1) {
-        // Aim at the next break in a shell before it reaches our altitude.
+        // Track the next opening, then switch sides after the trailing edge.
+        altitude = 440
         const radius = Math.hypot(p.x - 240, p.y - 126)
-        const shell = f.paths.find(path => Math.hypot(path[0].x - 240, path[0].y - 126) < radius + 12)
-        if (shell) {
-          const a = shell[0],
-            b = shell[shell.length - 1]
-          target = 240 + ((a.x + b.x - 480) * (p.y - 126)) / (a.y + b.y - 252)
-        }
+        const passed = f.paths.filter(
+          path => Math.hypot(path[0].x - 240, path[0].y - 126) > radius + 10,
+        ).length
+        if (passed < shellCount(f.level)) target = 240 + (p.y - 126) / Math.tan(shellBearing(f, passed))
+      } else {
+        // Follow a single moving sector, rather than waiting at the edge.
+        const u = clamp((f.age + 12 - f.warning - 9) / (f.active - 9), 0, 1)
+        const angle = finaleAngle(f, u, 260)
+        target = 240 + 260 * Math.cos(angle)
+        altitude = 231 + 260 * Math.sin(angle)
       }
     }
     if (f.id === 'irisOpen' && f.age < f.warning + f.active) {
@@ -109,6 +126,21 @@ function pilot(w: World) {
       target = (Math.min(...ring.map(v => v.x)) + Math.max(...ring.map(v => v.x))) / 2
       altitude = (Math.min(...ring.map(v => v.y)) + Math.max(...ring.map(v => v.y))) / 2
     }
+    if (f.id === 'crossbar') {
+      const u = clamp((f.age + 12 - f.warning - 9) / (f.active - 9), 0, 1)
+      target = 240 + f.side * (u - 0.5) * (f.level === 'hard' ? 154 : f.level === 'normal' ? 130 : 96)
+      altitude = 493 + (f.level === 'easy' ? 33 : 52) * Math.sin(u * Math.PI)
+    }
+    if (f.id === 'escapement') {
+      target = 240
+      altitude = 280 + 171 * Math.sin(clamp((f.age + 12 - f.warning - 9) / (f.active - 9), 0, 1) * Math.PI)
+    }
+    if (f.id === 'constellation') {
+      // Enter the visible pentagon before the star starts to fall.
+      const star = formationPaths(f, f.age + 12)
+      target = star.reduce((sum, line) => sum + line[0].x, 0) / 5
+      altitude = star.reduce((sum, line) => sum + line[0].y, 0) / 5
+    }
     for (const [i, t] of samples.entries()) {
       if (f.age + t >= f.warning - 4 && f.age + t < f.warning + f.active) {
         const geometry = formationPaths(f, f.age + t)
@@ -117,7 +149,7 @@ function pilot(w: World) {
       }
     }
   }
-  if (w.trial) {
+  if (w.trial && w.trial.warning - w.trial.until >= reaction) {
     // Use a point inside the advertised contour. The pilot still has to reach
     // it with ordinary key input and stay there for the full pulse.
     target = w.trial.current.target.x
@@ -162,13 +194,15 @@ function pilot(w: World) {
 // game and stop at the first hit. No shooting, bombs, charging or immunity.
 if (process.argv.includes('--routes')) {
   const results: string[] = []
-  const interval = Number(process.argv.find(v => v.startsWith('--interval='))?.split('=')[1] ?? 5)
+  const interval = Number(
+    process.argv.find(v => v.startsWith('--interval='))?.split('=')[1] ?? (reaction || 5),
+  )
   if (!Number.isInteger(interval) || interval < 1 || interval > 24)
     throw new Error('Invalid input interval')
   for (const level of levels) {
     let passed = 0
     for (const [stage, scene] of stages.entries()) {
-      for (const phase of [undefined, ...scene.phases.keys()]) {
+      for (const phase of [...(reaction ? [] : [undefined]), ...scene.phases.keys()]) {
         const w = new World({ level, stage, phase, practice: true })
         w.player.invulnerable = 0
         let input = controls()
@@ -251,7 +285,10 @@ if (process.argv.includes('--routes')) {
           )
       }
     }
-    console.log(level, passed + '/' + (stages.length + stages.reduce((sum, s) => sum + s.phases.length, 0)))
+    console.log(
+      level,
+      passed + '/' + ((reaction ? 0 : stages.length) + stages.reduce((sum, s) => sum + s.phases.length, 0)),
+    )
   }
   function pText(w: World) {
     return Math.round(w.player.x) + ',' + Math.round(w.player.y)

@@ -1,7 +1,7 @@
 import type { Effect, World } from '../core/world'
 import { clamp, Pool, TAU, Random } from '../core/pool'
 import { laserState, trace } from '../combat/light'
-import { formationState, previewPaths } from '../combat/formations'
+import { formationState, formationPaths, finalePart, shellBearing, shellGap } from '../combat/formations'
 import type { Point } from '../core/pool'
 import { textures, type Source } from './textures'
 import { surface, type Screen, type Draw } from './surface'
@@ -252,8 +252,8 @@ export class BattleView {
       t = w.time
     for (const cue of w.barrage.cues) {
       const size = 28 + cue.age * 2.4
-      d('clock', cue.x, cue.y, size, size, -cue.age * 0.13, 1 - cue.age / 23, true)
-      d('orb' + cue.color, cue.x, cue.y, 22, 22, 0, 1 - cue.age / 23, true)
+      d('clock', cue.x, cue.y, size, size, -cue.age * 0.13, 1 - cue.age / 31, true)
+      d('orb' + cue.color, cue.x, cue.y, 22, 22, 0, 1 - cue.age / 31, true)
     }
     const f = w.barrage.formation
     if (f) {
@@ -261,9 +261,36 @@ export class BattleView {
       const warning = state === 'warning'
       const fade = state === 'fading' ? Math.max(0, 1 - (f.age - f.warning - f.active) / 20) : 1
       const color = [3, 4, 1, 0, 1, 4, 0, 2][w.start.stage]
-      if (warning && !f.projectile) {
-        for (const path of previewPaths(f)) this.ribbon(path, color, 2, 0.29, true)
+      // Only the starting line lights up. A short travelling glint shows
+      // the direction without drawing a second, fictitious laser.
+      const finale = f.id === 'lastLight' && f.level !== 'easy'
+      const shells = finale && finalePart(f.cycle) === 1
+      const spokeCount = !finale
+        ? f.paths.length
+        : shells
+          ? 0
+          : finalePart(f.cycle) === 2
+            ? f.level === 'hard'
+              ? 32
+              : 28
+            : f.level === 'hard'
+              ? 14
+              : 12
+      if (shells && state !== 'fading') {
+        // Show the mouths of successive shells as they expand, even if the
+        // source is hidden by the boss. This is a non-damaging guide.
+        for (const [i, path] of f.paths.entries()) {
+          const radius = Math.hypot(path[0].x - 240, path[0].y - 126)
+          if (radius > 310) continue
+          const a = shellBearing(f, i)
+          for (const sign of [-1, 1]) {
+            const angle = a + sign * shellGap(f) * 0.5
+            for (let r = Math.max(130, radius + 20); r < 350; r += 26)
+              d('star', 240 + Math.cos(angle) * r, 126 + Math.sin(angle) * r, 8, 8, t * 0.03, 0.8, true)
+          }
+        }
       }
+      const lead = warning && !f.projectile && !shells ? formationPaths(f, f.warning + 27) : []
       for (const shot of f.shots) {
         const { x, y, r, sprite, angle } = shot
         if (x < -24 || x > 504 || y < -24 || y > 664) continue
@@ -304,6 +331,21 @@ export class BattleView {
           warning ? 0.68 + 0.26 * Math.sin(t * 0.23) : fade,
           warning,
         )
+        if (index >= spokeCount && !shells) continue
+        if (shells) {
+          for (const end of [path[0], path[path.length - 1]])
+            d('star', end.x, end.y, 18, 18, t * 0.05, fade, true)
+          continue
+        }
+        if (lead[index]) {
+          for (let k = 3; k < path.length; k += 12) {
+            const p = path[k],
+              q = lead[index][Math.round((k * (lead[index].length - 1)) / (path.length - 1))]
+            const u = (f.age % 36) / 36
+            d('star', p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, 10, 10, t * 0.07, 1 - u * 0.7, true)
+          }
+        }
+        if (finale && index > 0 && (spokeCount < 24 || index % 2 === 0)) continue
         const head = path[0]
         const size = warning ? 16 + (f.age / f.warning) * 14 : 32
         this.art('seal', head.x, head.y, size, f.side * t * 0.048, fade)
@@ -329,8 +371,20 @@ export class BattleView {
               ? 'flare'
               : 'prism'
       if (warning) {
-        if (['zenith', 'rewind', 'floodlight', 'stopHand', 'corona'].includes(l.id))
-          this.ribbon(trace(l, l.warning + l.active), l.color, 2, 0.34, true)
+        const lead = trace(l, l.warning + Math.min(l.active, 23))
+        for (let i = 5; i < path.length; i += 10) {
+          const u = (l.age % 32) / 32
+          d(
+            'star',
+            path[i].x + (lead[i].x - path[i].x) * u,
+            path[i].y + (lead[i].y - path[i].y) * u,
+            9,
+            9,
+            t * 0.07,
+            0.9,
+            true,
+          )
+        }
         this.ribbon(path, l.color, 2, 0.77 + 0.2 * Math.sin(t * 0.28), true)
       } else {
         this.ribbon(path, l.color, 25 * fade, fade)
@@ -351,6 +405,21 @@ export class BattleView {
     }
     for (const b of w.barrage.pool.live) {
       const s = (b.r + 2) * 2.64
+      const remaining =
+        b.mode === 'split'
+          ? 81 - b.age
+          : b.mode === 'stop'
+            ? 113 - b.age
+            : b.mode === 'orbit'
+              ? 74 - b.age
+              : 0
+      if (remaining > 0 && remaining <= 24) {
+        const offsets = b.mode === 'split' ? [-0.52, 0.52] : [0]
+        for (const off of offsets) {
+          const a = (b.mode === 'orbit' ? b.releasedAngle : b.angle) + off
+          d('star', b.x + 13 * Math.cos(a), b.y + 13 * Math.sin(a), 8, 8, a, 1 - remaining / 30, true)
+        }
+      }
       const fade = Math.min(1, (b.life - b.age) / 30)
       if (b.form === 'needle') d('orb' + b.color, b.x, b.y, 27, 12, b.angle, fade)
       else d((b.form === 'heart' ? 'heart' : 'orb') + b.color, b.x, b.y, s, s, 0, fade)
@@ -400,7 +469,7 @@ export class BattleView {
       }
       if (s.damage >= 100) {
         const a = Math.atan2(s.dx, -s.dy)
-        d('shot', s.x-s.dx*2, s.y-s.dy*2, 14, 66, a, 0.40)
+        d('shot', s.x - s.dx * 2, s.y - s.dy * 2, 14, 66, a, 0.4)
         this.art('flare', s.x, s.y, 44, a, 0.86)
       }
       d(

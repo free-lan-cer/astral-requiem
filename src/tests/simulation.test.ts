@@ -27,6 +27,49 @@ import { restore, initial } from '../app/save'
 
 const start = { stage: 0, level: 'normal', practice: false } as const
 const empty = controls()
+test('Single spell practice locks bombs and a first hit ends the attempt, even on the last tick', () => {
+  for(const level of levels) for(const [stage,scene] of stages.entries()) for(const phase of scene.phases.keys()) {
+    const w=new World({level,stage,phase,practice:true,bombs:5})
+    assert.equal(w.player.lives,1)
+    assert.equal(w.player.bombs,0)
+    w.step({...empty,special:true})
+    assert.equal(w.player.beam,null)
+    assert.equal(w.lastSpecial,true)
+    while(w.state==='arrival')w.step(empty)
+    w.timer=w.spell.seconds*60-1
+    w.barrage.add(w.player.x,w.player.y,0,0,0)
+    w.step(empty)
+    assert.equal(w.state,'lost')
+    assert.equal(w.bonus,0)
+    assert.equal(w.misses,1)
+  }
+  const full = new World({...start,practice:true})
+  assert.equal(full.player.lives,3)
+  full.step({...empty,special:true})
+  assert.ok(full.player.beam?.special)
+})
+test('Paused and orbiting rounds never acquire a new player position on release', () => {
+  for(const key of ['wings','gravity','cog','pendulum'] as const){
+    const flight=(x:number)=>{
+      const b=new Barrage('hard',new Random(1))
+      b.emit(key,b.specs[key].delay,{x:240,y:134},{x:240,y:530},()=>{})
+      for(let i=0;i<151;i++)b.advance({x,y:512})
+      assert.ok(b.pool.live.length)
+      return b.pool.live.map(p=>[p.x,p.y,p.angle])
+    }
+    assert.deepEqual(flight(12),flight(468))
+  }
+})
+test('A beam has a stationary ignition and the two halo pairs leave the center open',()=>{
+  const b=new Barrage('hard',new Random(1))
+  b.emit('zenith',0,{x:120,y:96},{x:260,y:518},()=>{})
+  assert.equal(b.lasers.length,4)
+  for(const ray of b.lasers){
+    assert.deepEqual(trace(ray),trace(ray,ray.warning+10))
+    for(let t=0;t<ray.active;t++)for(const y of [390,480,540,620])
+      assert.ok(pathDistance({x:240,y},trace(ray,ray.warning+t))>52)
+  }
+})
 test('Each boss has a puzzle with exact warning contours and reachable interior points', () => {
   for (const scene of stages) {
     const spells = scene.phases.filter(s => trialAt(s.motif, 'easy', 210))
@@ -43,6 +86,14 @@ test('Each boss has a puzzle with exact warning contours and reachable interior 
             assert.deepEqual(trial.current, previous?.current)
             pulses++
           }
+          if(trial.index===0 && trial.until===trial.warning){
+            const target=trial.current.target
+            for(const x of [11,469])for(const y of [18,622]){
+              const a=Math.abs(target.x-x), b=Math.abs(target.y-y)
+              // Eight-way movement uses diagonal steps followed by straight steps.
+              assert.ok(Math.max(a,b)+(Math.SQRT2-1)*Math.min(a,b)<(trial.warning-15)*4.45)
+            }
+          }
           if (previous && previous.index !== trial.index) {
             const a = previous.current.target, b = trial.current.target
             // Leave time to read the new cast without a route arrow.
@@ -56,13 +107,13 @@ test('Each boss has a puzzle with exact warning contours and reachable interior 
   }
 })
 test('The halo has a dangerous center and the rift locks the chosen door until the next pulse', () => {
-  const halo = trialAt('brokenHalo', 'hard', 319)!
+  const halo = trialAt('brokenHalo', 'hard', 378)!
   assert.ok(trialClearance(halo.current, { x: 240, y: 456 }) < 0)
   for (const x of [136, 344]) {
-    const first = trialAt('rift', 'hard', 319, x)!
+    const first = trialAt('rift', 'hard', 378, x)!
     assert.ok(trialClearance(first.current, { x, y: 512 }) > HIT)
     assert.equal(first.side, Math.sign(x - 240))
-    const after = trialAt('rift', 'hard', 344, 480 - x, first)!
+    const after = trialAt('rift', 'hard', 403, 480 - x, first)!
     assert.equal(after.index, 1)
     assert.equal(Math.sign(after.current.target.x - 240), first.side)
   }
@@ -70,7 +121,7 @@ test('The halo has a dangerous center and the rift locks the chosen door until t
 test('Puzzle warnings are harmless, pulses hit outside and phase changes clear the field', () => {
   const w = new World({ ...start, level: 'hard', practice: true, phase: 2 })
   while (w.state === 'arrival') w.step(empty)
-  w.timer = 317
+  w.timer = 376
   w.player.invulnerable = 0
   w.player.x = 12
   w.barrage.add(12, w.player.y, 0, 0, 0)
@@ -178,7 +229,15 @@ test('All 33 spells produce a distinct hard encounter and have an icon', () => {
         while (!w.finished) {
           w.step(empty)
           if (w.barrage.formation && formationState(w.barrage.formation) === 'active') activeTicks++
+          if (w.barrage.formation && formationState(w.barrage.formation) === 'active') {
+            assert.equal(w.barrage.lasers.length,0)
+            assert.equal(w.barrage.pool.live.length,0)
+          }
         }
+        // Extra field locks and shorter response windows set the difficulty
+        // of these spells, not an arbitrary number of extra projectiles.
+        const cast=trialAt(w.spell.motif,w.start.level,210)
+        if(cast) return cast.total
         // The survival finale replaces ordinary volleys with sustained moving beams.
         return w.spell.motif === 'lastLight' ? activeTicks : shots
       })
@@ -221,7 +280,7 @@ test('Each boss has a moving projectile pattern and a beam pattern with clean ph
   }
 })
 test('A gap between star projectiles is safe even on the outline of the shape', () => {
-  const w = new World({ ...start, stage: 4, phase: 2, practice: true })
+  const w = new World({ ...start, stage: 4, phase: 2, practice: false })
   w.player.invulnerable = 10000
   while (!w.barrage.formation && w.time < 320) w.step(empty)
   const f = w.barrage.formation!
@@ -266,7 +325,7 @@ test('Hard formations alone threaten most stationary positions in the lower thir
   assert.equal(tested, 16)
 })
 test('A moving mirror beam only hits during emission and X cancels the formation', () => {
-  const w = new World({ ...start, stage: 1, phase: 2, practice: true })
+  const w = new World({ ...start, stage: 1, phase: 2, practice: false })
   w.player.invulnerable = 10000
   while (!w.barrage.formation && w.time < 320) w.step(empty)
   const f = w.barrage.formation!
@@ -585,7 +644,7 @@ test('Hard last light lasts sixty seconds under full fire with three different m
     assert.equal(w.boss.hp, w.boss.max)
     assert.equal(w.exposed, false)
   }
-  assert.deepEqual(geometries, [14, 3, 34])
+  assert.deepEqual(geometries, [42, 4, 80])
   assert.equal(w.state, 'boss')
   w.step(empty)
   assert.equal(w.state, 'collapse')
@@ -639,7 +698,7 @@ test('Moving arcs preview their starting and ending positions and leave an openi
   assert.ok(b.lasers.every(ray => trace(ray).every(p => p.x >= 0 && p.x <= 480)))
 })
 test('Shift makes the mana volley homing and X produces a growing burst', () => {
-  const w = new World({ ...start, practice: true, phase: 0 })
+  const w = new World({ ...start, practice: false, phase: 0 })
   for (let i = 0; i < 175; i++) w.step(empty)
   w.player.x = 125
   w.step({ ...empty, charge: true, focus: true })

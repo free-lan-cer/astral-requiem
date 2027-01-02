@@ -15,16 +15,16 @@ export type Ray = Point & {
 export const laserState = (ray: Ray) =>
   ray.age < ray.warning ? 'warning' : ray.age < ray.warning + ray.active ? 'active' : 'fading'
 
-// The warning shows the starting path. Sweeping effects also show their end
-// position, so the player can move away before the luminous core lights up.
+// Hold the advertised line for ten ticks, then ease into the sweep.
 export function trace(ray: Ray, age = ray.age): Point[] {
   const { x, y, id, side, angle } = ray
-  const progress = clamp((age - ray.warning) / ray.active, 0, 1)
+  const t = clamp((age - ray.warning - 10) / Math.max(1, ray.active - 10), 0, 1)
+  const progress = t * t * (3 - 2 * t)
   const path: Point[] = []
   if (id === 'corona' || id === 'stopHand') {
     const radius = id === 'corona' ? 212 : 208
     const opening = id === 'corona' ? 1.55 : 1.9
-    const start = angle + opening / 2 + side * progress * 0.55
+    const start = angle + opening / 2 + side * progress * 0.34
     for (let i = 0; i <= 48; i++) {
       const a = start + ((TAU - opening) * i) / 48
       path.push({ x: x + radius * Math.cos(a), y: y + radius * Math.sin(a) })
@@ -32,7 +32,7 @@ export function trace(ray: Ray, age = ray.age): Point[] {
     return path
   }
   // The curved spires between orbital waves lock to their warning line.
-  const turn = id === 'zenith' ? 0.28 : 0
+  const turn = id === 'zenith' ? 0.115 : 0
   const direction = angle + side * turn * progress
   const cos = Math.cos(direction)
   const sin = Math.sin(direction)
@@ -57,10 +57,10 @@ export function trace(ray: Ray, age = ray.age): Point[] {
         lateral = side * 42 * (1 - Math.abs((i % 12) - 6) / 6)
         break
       case 'zenith':
-        lateral = side * 76 * Math.sin(u * Math.PI)
+        lateral = side * 37 * Math.sin(u * Math.PI)
         break
       case 'floodlight':
-        lateral = 44 * (Math.sin(u * TAU * 2 - progress * 1.4) + Math.sin(progress * 1.4))
+        lateral = 32 * (Math.sin(u * TAU * 2 - progress * 0.95) + Math.sin(progress * 0.95))
         break
       case 'spires':
         lateral = side * 74 * Math.sin(u * Math.PI) * Math.cos(u * Math.PI * 3)

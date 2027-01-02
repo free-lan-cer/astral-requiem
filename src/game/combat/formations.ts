@@ -22,6 +22,33 @@ const timings = {
   lastLight: [24, 94, 238],
 } as const
 type FormationId = keyof typeof timings
+
+// Leave an independent response after a moving formation. No new formation
+// can interrupt an active sweep, or a laser still travelling across the field.
+export function formationPeriod(id: PatternId, level: Level) {
+  if (!Object.hasOwn(timings, id)) return 0
+  const [start, warning, active] = timings[id as FormationId]
+  return start + warning + active + (level === 'easy' ? 210 : level === 'normal' ? 192 : 180)
+}
+export const shellCount = (level: Level) => (level === 'hard' ? 5 : 4)
+export const shellGap = (f: Formation) => (f.level === 'hard' ? 0.307 : 0.362)
+export function shellBearing(f: Formation, i: number) {
+  return Math.PI / 2 + f.side * (i % 2 ? -1 : 1) * (f.level === 'hard' ? 0.182 : 0.197)
+}
+// All gates share the same rotating frame as the spokes. There are no
+// independent aimed emitters that could seal a sector after the player enters.
+export function finaleAngle(f: Formation, u: number, radius: number) {
+  const end = finalePart(f.cycle) === 2
+  const curve = Math.sin(Math.PI * clamp((radius - 80) / 405, 0, 1)) - 0.96
+  return (
+    Math.PI / 2 +
+    f.side *
+      ((u - 0.5) * (f.level === 'hard' ? 1.54 : 1.32) +
+        curve * 0.32 +
+        (end ? 0.2 * Math.sin(TAU * u) : 0.11 * Math.sin(TAU * u)))
+  )
+}
+
 export type FormationShot = Point & { r: number; color: number; angle: number; sprite: string }
 // One spell per witch uses discrete projectiles, the other uses continuous light.
 const projectileSpells: Partial<Record<FormationId, string>> = {
@@ -66,7 +93,9 @@ function orbitalProgress(f: Formation, age: number) {
 }
 
 export function formationPaths(f: Formation, age = f.age): Point[][] {
-  const u = clamp((age - f.warning) / f.active, 0, 1)
+  const elapsed = Math.max(0, age - f.warning)
+  // Hold the lit preview before moving. Ease through direction reversals.
+  const u = clamp((elapsed - 9) / (f.active - 9), 0, 1)
   const side = f.side
   const hard = f.level === 'hard'
   const advanced = f.level !== 'easy'
@@ -76,7 +105,7 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
   switch (f.id) {
     case 'irisOpen': {
       // The pupil opens and closes as it descends.
-      const height = 54 + 68 * Math.sin(u * Math.PI)
+      const height = 54 + 56 * Math.sin(u * Math.PI)
       for (const lid of [-1, 1])
         paths.push(
           sample(36, t => ({
@@ -89,17 +118,21 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     case 'lashSpiral': {
       // Curved lashes sweep through the bottom edge as well as the center.
       const arms = hard ? 12 : advanced ? 10 : 7
-      for (let i = 0; i < arms; i++)
+      // A moving annular break lets someone near a wall change sectors.
+      const gate = 0.735 - 0.24 * u
+      for (let i = 0; i < arms; i++) {
+        const point = (t: number) =>
+          polar(
+            240,
+            163,
+            54 + 498 * t,
+            (TAU * i) / arms + phase * (hard ? 0.89 : advanced ? 0.74 : 0.66) + 1.36 * t + f.cycle * 0.32,
+          )
         paths.push(
-          sample(40, t =>
-            polar(
-              240,
-              163,
-              54 + 498 * t,
-              (TAU * i) / arms + phase * (hard ? 1.06 : advanced ? 0.83 : 0.66) + 1.36 * t + f.cycle * 0.32,
-            ),
-          ),
+          sample(26, t => point((gate - 0.067) * t)),
+          sample(20, t => point(gate + 0.067 + (0.933 - gate) * t)),
         )
+      }
       break
     }
     case 'twinRays': {
@@ -110,9 +143,11 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
             sample(40, t => {
               const x =
                 240 +
-                side * (hard ? 83 : 69) * Math.cos(u * Math.PI) +
+                side * (hard ? 75 : 62) * Math.cos(u * Math.PI) +
                 mirror *
-                  ((easy ? 76 : 32) + (advanced ? 41 : 56) * i + 14 * Math.sin(TAU * t + phase * 4))
+                  ((easy ? 76 : hard ? 49 : 56) +
+                    (advanced ? 41 : 56) * i +
+                    14 * Math.sin(TAU * t + phase * 4))
               return { x, y: 105 + 555 * t }
             }),
           )
@@ -122,13 +157,13 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     case 'hall': {
       // Light bounces off the side walls. A wide central lane travels
       // across the screen with the rest of the mirror corridor.
-      const center = 240 + side * (hard ? 109 : advanced ? 92 : 70) * Math.cos(u * Math.PI)
+      const center = 240 + side * (hard ? 99 : advanced ? 84 : 70) * Math.cos(u * Math.PI)
       for (const dir of [-1, 1]) {
         for (let i = 0; i < (easy ? 3 : 7); i++)
           paths.push(
             sample(44, t => {
               const drift = 19 * Math.sin(TAU * t + u * 2.5)
-              const width = (easy ? 75 : 35) + i * (easy ? 84 : 46)
+              const width = (easy ? 75 : hard ? 49 : 56) + i * (easy ? 84 : 46)
               const x = center + dir * width + drift
               return { x, y: 76 + 584 * t }
             }),
@@ -138,9 +173,9 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     }
     case 'escapement': {
       const teeth = hard ? 14 : advanced ? 12 : 9
-      const center = 280 + 216 * Math.sin(u * Math.PI)
+      const center = 280 + 171 * Math.sin(u * Math.PI)
       for (let i = 0; i < teeth; i++) {
-        const a = (TAU * i) / teeth + phase * (advanced ? 2.48 : 2.0)
+        const a = (TAU * i) / teeth + phase * (hard ? 1.88 : advanced ? 1.64 : 1.42)
         paths.push([
           polar(240, center, 70, a),
           polar(240, center, 161, a),
@@ -151,8 +186,8 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     }
     case 'rewind': {
       // The minute hand runs backwards, then briefly winds forward again.
-      const turn = side * (hard ? 0.74 : advanced ? 0.63 : 0.48) * (u < 0.58 ? 0.5 - u / 0.58 : (u - 0.58) / 0.42 - 0.5)
-      const spacing = easy ? 0.55 : 0.24
+      const turn = side * (hard ? 0.57 : advanced ? 0.47 : 0.38) * Math.cos(TAU * u) * 0.5
+      const spacing = easy ? 0.55 : hard ? 0.29 : 0.33
       const hands = advanced ? 5 : 2
       for (let i = -hands; i < hands; i++) {
         const a = Math.PI / 2 + turn + (i + 0.5) * spacing
@@ -164,7 +199,7 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     }
     case 'crossbar': {
       // Marionette strings share one translation, so each diamond stays open.
-      const span = hard ? 90 : advanced ? 99 : 137
+      const span = hard ? 108 : advanced ? 118 : 137
       const dx = phase * (hard ? 154 : advanced ? 130 : 96)
       const dy = (advanced ? 52 : 33) * Math.sin(u * Math.PI)
       for (const slope of [-0.67, 0.67])
@@ -178,12 +213,12 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     case 'solo': {
       const petals = hard ? 7 : advanced ? 6 : 5
       for (let i = 0; i < petals; i++) {
-        const a = (TAU * i) / petals + phase * 1.78
+        const a = (TAU * i) / petals + phase * (hard ? 1.48 : 1.24)
         paths.push(
           sample(40, t =>
             polar(
               240,
-              254 + 190 * Math.sin(u * Math.PI),
+              254 + 158 * Math.sin(u * Math.PI),
               42 + 301 * Math.sin(Math.PI * t),
               a + 0.78 * (t - 0.5),
             ),
@@ -195,7 +230,12 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     case 'constellation': {
       // A falling star turns as it crosses the field.
       const vertices = Array.from({ length: 5 }, (_, i) =>
-        polar(240 + 40 * phase, 238 + 364 * u, 247, (TAU * i) / 5 + phase * (hard ? 2.17 : 1.82) - Math.PI / 2),
+        polar(
+          240 + 40 * phase,
+          257 + 304 * u,
+          247,
+          (TAU * i) / 5 + phase * (hard ? 1.52 : 1.32) - Math.PI / 2,
+        ),
       )
       for (let i = 0; i < 5; i++) paths.push([vertices[i], vertices[(i + 2) % 5]])
       break
@@ -205,27 +245,29 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
       for (const dir of [-1, 1]) {
         const center = polar(
           240,
-          446 + 65 * Math.sin(u * Math.PI),
+          428 + 51 * Math.sin(u * Math.PI),
           117,
           phase * (hard ? 1.85 : 1.48) + (dir < 0 ? Math.PI : 0),
         )
-        const radius = (advanced ? 51 : 94) + 10 * Math.cos(u * TAU)
-        paths.push(arc(center.x, center.y, radius, 0, TAU))
-        paths.push(arc(center.x, center.y, 110, 0, TAU))
+        const radius = (hard ? 66 : advanced ? 75 : 89) + 10 * Math.cos(u * TAU)
+        // Keep an exit on the inner side of each pair, even at maximum tilt.
+        const facing = Math.atan2(428 + 51 * Math.sin(u * Math.PI) - center.y, 240 - center.x)
+        paths.push(arc(center.x, center.y, radius, facing + 0.42, TAU - 0.84))
+        paths.push(arc(center.x, center.y, 110, facing + 0.42, TAU - 0.84))
       }
-      paths.push(arc(240, 446 + 65 * Math.sin(u * Math.PI), 241, 0, TAU))
+      paths.push(arc(240, 428 + 51 * Math.sin(u * Math.PI), 241, Math.PI / 2 + 0.28, TAU - 0.56))
       break
     }
     case 'current': {
       // A crest passes from top to bottom. The opening drifts with it.
       for (let row = 0; row < (easy ? 2 : 4); row++) {
-        const gap = 240 + side * (hard ? 86 : advanced ? 75 : 62) * Math.sin(1.9 * u + row * 1.03)
+        const gap = 240 + side * (hard ? 74 : advanced ? 66 : 56) * Math.sin(1.9 * u + row * 1.03)
         for (const dir of [-1, 1]) {
-          const start = gap + dir * (easy ? 82 : 45)
+          const start = gap + dir * (easy ? 82 : hard ? 66 : 72)
           paths.push(
             sample(26, t => {
               const x = start + ((dir < 0 ? -8 : 488) - start) * t
-              return { x, y: 497 - row * 126 + 547 * u + 24 * Math.sin(x * 0.022 - u * TAU) }
+              return { x, y: 407 - row * 112 + 584 * u + 17 * Math.sin(x * 0.022 - u * TAU) }
             }),
           )
         }
@@ -236,7 +278,14 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
       const arms = hard ? 8 : advanced ? 7 : 5
       for (let i = 0; i < arms; i++)
         paths.push(
-          sample(64, t => polar(240, 303, 50 + 391 * t, (TAU * i) / arms + phase * 1.48 + side * 3.4 * t)),
+          sample(64, t =>
+            polar(
+              240,
+              303,
+              50 + 391 * t,
+              (TAU * i) / arms + phase * (hard ? 1.32 : 1.12) + side * 2.58 * t,
+            ),
+          ),
         )
       break
     }
@@ -247,9 +296,9 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
             sample(32, t => ({
               x:
                 240 +
-                side * (hard ? 102 : 88) * Math.cos(u * Math.PI) +
+                side * (hard ? 88 : 74) * Math.cos(u * Math.PI) +
                 wing *
-                  ((easy ? 85 : 35) + 55 * i * t + 22 * Math.sin(t * Math.PI + phase * 3.2)),
+                  ((easy ? 85 : hard ? 50 : 57) + 55 * i * t + 22 * Math.sin(t * Math.PI + phase * 3.2)),
               y: 119 + 565 * t + 23 * Math.sin(t * TAU + i * 0.35 + u * 2),
             })),
           )
@@ -257,19 +306,19 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
       break
     }
     case 'goldRing': {
-      const gap = hard ? 0.48 : advanced ? 0.55 : 0.95
+      const gap = hard ? 0.67 : advanced ? 0.76 : 0.95
       for (let i = 0; i < (advanced ? 5 : 3); i++) {
         const radius = 80 + i * (advanced ? 63 : 89)
         const a = Math.PI / 2 + phase * (i % 2 ? 1.65 : -1.65)
         paths.push(
-          arc(240 + 108 * phase, 345 + 146 * Math.sin(Math.PI * u), radius, a + gap / 2, TAU - gap),
+          arc(240 + 108 * phase, 345 + 109 * Math.sin(Math.PI * u), radius, a + gap / 2, TAU - gap),
         )
       }
       break
     }
     case 'eventHorizon': {
       const arms = hard ? 8 : advanced ? 7 : 6
-      const turn = side * (orbitalProgress(f, age) - 0.5) * (hard ? 1.24 : 1.08)
+      const turn = side * (orbitalProgress(f, age) - 0.5) * (hard ? 1.13 : 1.01)
       for (let i = 0; i < arms; i++)
         paths.push(sample(72, t => polar(240, 260, 62 + 408 * t, (TAU * i) / arms + turn + 1.38 * t)))
       break
@@ -277,30 +326,45 @@ export function formationPaths(f: Formation, age = f.age): Point[][] {
     case 'lastLight': {
       const part = advanced ? finalePart(f.cycle) : 0
       if (part === 1) {
-        // Three expanding shells. The opening stays on the same bearing
-        // for the whole flight of a shell. Adjacent bearings alternate.
-        for (let i = 0; i < 3; i++) {
-          const radius = 55 + 817 * u - 170 * i
-          if (radius <= 0) continue
-          const bearing = Math.PI / 2 + side * (i === 1 ? -0.235 : 0.235)
-          const gap = (hard ? 0.32 : 0.39) + 0.08 * Math.cos(Math.PI * u)
+        const count = shellCount(f.level)
+        const span = hard ? 215 : 222
+        for (let i = 0; i < count; i++) {
+          const radius = 46 + (560 + span * (count - 1)) * u - span * i
+          if (radius < 1) continue
+          const bearing = shellBearing(f, i)
+          const gap = shellGap(f)
           paths.push(arc(240, 126, radius, bearing + gap / 2, TAU - gap))
         }
         break
       }
-      const arms = hard ? (part === 2 ? 17 : 14) : advanced ? (part === 2 ? 14 : 12) : 9
+      const arms = hard ? (part === 2 ? 16 : 14) : advanced ? (part === 2 ? 14 : 12) : 9
+      const spacing = TAU / arms
       for (let i = 0; i < arms; i++) {
-        const angle = (TAU * i) / arms + phase * (hard ? 1.32 : advanced ? 1.14 : 0.9) + f.cycle * 0.37
-        const spoke = (t: number) =>
-          polar(240, 231, 80 + 405 * t, angle + side * 0.34 * Math.sin(t * Math.PI))
+        const spoke = (t: number) => {
+          const r = (advanced ? 0 : 80) + (advanced ? 485 : 405) * t
+          return polar(240, 231, r, finaleAngle(f, u, r) + (i + 0.5) * spacing)
+        }
         if (part === 2) {
-          // A contracting annulus lets the player cross into the next sector.
-          const gate = 0.75 - 0.43 * u
+          const gate = 0.81 - 0.4 * u
           paths.push(
-            sample(28, t => spoke((gate - 0.085) * t)),
-            sample(28, t => spoke(gate + 0.085 + (1 - gate - 0.085) * t)),
+            sample(28, t => spoke((gate - 0.095) * t)),
+            sample(28, t => spoke(gate + 0.095 + (0.905 - gate) * t)),
           )
         } else paths.push(sample(48, spoke))
+      }
+      if (advanced) {
+        // Annular pulses enter from the hub. Each sector retains an opening.
+        const count = part === 2 ? 3 : 2
+        for (let j = 0; j < count; j++) {
+          const r = 35 + (505 + (count - 1) * 205) * u - j * 205
+          if (r < 1) continue
+          const half = spacing * (hard ? 0.288 : 0.32)
+          const bias = spacing * (j % 2 === 0 ? 0.142 : -0.142) * side
+          for (let i = 0; i < arms; i++) {
+            const angle = finaleAngle(f, u, r) + spacing * i + bias
+            paths.push(arc(240, 231, r, angle + half, spacing - 2 * half))
+          }
+        }
       }
       break
     }
@@ -316,7 +380,7 @@ export function newFormation(id: PatternId, level: Level, beat: number, cycle: n
   const f: Formation = {
     id: key,
     age: 0,
-    warning: warning + (level === 'easy' ? 12 : 0),
+    warning: warning + (id === 'lastLight' ? 0 : level === 'easy' ? 27 : level === 'normal' ? 19 : 14),
     active: id === 'lastLight' && level !== 'easy' ? (level === 'hard' ? 281 : 278) : active,
     cycle,
     side: cycle % 2 === 0 ? 1 : -1,
@@ -341,7 +405,7 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
   const sprite = f.projectile
   if (!sprite) return []
   const shots: FormationShot[] = []
-  const progress = clamp((age - f.warning) / f.active, 0, 1)
+  const progress = clamp((age - f.warning - 9) / (f.active - 9), 0, 1)
   const stride = f.level === 'easy' ? 4 : 3
   for (const [index, path] of paths.entries()) {
     const color = (f.color + (index % 2)) % 4
@@ -355,7 +419,7 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
       add(a, angle, 8)
       const steps = f.level === 'hard' ? 25 : f.level === 'easy' ? 18 : 22
       for (let j = 1; j < steps; j++) {
-        if (j === Math.floor(steps * 0.5 + Math.sin(progress * TAU + index) * 2)) continue
+        if (Math.abs(j - steps * 0.5) <= 1.5) continue
         const t = j / steps
         add({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, angle, 4)
       }
@@ -392,7 +456,9 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
     }
     const gap =
       f.id === 'irisOpen'
-        ? f.level === 'easy' ? 2 : 1
+        ? f.level === 'easy'
+          ? 2
+          : 1
         : f.id === 'current'
           ? f.level === 'easy'
             ? 2
@@ -417,11 +483,22 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
         // The two lids share a moving pupil. Follow its horizontal drift
         // to cross both rows without having to outrun the descending eye.
         const pupil = 240 + f.side * 86 * (progress - 0.5)
-        if (Math.abs(a.x + (b.x - a.x) * (pos - i) - pupil) < (f.level === 'hard' ? 29 : f.level === 'normal' ? 35 : 55)) continue
+        if (
+          Math.abs(a.x + (b.x - a.x) * (pos - i) - pupil) <
+          (f.level === 'hard' ? 42 : f.level === 'normal' ? 49 : 55)
+        )
+          continue
       }
       const angle = Math.atan2(b.y - a.y, b.x - a.x)
       const pulse = Math.sin(progress * TAU + i * 0.6 + index)
-      const radius = f.id === 'irisOpen' ? 5 + 1.5 * pulse : f.id === 'current' ? 5 + 1.2 * pulse : f.id === 'eventHorizon' ? 4 : 5
+      const radius =
+        f.id === 'irisOpen'
+          ? 5 + 1.5 * pulse
+          : f.id === 'current'
+            ? 5 + 1.2 * pulse
+            : f.id === 'eventHorizon'
+              ? 4
+              : 5
       const flutter = f.id === 'fireWing' ? Math.sin(progress * TAU * 2 + i * 0.55) * 8 : 0
       const wave = f.id === 'current' ? 3 * pulse : 0
       add(
@@ -432,13 +509,4 @@ export function formationShots(f: Formation, paths: Point[][], age = f.age): For
     }
   }
   return shots
-}
-
-// Show where a descending or returning shape will be at mid-sweep.
-// A full turn has identical start and end positions.
-export function previewPaths(f: Formation) {
-  if (f.id === 'lastLight' && f.level !== 'easy' && finalePart(f.cycle) === 1)
-    return formationPaths(f, f.warning + f.active * 0.63)
-  const midway = ['escapement', 'rewind', 'goldRing', 'solo', 'current'].includes(f.id)
-  return formationPaths(f, f.warning + f.active * (midway ? 0.5 : 1))
 }

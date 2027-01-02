@@ -19,6 +19,7 @@ export class Bullet {
   oy = 0
   base = 0
   bounced = false
+  releasedAngle = 0
   angle = 0
   speed = 0
   age = 0
@@ -66,6 +67,7 @@ export class Barrage {
     b.y = b.oy = y
     b.base = b.angle = angle
     b.bounced = false
+    b.releasedAngle = angle
     b.speed = speed
     b.age = 0
     b.life = life
@@ -88,10 +90,11 @@ export class Barrage {
     const p = this.specs[id],
       t = clock - p.delay
     if (t < 0 || t % p.interval !== 0) return
+    if (!enemy && p.mode === 'laser' && this.lasers.some(l => l.age < l.warning + l.active)) return
     const volley = t / p.interval
     if (volley >= p.repeat) return
     const { mode, speed, color, form } = p
-    const n = id === 'teardrop' ? (this.level === 'easy' ? 3 : 6) : p.count
+    const n = id === 'zenith' && !enemy ? 4 : id === 'teardrop' ? (this.level === 'easy' ? 3 : 6) : p.count
     const full =
       mode === 'lens' ||
       mode === 'dialFace' ||
@@ -110,7 +113,10 @@ export class Barrage {
       : [1]) {
       let x = clamp(origin.x + (p.side && mode !== 'summon' ? p.side * sign : 0), 22, 458),
         y = origin.y
-      let angle = p.aim ? Math.atan2(player.y - y, player.x - x) : p.angle * rad
+      // Stock fans face downfield during boss attacks. Only dedicated aimed
+      // shots and telegraphed lasers acquire a target.
+      const lock = p.aim && (enemy || mode === 'aim' || id === 'prism')
+      let angle = lock ? Math.atan2(player.y - y, player.x - x) : p.angle * rad
       angle += rad * (mode === 'wave' ? 32 * Math.sin(volley * p.turn * rad) : volley * p.turn)
       if (mode === 'spiralFan') angle = p.angle * rad + Math.sin(volley * p.turn * rad) * 0.87
       if (mode === 'twin') angle -= sign * (0.46 + 0.32 * Math.cos(volley * 0.67))
@@ -154,13 +160,15 @@ export class Barrage {
           const point = ((j + volley * 2) * Math.PI) / 3
           x = 240 + 178 * Math.cos(point)
           y = 130 + 76 * Math.sin(point)
-          a = Math.atan2(player.y - y, player.x - x) + offset * 0.63
+          a = Math.atan2(518 - y, 240 - x) + offset * 0.98
         } else if (id === 'jellying') {
-          x = origin.x + offset * 148
+          // Two tentacle columns share a permanent middle channel.
+          if (Math.abs(offset) < 0.16) continue
+          x = origin.x + offset * 176
           a = Math.PI / 2
           velocity *= 0.85 + Math.abs(offset) * 0.4
         } else if (id === 'crescent') {
-          a = Math.PI / 2 - sign * (0.66 + offset * 0.86)
+          a = Math.PI / 2 - sign * (0.31 + offset * 0.52)
           velocity *= 1 - 0.4 * Math.cos(offset * Math.PI)
         } else if (id === 'rift') {
           const gap = origin.x < 240 ? 145 : 335
@@ -240,18 +248,24 @@ export class Barrage {
             a = Math.PI / 2 + Math.sin(volley * 0.9) * 0.54
           }
           if (id === 'glass') a = Math.PI / 2 - sign * (0.62 + offset * 0.32)
+          if (id === 'zenith' && !enemy) {
+            // Each pair bends outwards together. No two crossing beams can
+            // seal the middle when the halo releases its last set of shards.
+            x = 240
+            a = Math.PI / 2 + offset * 1.08
+          }
           if (id === 'silk') a = Math.PI / 2 + offset * 1.42
           if (id === 'requiem') a = Math.PI / 2 + offset * 1.25
           if (this.lasers.length < 8)
             this.lasers.push({
               id,
-              side: p.side ? sign : j % 2 === 0 ? 1 : -1,
+              side: id === 'zenith' && !enemy ? Math.sign(offset) : p.side ? sign : j % 2 === 0 ? 1 : -1,
               x,
               y,
               angle: a,
               age: 0,
               warning: p.warning,
-              active: p.active,
+              active: ['zenith', 'floodlight', 'corona'].includes(id) ? 66 : p.active,
               color,
             })
         } else if (mode === 'summon') {
@@ -266,11 +280,12 @@ export class Barrage {
             if (id === 'firefall' || id === 'shower') {
               const lane = (j + 0.5) / n
               const gap = 0.5 + 0.24 * Math.sin(volley * 0.22)
-              if (Math.abs(lane - gap) < 0.14) continue
+              if (Math.abs(lane - gap) < 0.155) continue
               x = 480 * lane + (this.rng.next() - 0.5) * 7
             } else x = (480 * (j + this.rng.next())) / n
             y = -10
           }
+          if (!enemy && Math.hypot(player.x - x, player.y - y) < 86) continue
           const count = this.pool.live.length
           this.add(
             x,
@@ -286,6 +301,13 @@ export class Barrage {
           if (this.pool.live.length > count) {
             const bullet = this.pool.live[count]
             bullet.spell = id
+            // Lock the exit direction when the projectile first appears.
+            // Later movement of the player must not bend a stopped or orbiting shot.
+            if (mode === 'orbit') {
+              const release = id === 'nautilus' || id === 'singularity' ? 28 : 74
+              const exit = bullet.angle + (release - 1) * 0.033
+              bullet.releasedAngle = Math.PI / 2 - 0.94 * Math.cos(exit)
+            }
             if (enemy && (mode === 'orbit' || id === 'blight' || id === 'gravity')) {
               // Release a staggered fan instead of parking a ring near the enemy.
               bullet.mode = 'line'
@@ -301,7 +323,7 @@ export class Barrage {
       }
     }
   }
-  advance(player: Point) {
+  advance(_player: Point) {
     const f = this.formation
     if (f) {
       f.age++
@@ -311,7 +333,7 @@ export class Barrage {
         f.shots = formationShots(f, f.paths)
       }
     }
-    for (let i = this.cues.length - 1; i >= 0; i--) if (++this.cues[i].age > 22) this.cues.splice(i, 1)
+    for (let i = this.cues.length - 1; i >= 0; i--) if (++this.cues[i].age > 30) this.cues.splice(i, 1)
     for (let i = this.lasers.length - 1; i >= 0; i--) {
       const l = this.lasers[i]
       if (++l.age > l.warning + l.active + 20) this.lasers.splice(i, 1)
@@ -327,15 +349,16 @@ export class Barrage {
       if (b.spell === 'teardrop' && t < 52) b.speed += 1.1
       if (b.spell === 'rewind' && t > 50 && t < 96) b.angle -= 0.035
       if (b.spell === 'jellying' && t % 96 > 52 && t % 96 < 82) continue
-      if (b.spell === 'crescent' && t < 95) b.angle += Math.sign(b.ox - 240) * 0.012
-      if (b.spell === 'crossbar' && t === 68) b.angle = Math.PI / 2
+      if (b.spell === 'crescent' && t < 95) b.angle += Math.sign(b.ox - 240) * 0.0065
+      if (b.spell === 'crossbar' && t >= 58 && t < 78) b.angle += (Math.PI / 2 - b.base) / 20
       if (b.spell === 'backwash' && t > 70 && t < 112) b.angle += 0.02 * Math.sign(240 - b.ox)
       if (b.spell === 'lashSpiral' && t < 90) b.angle += (b.speed > 118 * this.cfg.speed ? 1 : -1) * 0.009
-      if (b.spell === 'rebirth' && t === 62) b.angle = Math.PI / 2 - (b.base - Math.PI / 2) * 0.5
-      if (b.spell === 'rift' && t === 80) b.angle = Math.PI / 2
+
+      if (b.spell === 'rift' && t >= 70 && t < 90) b.angle += (Math.PI / 2 - b.base) / 20
       if (b.spell === 'lastLight' && t > 82 && t < 125) b.angle += 0.015 * Math.sign(b.ox - 240)
       if (b.mode === 'dialFace' && t < 72) b.angle += 0.014
-      if (b.mode === 'sine') b.angle = b.base + 0.37 * Math.sin(t * 0.073 + b.ox * 0.012)
+      if (b.mode === 'sine')
+        b.angle = b.base + (b.spell === 'jellying' ? 0.19 : 0.37) * Math.sin(t * 0.073 + b.ox * 0.012)
       if (b.mode === 'bend' && t <= 92) b.angle += b.color === 2 ? -0.01 : 0.01
       if (b.mode === 'bounce' && !b.bounced && (b.x < 4 || b.x > 476)) {
         b.bounced = true
@@ -351,8 +374,7 @@ export class Barrage {
           continue
         }
         if (t === release) {
-          const aim = Math.atan2(player.y - b.y, player.x - b.x)
-          b.angle = aim + Math.sin(b.angle) * 0.78
+          b.angle = b.releasedAngle
           b.color = (b.color + 1) % 4
           b.mode = 'line'
         }
@@ -366,9 +388,7 @@ export class Barrage {
       if (b.mode === 'stop') {
         if (t > 59 && t < 113) continue
         if (t === 113) {
-          const aim = Math.atan2(player.y - b.y, player.x - b.x)
-          b.angle += Math.sin(aim - b.angle) * 0.36
-          b.accel = 37
+          b.accel = 27
           b.color = (b.color + 1) % 4
         }
       }

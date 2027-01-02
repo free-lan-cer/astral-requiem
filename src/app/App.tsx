@@ -195,7 +195,7 @@ function PracticeSpells({
   return (
     <Panel title="연습 구간 선택" sub="Practice · 03 / 03" wide>
       <p className="route-label">
-        {stageNo(stage)}　{s.name}　·　{difficulties[level].label}　·　생명력 3　·　화력 MAX
+        {stageNo(stage)}　{s.name}　·　{difficulties[level].label}　·　화력 MAX　·　개별 스펠은 폭탄 없이 피격 시 실패
       </p>
       <div className="phase-grid">
         <div className="witch-preview">
@@ -523,7 +523,7 @@ export function App() {
               </Panel>
             )}
             {page === 'result' && world && (
-              <Panel title={win ? '결계 해방' : '게임 오버'} sub={win ? 'Stage Clear' : 'Game Over'}>
+              <Panel title={world.spellPractice ? (win ? '스펠 돌파' : '스펠 실패') : win ? '결계 해방' : '게임 오버'} sub={world.spellPractice ? 'Spell Practice' : win ? 'Stage Clear' : 'Game Over'}>
                 <div className="summary">
                   <p>
                     {world.start.phase === undefined ? world.scene.name : world.spell.name} ·{' '}
@@ -539,7 +539,8 @@ export function App() {
                       {(world.start.phase === undefined ? world.scene.phases.length : 1) - world.defeated}
                     </div>
                   )}
-                  {win && world.bonus > 0 && <small>NO MISS +50,000</small>}
+                  {world.spellPractice && !win && <small>피격으로 연습이 종료되었습니다</small>}
+                  {win && world.bonus > 0 && <small>{world.spellPractice ? 'NO BOMB · NO MISS' : 'NO MISS'} +50,000</small>}
                   {win && <p>{world.scene.release}</p>}
                 </div>
                 <Menu action={() => start(world.start)}>다시 시작</Menu>
@@ -600,7 +601,7 @@ export function App() {
               )}
             </div>
             {storageError && <span>기록 저장 불가</span>}
-            {main && <small>Ver. 2.1.0　·　{stages.length} STAGES</small>}
+            {main && <small>Ver. 2.2.0　·　{stages.length} STAGES</small>}
           </footer>
         </div>
       )}
